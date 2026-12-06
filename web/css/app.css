@@ -1308,3 +1308,19 @@ body.view-icons .modeswitch { display: none !important; }
 }
 .drawer__iconlink:hover { text-decoration: underline; }
 .btn--tiny { align-self: flex-start; padding: 4px 9px; font-size: 11px; }
+
+/* drawer title row: big icon left of name + variable name */
+.drawer__heading { align-items: center; gap: 14px; }
+.drawer__icon {
+  flex: none;
+  width: 104px;
+  height: 104px;
+  border-radius: 13px;
+  border: 1px solid #2c323e;
+  object-fit: cover;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+.drawer__headtext { display: flex; flex-direction: column; gap: 5px; min-width: 0; flex: 1; }
+.drawer__headtext h2 { font-size: 22px; line-height: 1.1; }
+.drawer__iconrow { padding: 9px 11px; }
+.drawer__iconrow img { display: none; }

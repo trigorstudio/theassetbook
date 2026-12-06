@@ -768,6 +768,7 @@
       var iconAbs = new URL(assetBase() + e.icon, location.href).href;
       $('#d-icon').src = iconAbs;
       $('#d-icon').alt = e.name + ' icon';
+      $('#d-icon').hidden = false;
       $('#d-icon-link').href = iconAbs;
       $('#d-icon-url').textContent = iconAbs;
       $('#d-icon-copy').onclick = function () {
@@ -785,6 +786,7 @@
       iconWrap.hidden = false;
     } else {
       iconWrap.hidden = true;
+      $('#d-icon').hidden = true;
     }
 
     $('#d-dur').textContent = fmtDur(e.duration) + ' s';
