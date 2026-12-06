@@ -5,10 +5,7 @@
   var CATS = [
     { key: 'attack', label: 'Attack', color: '#e0715c' },
     { key: 'elemental', label: 'Elemental', color: '#e8a54b' },
-    { key: 'support', label: 'Support', color: '#7fc98a' },
-    { key: 'holy', label: 'Holy', color: '#e7c37d' },
-    { key: 'nature', label: 'Nature', color: '#9ccf7a' },
-    { key: 'dark', label: 'Dark', color: '#b48be0' }
+    { key: 'support', label: 'Support', color: '#7fc98a' }
   ];
 
   var el = function (id) { return document.getElementById(id); };

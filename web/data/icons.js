@@ -3,7 +3,7 @@ window.ICON_MANIFEST = {
   "name": "ASSET BOOK",
   "kind": "icons",
   "stats": {
-    "icons": 18
+    "icons": 26
   },
   "icons": [
     {
@@ -81,7 +81,7 @@ window.ICON_MANIFEST = {
     {
       "id": "holy-light",
       "name": "Holy Light",
-      "category": "holy",
+      "category": "elemental",
       "tags": [
         "holy",
         "light",
@@ -105,7 +105,7 @@ window.ICON_MANIFEST = {
     {
       "id": "poison",
       "name": "Poison",
-      "category": "nature",
+      "category": "elemental",
       "tags": [
         "poison",
         "venom",
@@ -117,7 +117,7 @@ window.ICON_MANIFEST = {
     {
       "id": "shadow-bolt",
       "name": "Shadow Bolt",
-      "category": "dark",
+      "category": "elemental",
       "tags": [
         "shadow",
         "dark",
@@ -129,7 +129,7 @@ window.ICON_MANIFEST = {
     {
       "id": "earth-spike",
       "name": "Earth Spike",
-      "category": "nature",
+      "category": "elemental",
       "tags": [
         "earth",
         "stone",
@@ -221,6 +221,102 @@ window.ICON_MANIFEST = {
       ],
       "description": "Wizard staff crowned with a glowing arcane crystal.",
       "file": "assets/icons/arcane-staff.png"
+    },
+    {
+      "id": "meteor",
+      "name": "Meteor",
+      "category": "elemental",
+      "tags": [
+        "fire",
+        "meteor",
+        "aoe"
+      ],
+      "description": "Blazing meteor crashing down with a fiery trail.",
+      "file": "assets/icons/meteor.png"
+    },
+    {
+      "id": "frost-nova",
+      "name": "Frost Nova",
+      "category": "elemental",
+      "tags": [
+        "ice",
+        "nova",
+        "aoe"
+      ],
+      "description": "Ring of ice shards bursting out from a frozen core.",
+      "file": "assets/icons/frost-nova.png"
+    },
+    {
+      "id": "chain-lightning",
+      "name": "Chain Lightning",
+      "category": "elemental",
+      "tags": [
+        "lightning",
+        "chain",
+        "storm"
+      ],
+      "description": "Forked lightning arcing between electric nodes.",
+      "file": "assets/icons/chain-lightning.png"
+    },
+    {
+      "id": "divine-smite",
+      "name": "Divine Smite",
+      "category": "elemental",
+      "tags": [
+        "holy",
+        "smite",
+        "divine"
+      ],
+      "description": "Hammer of light smiting down with radiant rays.",
+      "file": "assets/icons/divine-smite.png"
+    },
+    {
+      "id": "entangling-roots",
+      "name": "Entangling Roots",
+      "category": "elemental",
+      "tags": [
+        "nature",
+        "roots",
+        "control"
+      ],
+      "description": "Thorny roots bursting from the ground and wrapping upward.",
+      "file": "assets/icons/entangling-roots.png"
+    },
+    {
+      "id": "life-drain",
+      "name": "Life Drain",
+      "category": "elemental",
+      "tags": [
+        "dark",
+        "drain",
+        "lifesteal"
+      ],
+      "description": "Shadow hand draining crimson life energy.",
+      "file": "assets/icons/life-drain.png"
+    },
+    {
+      "id": "regeneration",
+      "name": "Regeneration",
+      "category": "support",
+      "tags": [
+        "regen",
+        "heal",
+        "hot"
+      ],
+      "description": "Pulsing green regeneration aura with rising leaf sparkles.",
+      "file": "assets/icons/regeneration.png"
+    },
+    {
+      "id": "barrier",
+      "name": "Barrier",
+      "category": "support",
+      "tags": [
+        "barrier",
+        "shield",
+        "magic"
+      ],
+      "description": "Translucent blue magic barrier dome with runes.",
+      "file": "assets/icons/barrier.png"
     }
   ]
 };
