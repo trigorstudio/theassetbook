@@ -79,3 +79,8 @@ Onglet `#/icons` (`web/js/icons.js`) : 26 icônes de skills peintes en 512×512 
 dégradé, générées une par une par `tools/gen_icons_single.py` avec `meta/muse-image`
 (OpenRouter `/api/v1/images`, 0,01 $/icône).
 Fichiers : `assets/icons/<slug>.png`, index : `assets/icons/icons.json` → `web/data/icons.js`.
+
+## Icônes dans les cartes 2D
+
+Chaque effet 2D expose `icon` dans `web/data/manifest.js` (icône exacte ou alias via
+`assets/icons/effect-map.json`) et l'affiche à gauche du nom dans la carte.

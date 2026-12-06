@@ -1,0 +1,30 @@
+{
+  "id": "sword-strike",
+  "name": "Sword Strike",
+  "category": "combat",
+  "tags": [
+    "sword",
+    "strike",
+    "thrust"
+  ],
+  "description": "Une estocade droite : la lame traverse l'écran et frappe au centre avec un éclat net.",
+  "duration": 0.52,
+  "blend": "lighter",
+  "order": 9,
+  "colors": {
+    "primary": "#e6eefc",
+    "secondary": "#ffe6b0"
+  },
+  "impact": {
+    "times": [
+      {
+        "t": 0.3,
+        "x": 0.58,
+        "y": 0.5
+      }
+    ],
+    "count": 1,
+    "spread": 8
+  },
+  "sfx": "weapon"
+}

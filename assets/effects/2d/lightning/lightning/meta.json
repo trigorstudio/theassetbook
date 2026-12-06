@@ -1,0 +1,30 @@
+{
+  "id": "lightning",
+  "name": "Lightning",
+  "category": "lightning",
+  "tags": [
+    "lightning",
+    "bolt",
+    "strike"
+  ],
+  "description": "Un éclair vertical s'abat, avec branches ramifiées, flash blanc et onde au sol.",
+  "duration": 0.8,
+  "blend": "lighter",
+  "order": 4,
+  "colors": {
+    "primary": "#b9c6ff",
+    "secondary": "#ffffff"
+  },
+  "impact": {
+    "times": [
+      {
+        "t": 0.3,
+        "x": 0.55,
+        "y": 0.7
+      }
+    ],
+    "count": 1,
+    "spread": 14
+  },
+  "sfx": "thunder"
+}

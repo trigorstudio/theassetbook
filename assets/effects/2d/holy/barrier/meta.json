@@ -1,0 +1,31 @@
+{
+  "id": "barrier",
+  "name": "Barrier",
+  "category": "holy",
+  "tags": [
+    "barrier",
+    "shield",
+    "magic",
+    "defence"
+  ],
+  "description": "Un dôme de protection translucide se déploie autour de la cible, scintillant de runes.",
+  "duration": 1.5,
+  "blend": "lighter",
+  "order": 5,
+  "colors": {
+    "primary": "#8fd6ff",
+    "secondary": "#e6ffe0"
+  },
+  "impact": {
+    "times": [
+      {
+        "t": 0.35,
+        "x": 0.5,
+        "y": 0.55
+      }
+    ],
+    "count": 1,
+    "spread": 0
+  },
+  "sfx": "holy"
+}

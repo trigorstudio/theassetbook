@@ -12,7 +12,7 @@ previews, retune the two colours, inspect the impact timeline, then drop the fil
 
 ## Why
 
-- **61 effects, 12 categories** — sword slashes, impacts, weapons, fire, ice, lightning, holy,
+- **76 effects, 12 categories** — sword slashes, impacts, weapons, fire, ice, lightning, holy,
   dark, nature, chaos, status auras (debuffs and buffs) and legendary weapons.
 - **Agent-readable** — a JSON manifest and an effect contract an LLM can follow without opening
   a canvas.
@@ -300,7 +300,9 @@ python tools/gen_icons_single.py fireball heal  # regenerate selected icons
 
 `assets/icons/icons.json` is compiled into `web/data/icons.js` by `tools/build.mjs`. The **Icons**
 tab groups cards by category; clicking one opens a drawer with a large preview plus
-**Download .png** and **Open .png**.
+**Download .png** and **Open .png**. The same PNGs are shown as thumbnails on every 2D effect
+card, to the left of its name, id and tags — effects without their own icon reuse a related one
+(`assets/icons/effect-map.json`).
 
 ## Sounds
 

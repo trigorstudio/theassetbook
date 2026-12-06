@@ -1,0 +1,30 @@
+{
+  "id": "fireball",
+  "name": "Fireball",
+  "category": "fire",
+  "tags": [
+    "fire",
+    "projectile",
+    "spell"
+  ],
+  "description": "Une boule de feu file vers la cible, traînée de braises puis explosion orange au point d'impact.",
+  "duration": 0.95,
+  "blend": "lighter",
+  "order": 6,
+  "colors": {
+    "primary": "#ff9a3c",
+    "secondary": "#ffe6b0"
+  },
+  "impact": {
+    "times": [
+      {
+        "t": 0.52,
+        "x": 0.62,
+        "y": 0.45
+      }
+    ],
+    "count": 1,
+    "spread": 10
+  },
+  "sfx": "fire"
+}

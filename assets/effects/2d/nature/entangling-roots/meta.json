@@ -1,0 +1,30 @@
+{
+  "id": "entangling-roots",
+  "name": "Entangling Roots",
+  "category": "nature",
+  "tags": [
+    "nature",
+    "roots",
+    "control"
+  ],
+  "description": "Des racines et lianes épineuses sortent du sol et s'enroulent autour de la cible.",
+  "duration": 1.5,
+  "blend": "lighter",
+  "order": 8,
+  "colors": {
+    "primary": "#8fcf6a",
+    "secondary": "#d9ffb0"
+  },
+  "impact": {
+    "times": [
+      {
+        "t": 0.45,
+        "x": 0.5,
+        "y": 0.5
+      }
+    ],
+    "count": 1,
+    "spread": 6
+  },
+  "sfx": "nature"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "sword-slash",
+  "name": "Sword Slash",
+  "category": "combat",
+  "tags": [
+    "sword",
+    "slash",
+    "physical"
+  ],
+  "description": "Un coup d'épée diagonal : large arc d'acier, cœur blanc et gerbe d'étincelles au point d'impact.",
+  "duration": 0.62,
+  "blend": "lighter",
+  "order": 8,
+  "colors": {
+    "primary": "#dfe9ff",
+    "secondary": "#ffffff"
+  },
+  "impact": {
+    "times": [
+      {
+        "t": 0.44,
+        "x": 0.58,
+        "y": 0.44
+      }
+    ],
+    "count": 1,
+    "spread": 12
+  },
+  "sfx": "slash"
+}

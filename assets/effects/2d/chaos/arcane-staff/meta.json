@@ -1,0 +1,31 @@
+{
+  "id": "arcane-staff",
+  "name": "Arcane Staff",
+  "category": "chaos",
+  "tags": [
+    "staff",
+    "arcane",
+    "magic",
+    "bolt"
+  ],
+  "description": "Le bâton runique s'illumine, un cercle arcanique apparaît et un trait d'énergie frappe la cible.",
+  "duration": 1.05,
+  "blend": "lighter",
+  "order": 4,
+  "colors": {
+    "primary": "#b48bef",
+    "secondary": "#e6d4ff"
+  },
+  "impact": {
+    "times": [
+      {
+        "t": 0.55,
+        "x": 0.6,
+        "y": 0.46
+      }
+    ],
+    "count": 1,
+    "spread": 10
+  },
+  "sfx": "dark"
+}

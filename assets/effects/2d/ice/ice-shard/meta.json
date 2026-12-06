@@ -1,0 +1,30 @@
+{
+  "id": "ice-shard",
+  "name": "Ice Shard",
+  "category": "ice",
+  "tags": [
+    "ice",
+    "shard",
+    "projectile"
+  ],
+  "description": "Un éclat de glace tournoie vers la cible et se brise en esquilles au point d'impact.",
+  "duration": 0.85,
+  "blend": "lighter",
+  "order": 5,
+  "colors": {
+    "primary": "#9fe4ff",
+    "secondary": "#ffffff"
+  },
+  "impact": {
+    "times": [
+      {
+        "t": 0.46,
+        "x": 0.62,
+        "y": 0.44
+      }
+    ],
+    "count": 1,
+    "spread": 10
+  },
+  "sfx": "ice"
+}

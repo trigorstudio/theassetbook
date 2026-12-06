@@ -1,0 +1,31 @@
+{
+  "id": "life-drain",
+  "name": "Life Drain",
+  "category": "dark",
+  "tags": [
+    "dark",
+    "drain",
+    "lifesteal",
+    "beam"
+  ],
+  "description": "Un lien ténébreux relie la cible au lanceur : des orbes de vie remontent le long du rayon.",
+  "duration": 1.4,
+  "blend": "lighter",
+  "order": 5,
+  "colors": {
+    "primary": "#c46ad8",
+    "secondary": "#ff7a8a"
+  },
+  "impact": {
+    "times": [
+      {
+        "t": 0.3,
+        "x": 0.62,
+        "y": 0.45
+      }
+    ],
+    "count": 1,
+    "spread": 0
+  },
+  "sfx": "dark"
+}

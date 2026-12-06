@@ -1,0 +1,41 @@
+{
+  "id": "earth-spike",
+  "name": "Earth Spike",
+  "category": "nature",
+  "tags": [
+    "earth",
+    "stone",
+    "spike",
+    "aoe"
+  ],
+  "description": "Des pointes de pierre jaillissent du sol en trois temps, avec poussière et éclats de roche.",
+  "duration": 0.95,
+  "blend": "lighter",
+  "order": 7,
+  "colors": {
+    "primary": "#c9a06a",
+    "secondary": "#ffe0a0"
+  },
+  "impact": {
+    "times": [
+      {
+        "t": 0.26,
+        "x": 0.5,
+        "y": 0.62
+      },
+      {
+        "t": 0.4,
+        "x": 0.42,
+        "y": 0.62
+      },
+      {
+        "t": 0.54,
+        "x": 0.6,
+        "y": 0.62
+      }
+    ],
+    "count": 3,
+    "spread": 20
+  },
+  "sfx": "nature"
+}

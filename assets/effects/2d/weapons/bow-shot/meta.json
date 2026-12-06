@@ -1,0 +1,30 @@
+{
+  "id": "bow-shot",
+  "name": "Bow Shot",
+  "category": "weapons",
+  "tags": [
+    "bow",
+    "arrow",
+    "ranged"
+  ],
+  "description": "Un arc se bande, la flèche part et se fiche dans la cible avec un éclat de bois.",
+  "duration": 0.78,
+  "blend": "lighter",
+  "order": 7,
+  "colors": {
+    "primary": "#d8b47a",
+    "secondary": "#ffe6b0"
+  },
+  "impact": {
+    "times": [
+      {
+        "t": 0.5,
+        "x": 0.62,
+        "y": 0.46
+      }
+    ],
+    "count": 1,
+    "spread": 6
+  },
+  "sfx": "weapon"
+}

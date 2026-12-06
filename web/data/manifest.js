@@ -2,15 +2,15 @@
 window.EFFECT_MANIFEST = {
   "name": "ASSET BOOK",
   "version": "1.0.0",
-  "generatedAt": "2026-12-06T10:00:54.559Z",
+  "generatedAt": "2026-12-06T10:11:06.117Z",
   "stage": {
     "width": 320,
     "height": 180
   },
   "stats": {
-    "effects": 61,
+    "effects": 76,
     "categories": 12,
-    "totalDuration": 82.84
+    "totalDuration": 99.56
   },
   "categories": [
     {
@@ -123,7 +123,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/combat/slash-arc",
       "file": "assets/effects/2d/combat/slash-arc/slash-arc.js",
-      "metaFile": "assets/effects/2d/combat/slash-arc/meta.json"
+      "metaFile": "assets/effects/2d/combat/slash-arc/meta.json",
+      "icon": "assets/icons/sword-slash.png"
     },
     {
       "id": "slash-cross",
@@ -166,7 +167,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/combat/slash-cross",
       "file": "assets/effects/2d/combat/slash-cross/slash-cross.js",
-      "metaFile": "assets/effects/2d/combat/slash-cross/meta.json"
+      "metaFile": "assets/effects/2d/combat/slash-cross/meta.json",
+      "icon": "assets/icons/sword-slash.png"
     },
     {
       "id": "slash-triple",
@@ -214,7 +216,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/combat/slash-triple",
       "file": "assets/effects/2d/combat/slash-triple/slash-triple.js",
-      "metaFile": "assets/effects/2d/combat/slash-triple/meta.json"
+      "metaFile": "assets/effects/2d/combat/slash-triple/meta.json",
+      "icon": "assets/icons/sword-strike.png"
     },
     {
       "id": "hit-impact",
@@ -252,7 +255,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/combat/hit-impact",
       "file": "assets/effects/2d/combat/hit-impact/hit-impact.js",
-      "metaFile": "assets/effects/2d/combat/hit-impact/meta.json"
+      "metaFile": "assets/effects/2d/combat/hit-impact/meta.json",
+      "icon": "assets/icons/hammer-slam.png"
     },
     {
       "id": "crit-impact",
@@ -290,7 +294,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/combat/crit-impact",
       "file": "assets/effects/2d/combat/crit-impact/crit-impact.js",
-      "metaFile": "assets/effects/2d/combat/crit-impact/meta.json"
+      "metaFile": "assets/effects/2d/combat/crit-impact/meta.json",
+      "icon": "assets/icons/sword-strike.png"
     },
     {
       "id": "parry-spark",
@@ -328,7 +333,84 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/combat/parry-spark",
       "file": "assets/effects/2d/combat/parry-spark/parry-spark.js",
-      "metaFile": "assets/effects/2d/combat/parry-spark/meta.json"
+      "metaFile": "assets/effects/2d/combat/parry-spark/meta.json",
+      "icon": "assets/icons/shield.png"
+    },
+    {
+      "id": "sword-slash",
+      "name": "Sword Slash",
+      "category": "combat",
+      "tags": [
+        "sword",
+        "slash",
+        "physical"
+      ],
+      "description": "Un coup d'épée diagonal : large arc d'acier, cœur blanc et gerbe d'étincelles au point d'impact.",
+      "duration": 0.62,
+      "blend": "lighter",
+      "order": 8,
+      "loopable": true,
+      "colors": {
+        "primary": "#dfe9ff",
+        "secondary": "#ffffff"
+      },
+      "impact": {
+        "times": [
+          {
+            "t": 0.44,
+            "x": 0.58,
+            "y": 0.44
+          }
+        ],
+        "count": 1,
+        "spread": 12
+      },
+      "status": null,
+      "sfx": "slash",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/combat/sword-slash",
+      "file": "assets/effects/2d/combat/sword-slash/sword-slash.js",
+      "metaFile": "assets/effects/2d/combat/sword-slash/meta.json",
+      "icon": "assets/icons/sword-slash.png"
+    },
+    {
+      "id": "sword-strike",
+      "name": "Sword Strike",
+      "category": "combat",
+      "tags": [
+        "sword",
+        "strike",
+        "thrust"
+      ],
+      "description": "Une estocade droite : la lame traverse l'écran et frappe au centre avec un éclat net.",
+      "duration": 0.52,
+      "blend": "lighter",
+      "order": 9,
+      "loopable": true,
+      "colors": {
+        "primary": "#e6eefc",
+        "secondary": "#ffe6b0"
+      },
+      "impact": {
+        "times": [
+          {
+            "t": 0.3,
+            "x": 0.58,
+            "y": 0.5
+          }
+        ],
+        "count": 1,
+        "spread": 8
+      },
+      "status": null,
+      "sfx": "weapon",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/combat/sword-strike",
+      "file": "assets/effects/2d/combat/sword-strike/sword-strike.js",
+      "metaFile": "assets/effects/2d/combat/sword-strike/meta.json",
+      "icon": "assets/icons/sword-strike.png"
     },
     {
       "id": "dagger-throw",
@@ -366,7 +448,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/weapons/dagger-throw",
       "file": "assets/effects/2d/weapons/dagger-throw/dagger-throw.js",
-      "metaFile": "assets/effects/2d/weapons/dagger-throw/meta.json"
+      "metaFile": "assets/effects/2d/weapons/dagger-throw/meta.json",
+      "icon": "assets/icons/dagger-throw.png"
     },
     {
       "id": "shuriken-throw",
@@ -404,7 +487,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/weapons/shuriken-throw",
       "file": "assets/effects/2d/weapons/shuriken-throw/shuriken-throw.js",
-      "metaFile": "assets/effects/2d/weapons/shuriken-throw/meta.json"
+      "metaFile": "assets/effects/2d/weapons/shuriken-throw/meta.json",
+      "icon": "assets/icons/dagger-throw.png"
     },
     {
       "id": "spear-thrust",
@@ -442,7 +526,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/weapons/spear-thrust",
       "file": "assets/effects/2d/weapons/spear-thrust/spear-thrust.js",
-      "metaFile": "assets/effects/2d/weapons/spear-thrust/meta.json"
+      "metaFile": "assets/effects/2d/weapons/spear-thrust/meta.json",
+      "icon": "assets/icons/spear-thrust.png"
     },
     {
       "id": "hammer-slam",
@@ -480,7 +565,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/weapons/hammer-slam",
       "file": "assets/effects/2d/weapons/hammer-slam/hammer-slam.js",
-      "metaFile": "assets/effects/2d/weapons/hammer-slam/meta.json"
+      "metaFile": "assets/effects/2d/weapons/hammer-slam/meta.json",
+      "icon": "assets/icons/hammer-slam.png"
     },
     {
       "id": "z-slash",
@@ -528,7 +614,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/weapons/z-slash",
       "file": "assets/effects/2d/weapons/z-slash/z-slash.js",
-      "metaFile": "assets/effects/2d/weapons/z-slash/meta.json"
+      "metaFile": "assets/effects/2d/weapons/z-slash/meta.json",
+      "icon": "assets/icons/sword-slash.png"
     },
     {
       "id": "axe-cleave",
@@ -566,7 +653,46 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/weapons/axe-cleave",
       "file": "assets/effects/2d/weapons/axe-cleave/axe-cleave.js",
-      "metaFile": "assets/effects/2d/weapons/axe-cleave/meta.json"
+      "metaFile": "assets/effects/2d/weapons/axe-cleave/meta.json",
+      "icon": "assets/icons/axe-cleave.png"
+    },
+    {
+      "id": "bow-shot",
+      "name": "Bow Shot",
+      "category": "weapons",
+      "tags": [
+        "bow",
+        "arrow",
+        "ranged"
+      ],
+      "description": "Un arc se bande, la flèche part et se fiche dans la cible avec un éclat de bois.",
+      "duration": 0.78,
+      "blend": "lighter",
+      "order": 7,
+      "loopable": true,
+      "colors": {
+        "primary": "#d8b47a",
+        "secondary": "#ffe6b0"
+      },
+      "impact": {
+        "times": [
+          {
+            "t": 0.5,
+            "x": 0.62,
+            "y": 0.46
+          }
+        ],
+        "count": 1,
+        "spread": 6
+      },
+      "status": null,
+      "sfx": "weapon",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/weapons/bow-shot",
+      "file": "assets/effects/2d/weapons/bow-shot/bow-shot.js",
+      "metaFile": "assets/effects/2d/weapons/bow-shot/meta.json",
+      "icon": "assets/icons/bow-shot.png"
     },
     {
       "id": "fire-impact",
@@ -604,7 +730,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/fire/fire-impact",
       "file": "assets/effects/2d/fire/fire-impact/fire-impact.js",
-      "metaFile": "assets/effects/2d/fire/fire-impact/meta.json"
+      "metaFile": "assets/effects/2d/fire/fire-impact/meta.json",
+      "icon": "assets/icons/fireball.png"
     },
     {
       "id": "fireball-cast",
@@ -642,7 +769,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/fire/fireball-cast",
       "file": "assets/effects/2d/fire/fireball-cast/fireball-cast.js",
-      "metaFile": "assets/effects/2d/fire/fireball-cast/meta.json"
+      "metaFile": "assets/effects/2d/fire/fireball-cast/meta.json",
+      "icon": "assets/icons/fireball.png"
     },
     {
       "id": "flame-ring",
@@ -680,7 +808,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/fire/flame-ring",
       "file": "assets/effects/2d/fire/flame-ring/flame-ring.js",
-      "metaFile": "assets/effects/2d/fire/flame-ring/meta.json"
+      "metaFile": "assets/effects/2d/fire/flame-ring/meta.json",
+      "icon": "assets/icons/fireball.png"
     },
     {
       "id": "explosion",
@@ -718,7 +847,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/fire/explosion",
       "file": "assets/effects/2d/fire/explosion/explosion.js",
-      "metaFile": "assets/effects/2d/fire/explosion/meta.json"
+      "metaFile": "assets/effects/2d/fire/explosion/meta.json",
+      "icon": "assets/icons/meteor.png"
     },
     {
       "id": "ember-storm",
@@ -750,7 +880,46 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/fire/ember-storm",
       "file": "assets/effects/2d/fire/ember-storm/ember-storm.js",
-      "metaFile": "assets/effects/2d/fire/ember-storm/meta.json"
+      "metaFile": "assets/effects/2d/fire/ember-storm/meta.json",
+      "icon": "assets/icons/meteor.png"
+    },
+    {
+      "id": "fireball",
+      "name": "Fireball",
+      "category": "fire",
+      "tags": [
+        "fire",
+        "projectile",
+        "spell"
+      ],
+      "description": "Une boule de feu file vers la cible, traînée de braises puis explosion orange au point d'impact.",
+      "duration": 0.95,
+      "blend": "lighter",
+      "order": 6,
+      "loopable": true,
+      "colors": {
+        "primary": "#ff9a3c",
+        "secondary": "#ffe6b0"
+      },
+      "impact": {
+        "times": [
+          {
+            "t": 0.52,
+            "x": 0.62,
+            "y": 0.45
+          }
+        ],
+        "count": 1,
+        "spread": 10
+      },
+      "status": null,
+      "sfx": "fire",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/fire/fireball",
+      "file": "assets/effects/2d/fire/fireball/fireball.js",
+      "metaFile": "assets/effects/2d/fire/fireball/meta.json",
+      "icon": "assets/icons/fireball.png"
     },
     {
       "id": "phoenix-mend",
@@ -788,7 +957,47 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/fire/phoenix-mend",
       "file": "assets/effects/2d/fire/phoenix-mend/phoenix-mend.js",
-      "metaFile": "assets/effects/2d/fire/phoenix-mend/meta.json"
+      "metaFile": "assets/effects/2d/fire/phoenix-mend/meta.json",
+      "icon": "assets/icons/regeneration.png"
+    },
+    {
+      "id": "meteor",
+      "name": "Meteor",
+      "category": "fire",
+      "tags": [
+        "fire",
+        "meteor",
+        "aoe",
+        "falling"
+      ],
+      "description": "Un météore enflammé tombe du ciel et explose au sol : traînée de feu, onde de choc et braises.",
+      "duration": 1.3,
+      "blend": "lighter",
+      "order": 7,
+      "loopable": true,
+      "colors": {
+        "primary": "#ff8a3c",
+        "secondary": "#ffe0a0"
+      },
+      "impact": {
+        "times": [
+          {
+            "t": 0.58,
+            "x": 0.55,
+            "y": 0.62
+          }
+        ],
+        "count": 1,
+        "spread": 18
+      },
+      "status": null,
+      "sfx": "fire",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/fire/meteor",
+      "file": "assets/effects/2d/fire/meteor/meteor.js",
+      "metaFile": "assets/effects/2d/fire/meteor/meta.json",
+      "icon": "assets/icons/meteor.png"
     },
     {
       "id": "ice-shard-impact",
@@ -826,7 +1035,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/ice/ice-shard-impact",
       "file": "assets/effects/2d/ice/ice-shard-impact/ice-shard-impact.js",
-      "metaFile": "assets/effects/2d/ice/ice-shard-impact/meta.json"
+      "metaFile": "assets/effects/2d/ice/ice-shard-impact/meta.json",
+      "icon": "assets/icons/ice-shard.png"
     },
     {
       "id": "frost-nova",
@@ -864,7 +1074,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/ice/frost-nova",
       "file": "assets/effects/2d/ice/frost-nova/frost-nova.js",
-      "metaFile": "assets/effects/2d/ice/frost-nova/meta.json"
+      "metaFile": "assets/effects/2d/ice/frost-nova/meta.json",
+      "icon": "assets/icons/frost-nova.png"
     },
     {
       "id": "ice-spikes",
@@ -932,7 +1143,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/ice/ice-spikes",
       "file": "assets/effects/2d/ice/ice-spikes/ice-spikes.js",
-      "metaFile": "assets/effects/2d/ice/ice-spikes/meta.json"
+      "metaFile": "assets/effects/2d/ice/ice-spikes/meta.json",
+      "icon": "assets/icons/earth-spike.png"
     },
     {
       "id": "frost-mist",
@@ -964,7 +1176,46 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/ice/frost-mist",
       "file": "assets/effects/2d/ice/frost-mist/frost-mist.js",
-      "metaFile": "assets/effects/2d/ice/frost-mist/meta.json"
+      "metaFile": "assets/effects/2d/ice/frost-mist/meta.json",
+      "icon": "assets/icons/frost-nova.png"
+    },
+    {
+      "id": "ice-shard",
+      "name": "Ice Shard",
+      "category": "ice",
+      "tags": [
+        "ice",
+        "shard",
+        "projectile"
+      ],
+      "description": "Un éclat de glace tournoie vers la cible et se brise en esquilles au point d'impact.",
+      "duration": 0.85,
+      "blend": "lighter",
+      "order": 5,
+      "loopable": true,
+      "colors": {
+        "primary": "#9fe4ff",
+        "secondary": "#ffffff"
+      },
+      "impact": {
+        "times": [
+          {
+            "t": 0.46,
+            "x": 0.62,
+            "y": 0.44
+          }
+        ],
+        "count": 1,
+        "spread": 10
+      },
+      "status": null,
+      "sfx": "ice",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/ice/ice-shard",
+      "file": "assets/effects/2d/ice/ice-shard/ice-shard.js",
+      "metaFile": "assets/effects/2d/ice/ice-shard/meta.json",
+      "icon": "assets/icons/ice-shard.png"
     },
     {
       "id": "lightning-strike",
@@ -1002,7 +1253,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/lightning/lightning-strike",
       "file": "assets/effects/2d/lightning/lightning-strike/lightning-strike.js",
-      "metaFile": "assets/effects/2d/lightning/lightning-strike/meta.json"
+      "metaFile": "assets/effects/2d/lightning/lightning-strike/meta.json",
+      "icon": "assets/icons/lightning.png"
     },
     {
       "id": "chain-lightning",
@@ -1050,7 +1302,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/lightning/chain-lightning",
       "file": "assets/effects/2d/lightning/chain-lightning/chain-lightning.js",
-      "metaFile": "assets/effects/2d/lightning/chain-lightning/meta.json"
+      "metaFile": "assets/effects/2d/lightning/chain-lightning/meta.json",
+      "icon": "assets/icons/chain-lightning.png"
     },
     {
       "id": "spark-nova",
@@ -1088,7 +1341,46 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/lightning/spark-nova",
       "file": "assets/effects/2d/lightning/spark-nova/spark-nova.js",
-      "metaFile": "assets/effects/2d/lightning/spark-nova/meta.json"
+      "metaFile": "assets/effects/2d/lightning/spark-nova/meta.json",
+      "icon": "assets/icons/chain-lightning.png"
+    },
+    {
+      "id": "lightning",
+      "name": "Lightning",
+      "category": "lightning",
+      "tags": [
+        "lightning",
+        "bolt",
+        "strike"
+      ],
+      "description": "Un éclair vertical s'abat, avec branches ramifiées, flash blanc et onde au sol.",
+      "duration": 0.8,
+      "blend": "lighter",
+      "order": 4,
+      "loopable": true,
+      "colors": {
+        "primary": "#b9c6ff",
+        "secondary": "#ffffff"
+      },
+      "impact": {
+        "times": [
+          {
+            "t": 0.3,
+            "x": 0.55,
+            "y": 0.7
+          }
+        ],
+        "count": 1,
+        "spread": 14
+      },
+      "status": null,
+      "sfx": "thunder",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/lightning/lightning",
+      "file": "assets/effects/2d/lightning/lightning/lightning.js",
+      "metaFile": "assets/effects/2d/lightning/lightning/meta.json",
+      "icon": "assets/icons/lightning.png"
     },
     {
       "id": "static-field",
@@ -1120,7 +1412,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/lightning/static-field",
       "file": "assets/effects/2d/lightning/static-field/static-field.js",
-      "metaFile": "assets/effects/2d/lightning/static-field/meta.json"
+      "metaFile": "assets/effects/2d/lightning/static-field/meta.json",
+      "icon": "assets/icons/lightning.png"
     },
     {
       "id": "heal",
@@ -1158,7 +1451,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/holy/heal",
       "file": "assets/effects/2d/holy/heal/heal.js",
-      "metaFile": "assets/effects/2d/holy/heal/meta.json"
+      "metaFile": "assets/effects/2d/holy/heal/meta.json",
+      "icon": "assets/icons/heal.png"
     },
     {
       "id": "holy-light",
@@ -1196,7 +1490,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/holy/holy-light",
       "file": "assets/effects/2d/holy/holy-light/holy-light.js",
-      "metaFile": "assets/effects/2d/holy/holy-light/meta.json"
+      "metaFile": "assets/effects/2d/holy/holy-light/meta.json",
+      "icon": "assets/icons/holy-light.png"
     },
     {
       "id": "smite",
@@ -1234,7 +1529,47 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/holy/smite",
       "file": "assets/effects/2d/holy/smite/smite.js",
-      "metaFile": "assets/effects/2d/holy/smite/meta.json"
+      "metaFile": "assets/effects/2d/holy/smite/meta.json",
+      "icon": "assets/icons/divine-smite.png"
+    },
+    {
+      "id": "divine-smite",
+      "name": "Divine Smite",
+      "category": "holy",
+      "tags": [
+        "holy",
+        "smite",
+        "divine",
+        "hammer"
+      ],
+      "description": "Un marteau de lumière dorée s'abat du ciel, suivi d'un pilier radiant et d'éclats sacrés.",
+      "duration": 1.1,
+      "blend": "lighter",
+      "order": 4,
+      "loopable": true,
+      "colors": {
+        "primary": "#ffd98a",
+        "secondary": "#fff6d8"
+      },
+      "impact": {
+        "times": [
+          {
+            "t": 0.55,
+            "x": 0.5,
+            "y": 0.6
+          }
+        ],
+        "count": 1,
+        "spread": 16
+      },
+      "status": null,
+      "sfx": "holy",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/holy/divine-smite",
+      "file": "assets/effects/2d/holy/divine-smite/divine-smite.js",
+      "metaFile": "assets/effects/2d/holy/divine-smite/meta.json",
+      "icon": "assets/icons/divine-smite.png"
     },
     {
       "id": "holy-nova",
@@ -1272,7 +1607,47 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/holy/holy-nova",
       "file": "assets/effects/2d/holy/holy-nova/holy-nova.js",
-      "metaFile": "assets/effects/2d/holy/holy-nova/meta.json"
+      "metaFile": "assets/effects/2d/holy/holy-nova/meta.json",
+      "icon": "assets/icons/barrier.png"
+    },
+    {
+      "id": "barrier",
+      "name": "Barrier",
+      "category": "holy",
+      "tags": [
+        "barrier",
+        "shield",
+        "magic",
+        "defence"
+      ],
+      "description": "Un dôme de protection translucide se déploie autour de la cible, scintillant de runes.",
+      "duration": 1.5,
+      "blend": "lighter",
+      "order": 5,
+      "loopable": true,
+      "colors": {
+        "primary": "#8fd6ff",
+        "secondary": "#e6ffe0"
+      },
+      "impact": {
+        "times": [
+          {
+            "t": 0.35,
+            "x": 0.5,
+            "y": 0.55
+          }
+        ],
+        "count": 1,
+        "spread": 0
+      },
+      "status": null,
+      "sfx": "holy",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/holy/barrier",
+      "file": "assets/effects/2d/holy/barrier/barrier.js",
+      "metaFile": "assets/effects/2d/holy/barrier/meta.json",
+      "icon": "assets/icons/barrier.png"
     },
     {
       "id": "divine-judgment",
@@ -1315,7 +1690,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/holy/divine-judgment",
       "file": "assets/effects/2d/holy/divine-judgment/divine-judgment.js",
-      "metaFile": "assets/effects/2d/holy/divine-judgment/meta.json"
+      "metaFile": "assets/effects/2d/holy/divine-judgment/meta.json",
+      "icon": "assets/icons/divine-smite.png"
     },
     {
       "id": "shadow-bolt",
@@ -1353,7 +1729,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/dark/shadow-bolt",
       "file": "assets/effects/2d/dark/shadow-bolt/shadow-bolt.js",
-      "metaFile": "assets/effects/2d/dark/shadow-bolt/meta.json"
+      "metaFile": "assets/effects/2d/dark/shadow-bolt/meta.json",
+      "icon": "assets/icons/shadow-bolt.png"
     },
     {
       "id": "curse-mark",
@@ -1391,7 +1768,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/dark/curse-mark",
       "file": "assets/effects/2d/dark/curse-mark/curse-mark.js",
-      "metaFile": "assets/effects/2d/dark/curse-mark/meta.json"
+      "metaFile": "assets/effects/2d/dark/curse-mark/meta.json",
+      "icon": "assets/icons/life-drain.png"
     },
     {
       "id": "drain-life",
@@ -1434,7 +1812,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/dark/drain-life",
       "file": "assets/effects/2d/dark/drain-life/drain-life.js",
-      "metaFile": "assets/effects/2d/dark/drain-life/meta.json"
+      "metaFile": "assets/effects/2d/dark/drain-life/meta.json",
+      "icon": "assets/icons/life-drain.png"
     },
     {
       "id": "void-collapse",
@@ -1472,7 +1851,47 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/dark/void-collapse",
       "file": "assets/effects/2d/dark/void-collapse/void-collapse.js",
-      "metaFile": "assets/effects/2d/dark/void-collapse/meta.json"
+      "metaFile": "assets/effects/2d/dark/void-collapse/meta.json",
+      "icon": "assets/icons/shadow-bolt.png"
+    },
+    {
+      "id": "life-drain",
+      "name": "Life Drain",
+      "category": "dark",
+      "tags": [
+        "dark",
+        "drain",
+        "lifesteal",
+        "beam"
+      ],
+      "description": "Un lien ténébreux relie la cible au lanceur : des orbes de vie remontent le long du rayon.",
+      "duration": 1.4,
+      "blend": "lighter",
+      "order": 5,
+      "loopable": true,
+      "colors": {
+        "primary": "#c46ad8",
+        "secondary": "#ff7a8a"
+      },
+      "impact": {
+        "times": [
+          {
+            "t": 0.3,
+            "x": 0.62,
+            "y": 0.45
+          }
+        ],
+        "count": 1,
+        "spread": 0
+      },
+      "status": null,
+      "sfx": "dark",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/dark/life-drain",
+      "file": "assets/effects/2d/dark/life-drain/life-drain.js",
+      "metaFile": "assets/effects/2d/dark/life-drain/meta.json",
+      "icon": "assets/icons/life-drain.png"
     },
     {
       "id": "poison-bubble",
@@ -1510,7 +1929,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/nature/poison-bubble",
       "file": "assets/effects/2d/nature/poison-bubble/poison-bubble.js",
-      "metaFile": "assets/effects/2d/nature/poison-bubble/meta.json"
+      "metaFile": "assets/effects/2d/nature/poison-bubble/meta.json",
+      "icon": "assets/icons/poison.png"
     },
     {
       "id": "leaf-swirl",
@@ -1548,7 +1968,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/nature/leaf-swirl",
       "file": "assets/effects/2d/nature/leaf-swirl/leaf-swirl.js",
-      "metaFile": "assets/effects/2d/nature/leaf-swirl/meta.json"
+      "metaFile": "assets/effects/2d/nature/leaf-swirl/meta.json",
+      "icon": "assets/icons/entangling-roots.png"
     },
     {
       "id": "vine-burst",
@@ -1616,7 +2037,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/nature/vine-burst",
       "file": "assets/effects/2d/nature/vine-burst/vine-burst.js",
-      "metaFile": "assets/effects/2d/nature/vine-burst/meta.json"
+      "metaFile": "assets/effects/2d/nature/vine-burst/meta.json",
+      "icon": "assets/icons/entangling-roots.png"
     },
     {
       "id": "thorn-whip",
@@ -1654,7 +2076,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/nature/thorn-whip",
       "file": "assets/effects/2d/nature/thorn-whip/thorn-whip.js",
-      "metaFile": "assets/effects/2d/nature/thorn-whip/meta.json"
+      "metaFile": "assets/effects/2d/nature/thorn-whip/meta.json",
+      "icon": "assets/icons/entangling-roots.png"
     },
     {
       "id": "regrowth",
@@ -1692,7 +2115,165 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/nature/regrowth",
       "file": "assets/effects/2d/nature/regrowth/regrowth.js",
-      "metaFile": "assets/effects/2d/nature/regrowth/meta.json"
+      "metaFile": "assets/effects/2d/nature/regrowth/meta.json",
+      "icon": "assets/icons/regeneration.png"
+    },
+    {
+      "id": "tornado",
+      "name": "Tornado",
+      "category": "nature",
+      "tags": [
+        "wind",
+        "storm",
+        "aoe"
+      ],
+      "description": "Une tornade tournoie sur elle-même : filets de vent, poussières et colonne qui s'effile vers le sol.",
+      "duration": 1.8,
+      "blend": "lighter",
+      "order": 6,
+      "loopable": true,
+      "colors": {
+        "primary": "#bcd9e4",
+        "secondary": "#eafcff"
+      },
+      "impact": {
+        "times": [],
+        "count": 1,
+        "spread": 0
+      },
+      "status": null,
+      "sfx": "nature",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/nature/tornado",
+      "file": "assets/effects/2d/nature/tornado/tornado.js",
+      "metaFile": "assets/effects/2d/nature/tornado/meta.json",
+      "icon": "assets/icons/tornado.png"
+    },
+    {
+      "id": "earth-spike",
+      "name": "Earth Spike",
+      "category": "nature",
+      "tags": [
+        "earth",
+        "stone",
+        "spike",
+        "aoe"
+      ],
+      "description": "Des pointes de pierre jaillissent du sol en trois temps, avec poussière et éclats de roche.",
+      "duration": 0.95,
+      "blend": "lighter",
+      "order": 7,
+      "loopable": true,
+      "colors": {
+        "primary": "#c9a06a",
+        "secondary": "#ffe0a0"
+      },
+      "impact": {
+        "times": [
+          {
+            "t": 0.26,
+            "x": 0.5,
+            "y": 0.62
+          },
+          {
+            "t": 0.4,
+            "x": 0.42,
+            "y": 0.62
+          },
+          {
+            "t": 0.54,
+            "x": 0.6,
+            "y": 0.62
+          }
+        ],
+        "count": 3,
+        "spread": 20
+      },
+      "status": null,
+      "sfx": "nature",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/nature/earth-spike",
+      "file": "assets/effects/2d/nature/earth-spike/earth-spike.js",
+      "metaFile": "assets/effects/2d/nature/earth-spike/meta.json",
+      "icon": "assets/icons/earth-spike.png"
+    },
+    {
+      "id": "entangling-roots",
+      "name": "Entangling Roots",
+      "category": "nature",
+      "tags": [
+        "nature",
+        "roots",
+        "control"
+      ],
+      "description": "Des racines et lianes épineuses sortent du sol et s'enroulent autour de la cible.",
+      "duration": 1.5,
+      "blend": "lighter",
+      "order": 8,
+      "loopable": true,
+      "colors": {
+        "primary": "#8fcf6a",
+        "secondary": "#d9ffb0"
+      },
+      "impact": {
+        "times": [
+          {
+            "t": 0.45,
+            "x": 0.5,
+            "y": 0.5
+          }
+        ],
+        "count": 1,
+        "spread": 6
+      },
+      "status": null,
+      "sfx": "nature",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/nature/entangling-roots",
+      "file": "assets/effects/2d/nature/entangling-roots/entangling-roots.js",
+      "metaFile": "assets/effects/2d/nature/entangling-roots/meta.json",
+      "icon": "assets/icons/entangling-roots.png"
+    },
+    {
+      "id": "regeneration",
+      "name": "Regeneration",
+      "category": "nature",
+      "tags": [
+        "heal",
+        "regen",
+        "aura"
+      ],
+      "description": "Une aura de régénération pulse autour de la cible, avec anneaux verts et particules montantes.",
+      "duration": 1.6,
+      "blend": "lighter",
+      "order": 9,
+      "loopable": true,
+      "colors": {
+        "primary": "#7fe0a0",
+        "secondary": "#d9ffcf"
+      },
+      "impact": {
+        "times": [
+          {
+            "t": 0.4,
+            "x": 0.5,
+            "y": 0.5
+          }
+        ],
+        "count": 1,
+        "spread": 0
+      },
+      "status": null,
+      "sfx": "heal",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/nature/regeneration",
+      "file": "assets/effects/2d/nature/regeneration/regeneration.js",
+      "metaFile": "assets/effects/2d/nature/regeneration/meta.json",
+      "icon": "assets/icons/regeneration.png"
     },
     {
       "id": "chaos-bolt",
@@ -1730,7 +2311,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/chaos/chaos-bolt",
       "file": "assets/effects/2d/chaos/chaos-bolt/chaos-bolt.js",
-      "metaFile": "assets/effects/2d/chaos/chaos-bolt/meta.json"
+      "metaFile": "assets/effects/2d/chaos/chaos-bolt/meta.json",
+      "icon": "assets/icons/arcane-staff.png"
     },
     {
       "id": "hex-burst",
@@ -1768,7 +2350,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/chaos/hex-burst",
       "file": "assets/effects/2d/chaos/hex-burst/hex-burst.js",
-      "metaFile": "assets/effects/2d/chaos/hex-burst/meta.json"
+      "metaFile": "assets/effects/2d/chaos/hex-burst/meta.json",
+      "icon": "assets/icons/life-drain.png"
     },
     {
       "id": "wild-surge",
@@ -1816,7 +2399,47 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/chaos/wild-surge",
       "file": "assets/effects/2d/chaos/wild-surge/wild-surge.js",
-      "metaFile": "assets/effects/2d/chaos/wild-surge/meta.json"
+      "metaFile": "assets/effects/2d/chaos/wild-surge/meta.json",
+      "icon": "assets/icons/lightning.png"
+    },
+    {
+      "id": "arcane-staff",
+      "name": "Arcane Staff",
+      "category": "chaos",
+      "tags": [
+        "staff",
+        "arcane",
+        "magic",
+        "bolt"
+      ],
+      "description": "Le bâton runique s'illumine, un cercle arcanique apparaît et un trait d'énergie frappe la cible.",
+      "duration": 1.05,
+      "blend": "lighter",
+      "order": 4,
+      "loopable": true,
+      "colors": {
+        "primary": "#b48bef",
+        "secondary": "#e6d4ff"
+      },
+      "impact": {
+        "times": [
+          {
+            "t": 0.55,
+            "x": 0.6,
+            "y": 0.46
+          }
+        ],
+        "count": 1,
+        "spread": 10
+      },
+      "status": null,
+      "sfx": "dark",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/chaos/arcane-staff",
+      "file": "assets/effects/2d/chaos/arcane-staff/arcane-staff.js",
+      "metaFile": "assets/effects/2d/chaos/arcane-staff/meta.json",
+      "icon": "assets/icons/arcane-staff.png"
     },
     {
       "id": "stun",
@@ -1852,7 +2475,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/status/stun",
       "file": "assets/effects/2d/status/stun/stun.js",
-      "metaFile": "assets/effects/2d/status/stun/meta.json"
+      "metaFile": "assets/effects/2d/status/stun/meta.json",
+      "icon": "assets/icons/hammer-slam.png"
     },
     {
       "id": "poison",
@@ -1888,7 +2512,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/status/poison",
       "file": "assets/effects/2d/status/poison/poison.js",
-      "metaFile": "assets/effects/2d/status/poison/meta.json"
+      "metaFile": "assets/effects/2d/status/poison/meta.json",
+      "icon": "assets/icons/poison.png"
     },
     {
       "id": "burn",
@@ -1924,7 +2549,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/status/burn",
       "file": "assets/effects/2d/status/burn/burn.js",
-      "metaFile": "assets/effects/2d/status/burn/meta.json"
+      "metaFile": "assets/effects/2d/status/burn/meta.json",
+      "icon": "assets/icons/fireball.png"
     },
     {
       "id": "frozen",
@@ -1960,7 +2586,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/status/frozen",
       "file": "assets/effects/2d/status/frozen/frozen.js",
-      "metaFile": "assets/effects/2d/status/frozen/meta.json"
+      "metaFile": "assets/effects/2d/status/frozen/meta.json",
+      "icon": "assets/icons/ice-shard.png"
     },
     {
       "id": "bleed",
@@ -1996,7 +2623,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/status/bleed",
       "file": "assets/effects/2d/status/bleed/bleed.js",
-      "metaFile": "assets/effects/2d/status/bleed/meta.json"
+      "metaFile": "assets/effects/2d/status/bleed/meta.json",
+      "icon": "assets/icons/sword-strike.png"
     },
     {
       "id": "regen",
@@ -2032,7 +2660,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/status/regen",
       "file": "assets/effects/2d/status/regen/regen.js",
-      "metaFile": "assets/effects/2d/status/regen/meta.json"
+      "metaFile": "assets/effects/2d/status/regen/meta.json",
+      "icon": "assets/icons/regeneration.png"
     },
     {
       "id": "fairy",
@@ -2068,7 +2697,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/status/fairy",
       "file": "assets/effects/2d/status/fairy/fairy.js",
-      "metaFile": "assets/effects/2d/status/fairy/meta.json"
+      "metaFile": "assets/effects/2d/status/fairy/meta.json",
+      "icon": "assets/icons/holy-light.png"
     },
     {
       "id": "haste",
@@ -2104,7 +2734,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/status/haste",
       "file": "assets/effects/2d/status/haste/haste.js",
-      "metaFile": "assets/effects/2d/status/haste/meta.json"
+      "metaFile": "assets/effects/2d/status/haste/meta.json",
+      "icon": "assets/icons/tornado.png"
     },
     {
       "id": "shield",
@@ -2140,7 +2771,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/status/shield",
       "file": "assets/effects/2d/status/shield/shield.js",
-      "metaFile": "assets/effects/2d/status/shield/meta.json"
+      "metaFile": "assets/effects/2d/status/shield/meta.json",
+      "icon": "assets/icons/shield.png"
     },
     {
       "id": "power-charge",
@@ -2176,7 +2808,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/status/power-charge",
       "file": "assets/effects/2d/status/power-charge/power-charge.js",
-      "metaFile": "assets/effects/2d/status/power-charge/meta.json"
+      "metaFile": "assets/effects/2d/status/power-charge/meta.json",
+      "icon": "assets/icons/arcane-staff.png"
     },
     {
       "id": "might",
@@ -2212,7 +2845,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/status/might",
       "file": "assets/effects/2d/status/might/might.js",
-      "metaFile": "assets/effects/2d/status/might/meta.json"
+      "metaFile": "assets/effects/2d/status/might/meta.json",
+      "icon": "assets/icons/hammer-slam.png"
     },
     {
       "id": "focus",
@@ -2248,7 +2882,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/status/focus",
       "file": "assets/effects/2d/status/focus/focus.js",
-      "metaFile": "assets/effects/2d/status/focus/meta.json"
+      "metaFile": "assets/effects/2d/status/focus/meta.json",
+      "icon": "assets/icons/holy-light.png"
     },
     {
       "id": "katana-draw",
@@ -2286,7 +2921,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/legendary/katana-draw",
       "file": "assets/effects/2d/legendary/katana-draw/katana-draw.js",
-      "metaFile": "assets/effects/2d/legendary/katana-draw/meta.json"
+      "metaFile": "assets/effects/2d/legendary/katana-draw/meta.json",
+      "icon": "assets/icons/sword-strike.png"
     },
     {
       "id": "storm-hammer",
@@ -2324,7 +2960,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/legendary/storm-hammer",
       "file": "assets/effects/2d/legendary/storm-hammer/storm-hammer.js",
-      "metaFile": "assets/effects/2d/legendary/storm-hammer/meta.json"
+      "metaFile": "assets/effects/2d/legendary/storm-hammer/meta.json",
+      "icon": "assets/icons/hammer-slam.png"
     },
     {
       "id": "flame-sword",
@@ -2362,7 +2999,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/legendary/flame-sword",
       "file": "assets/effects/2d/legendary/flame-sword/flame-sword.js",
-      "metaFile": "assets/effects/2d/legendary/flame-sword/meta.json"
+      "metaFile": "assets/effects/2d/legendary/flame-sword/meta.json",
+      "icon": "assets/icons/sword-strike.png"
     },
     {
       "id": "frost-glaive",
@@ -2405,7 +3043,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/legendary/frost-glaive",
       "file": "assets/effects/2d/legendary/frost-glaive/frost-glaive.js",
-      "metaFile": "assets/effects/2d/legendary/frost-glaive/meta.json"
+      "metaFile": "assets/effects/2d/legendary/frost-glaive/meta.json",
+      "icon": "assets/icons/ice-shard.png"
     },
     {
       "id": "void-scythe",
@@ -2443,7 +3082,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/legendary/void-scythe",
       "file": "assets/effects/2d/legendary/void-scythe/void-scythe.js",
-      "metaFile": "assets/effects/2d/legendary/void-scythe/meta.json"
+      "metaFile": "assets/effects/2d/legendary/void-scythe/meta.json",
+      "icon": "assets/icons/life-drain.png"
     },
     {
       "id": "dragon-spear",
@@ -2481,7 +3121,8 @@ window.EFFECT_MANIFEST = {
       "stage": "320x180",
       "path": "assets/effects/2d/legendary/dragon-spear",
       "file": "assets/effects/2d/legendary/dragon-spear/dragon-spear.js",
-      "metaFile": "assets/effects/2d/legendary/dragon-spear/meta.json"
+      "metaFile": "assets/effects/2d/legendary/dragon-spear/meta.json",
+      "icon": "assets/icons/spear-thrust.png"
     }
   ]
 };

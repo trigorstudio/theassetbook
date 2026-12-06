@@ -149,6 +149,10 @@
   }
 
   /* ------------------------------------------------------------- cards ---- */
+  function assetBase() {
+    return location.pathname.indexOf('/web/') >= 0 ? '../' : '';
+  }
+
   function cardHTML(e) {
     var cat = catMap.get(e.category) || { label: e.category, color: '#888' };
     var tags = (e.tags || []).slice(0, 3).map(function (tag) { return '<span>' + esc(tag) + '</span>'; }).join('');
@@ -166,9 +170,12 @@
         '<button class="card__replay" type="button" aria-label="Replay" title="Replay">↻</button>' +
       '</div>' +
       '<div class="card__body">' +
-        '<h3 class="card__name">' + esc(e.name) + '</h3>' +
-        '<p class="card__id">' + esc(e.id) + '</p>' +
-        '<p class="card__tags">' + tags + '</p>' +
+        (e.icon ? '<div class="card__thumb"><img src="' + assetBase() + esc(e.icon) + '" alt="" loading="lazy"></div>' : '') +
+        '<div class="card__text">' +
+          '<h3 class="card__name">' + esc(e.name) + '</h3>' +
+          '<p class="card__id">' + esc(e.id) + '</p>' +
+          '<p class="card__tags">' + tags + '</p>' +
+        '</div>' +
       '</div>';
   }
 

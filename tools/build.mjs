@@ -38,6 +38,19 @@ if (!Array.isArray(categories) || !categories.length) {
 }
 const catKeys = new Set(categories.map((c) => c.key));
 
+const ICON_SET_JSON = path.join(ROOT, 'assets', 'icons', 'icons.json');
+const ICON_ID_SET = new Set(
+  (fs.existsSync(ICON_SET_JSON) ? (readJSON(ICON_SET_JSON) || {}).icons || [] : []).map((i) => i.id)
+);
+const ICON_ALIASES = fs.existsSync(path.join(ROOT, 'assets', 'icons', 'effect-map.json'))
+  ? (readJSON(path.join(ROOT, 'assets', 'icons', 'effect-map.json')) || {})
+  : {};
+function iconFor(id) {
+  const key = ICON_ID_SET.has(id) ? id : ICON_ALIASES[id];
+  if (!key || !ICON_ID_SET.has(key)) return null;
+  return `assets/icons/${key}.png`;
+}
+
 const effects = [];
 const seen = new Set();
 
@@ -125,7 +138,8 @@ for (const cat of categories) {
       stage: meta.stage || '320x180',
       path: `assets/effects/2d/${meta.category}/${slug}`,
       file: `assets/effects/2d/${meta.category}/${slug}/${slug}.js`,
-      metaFile: `assets/effects/2d/${meta.category}/${slug}/meta.json`
+      metaFile: `assets/effects/2d/${meta.category}/${slug}/meta.json`,
+      icon: iconFor(meta.id)
     });
   }
 }

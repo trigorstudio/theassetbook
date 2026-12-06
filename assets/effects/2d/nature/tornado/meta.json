@@ -1,0 +1,24 @@
+{
+  "id": "tornado",
+  "name": "Tornado",
+  "category": "nature",
+  "tags": [
+    "wind",
+    "storm",
+    "aoe"
+  ],
+  "description": "Une tornade tournoie sur elle-même : filets de vent, poussières et colonne qui s'effile vers le sol.",
+  "duration": 1.8,
+  "blend": "lighter",
+  "order": 6,
+  "colors": {
+    "primary": "#bcd9e4",
+    "secondary": "#eafcff"
+  },
+  "impact": {
+    "times": [],
+    "count": 1,
+    "spread": 0
+  },
+  "sfx": "nature"
+}

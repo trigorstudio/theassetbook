@@ -1,0 +1,31 @@
+{
+  "id": "divine-smite",
+  "name": "Divine Smite",
+  "category": "holy",
+  "tags": [
+    "holy",
+    "smite",
+    "divine",
+    "hammer"
+  ],
+  "description": "Un marteau de lumière dorée s'abat du ciel, suivi d'un pilier radiant et d'éclats sacrés.",
+  "duration": 1.1,
+  "blend": "lighter",
+  "order": 4,
+  "colors": {
+    "primary": "#ffd98a",
+    "secondary": "#fff6d8"
+  },
+  "impact": {
+    "times": [
+      {
+        "t": 0.55,
+        "x": 0.5,
+        "y": 0.6
+      }
+    ],
+    "count": 1,
+    "spread": 16
+  },
+  "sfx": "holy"
+}
