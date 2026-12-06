@@ -319,11 +319,31 @@ if (fs.existsSync(ICONS_JSON)) {
       file
     });
   }
+  // effect-specific icons also belong to the Icons tab
+  const ICON_GROUP = {
+    combat: 'attack', weapons: 'attack', legendary: 'attack',
+    fire: 'elemental', ice: 'elemental', lightning: 'elemental', holy: 'elemental',
+    dark: 'elemental', nature: 'elemental', chaos: 'elemental',
+    status: 'support'
+  };
+  for (const e of effects) {
+    if (!e.icon || !e.icon.startsWith('assets/icons/effects/')) continue;
+    iconList.push({
+      id: e.id,
+      name: e.name,
+      category: ICON_GROUP[e.category] || 'elemental',
+      tags: e.tags || [],
+      description: e.description || '',
+      file: e.icon,
+      source: 'effect'
+    });
+  }
   fs.writeFileSync(
     ICONS_MANIFEST,
     '/* AUTO-GÉNÉRÉ par tools/build.mjs — ne pas éditer à la main. */\n' +
     'window.ICON_MANIFEST = ' + JSON.stringify({ name: 'ASSET BOOK', kind: 'icons', stats: { icons: iconList.length }, icons: iconList }, null, 2) + ';\n'
   );
+  console.log(`  icons UI : ${iconList.length} icônes (skills + effets)`);
 }
 
 /* ------------------------------- CATALOG.md ------------------------------- */

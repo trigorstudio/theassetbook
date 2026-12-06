@@ -1279,3 +1279,32 @@ body.view-icons .search,
 body.view-icons .leveler,
 body.view-icons #motion,
 body.view-icons .modeswitch { display: none !important; }
+
+/* drawer icon + agent link */
+.drawer__iconrow {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 10px;
+  margin: 4px 0 2px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #0e1117;
+}
+.drawer__iconrow img {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 9px;
+  border: 1px solid #2a2f3a;
+  object-fit: cover;
+}
+.drawer__iconmeta { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.drawer__iconlink {
+  font: 11px/1.4 var(--mono);
+  color: #9fc4ff;
+  text-decoration: none;
+  word-break: break-all;
+}
+.drawer__iconlink:hover { text-decoration: underline; }
+.btn--tiny { align-self: flex-start; padding: 4px 9px; font-size: 11px; }

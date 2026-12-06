@@ -762,6 +762,31 @@
     $('#d-name').textContent = e.name;
     $('#d-id').textContent = e.id;
     $('#d-desc').textContent = e.description;
+
+    var iconWrap = $('#d-icon-wrap');
+    if (e.icon) {
+      var iconAbs = new URL(assetBase() + e.icon, location.href).href;
+      $('#d-icon').src = iconAbs;
+      $('#d-icon').alt = e.name + ' icon';
+      $('#d-icon-link').href = iconAbs;
+      $('#d-icon-url').textContent = iconAbs;
+      $('#d-icon-copy').onclick = function () {
+        var btn = this;
+        var done = function () { btn.textContent = 'Copied ✓'; setTimeout(function () { btn.textContent = 'Copy icon URL'; }, 1200); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(iconAbs).then(done, done);
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = iconAbs; document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); } catch (err) {}
+          document.body.removeChild(ta); done();
+        }
+      };
+      iconWrap.hidden = false;
+    } else {
+      iconWrap.hidden = true;
+    }
+
     $('#d-dur').textContent = fmtDur(e.duration) + ' s';
     $('#d-blend').textContent = e.blend;
     $('#d-stage').textContent = '320 × 180';

@@ -75,7 +75,7 @@ Onglet `#/shaders`, rendu WebGL avec three.js vendorisé (`web/vendor/three.modu
 
 ## Icons
 
-Onglet `#/icons` (`web/js/icons.js`) : 26 icônes de skills peintes en 512×512 PNG avec fond
+Onglet `#/icons` (`web/js/icons.js`) : 76 icônes peintes en 512×512 PNG (26 skills + 50 icônes d'effets) avec fond
 dégradé, générées une par une par `tools/gen_icons_single.py` avec `meta/muse-image`
 (OpenRouter `/api/v1/images`, 0,01 $/icône).
 Fichiers : `assets/icons/<slug>.png`, index : `assets/icons/icons.json` → `web/data/icons.js`.

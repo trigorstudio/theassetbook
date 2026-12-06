@@ -281,7 +281,7 @@ and `ui.js` (cards use one offscreen renderer; the drawer owns a single WebGL co
 
 ## Icons
 
-A set of **26 painted skill icons** (512×512 PNG) with soft gradient backgrounds, grouped as
+**76 painted icons** (512×512 PNG): 26 base skill icons plus the 50 effect-specific icons with soft gradient backgrounds, grouped as
 **Attack**, **Elemental** (fire, ice, lightning, holy, nature and dark spells) and **Support**: sword slash, sword strike, hammer slam, axe cleave, bow shot, dagger throw, spear thrust, arcane
 staff, tornado, fireball, ice shard, lightning, holy light, poison, earth spike, shadow bolt, meteor,
 frost nova, chain lightning, divine smite, entangling roots, life drain, heal, shield, regeneration

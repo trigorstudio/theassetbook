@@ -30,9 +30,11 @@
     art.setAttribute('aria-label', 'Open ' + icon.name);
     art.innerHTML =
       '<div class="icon-card__art"><img src="' + base() + icon.file + '" alt="' + icon.name + '" loading="lazy"></div>' +
-      '<div class="card__body"><h3 class="card__name">' + icon.name + '</h3>' +
+      '<div class="card__body"><div class="card__text">' +
+      '<h3 class="card__name">' + icon.name + '</h3>' +
       '<p class="card__id">' + icon.id + '</p>' +
-      '<p class="card__tags">' + icon.tags.map(function (t) { return '<span>' + t + '</span>'; }).join('') + '</p></div>';
+      '<p class="card__tags">' + icon.tags.map(function (t) { return '<span>' + t + '</span>'; }).join('') + '</p>' +
+      '</div></div>';
     art.addEventListener('click', function () { open(icon); });
     art.addEventListener('keydown', function (ev) {
       if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(icon); }
