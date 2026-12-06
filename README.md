@@ -294,24 +294,24 @@ extend the list.
 
 ## Icons
 
-A set of **12 painted skill icons** (256×256 PNG), grouped as Attack, Elemental, Support,
-Holy, Nature and Dark: sword slash, flame sword, tornado, fireball, heal, shield, holy light,
-ice shard, poison, shadow bolt, earth spike and lightning.
+A set of **12 painted skill icons** (512×512 PNG) with soft gradient backgrounds, grouped as
+Attack, Elemental, Support, Holy, Nature and Dark: sword slash, flame sword, tornado, fireball,
+heal, shield, holy light, ice shard, poison, shadow bolt, earth spike and lightning.
 
-They are generated in batches of four on a **2×2 contact sheet** (no divider lines), then split
-into individual icons by `tools/gen_icons.py`:
+![Icon set](docs/icons.png)
+
+Each icon is generated **one at a time** with Meta **Muse Image** (`meta/muse-image`, ~$0.01 per
+icon) through OpenRouter's `/api/v1/images` endpoint, with a prompt that specifies the radial
+gradient (colour per skill). Pages and metadata live in `assets/icons/`:
 
 ```bash
-python tools/gen_icons.py        # all sheets
-python tools/gen_icons.py 0      # reroll one sheet
+python tools/gen_icons_single.py                # regenerate all 12 (~$0.12)
+python tools/gen_icons_single.py fireball heal  # regenerate selected icons
 ```
 
-The script uses OpenRouter's image models (reads `OPENROUTER_API_KEY` from the environment or
-the Hermes `.env`). Sheets are kept in `assets/icons/sheets/`, icons in `assets/icons/`, and
-`assets/icons/icons.json` is compiled into `web/data/icons.js` by `tools/build.mjs`.
-
-The **Icons** tab shows the grid by category; clicking an icon opens a drawer with a large
-preview plus **Download .png** and **Open .png**.
+`assets/icons/icons.json` is compiled into `web/data/icons.js` by `tools/build.mjs`. The **Icons**
+tab groups cards by category; clicking one opens a drawer with a large preview plus
+**Download .png** and **Open .png**.
 
 ## Sounds
 

@@ -76,7 +76,7 @@
     }
 
     var count = el('icons-count');
-    if (count) count.textContent = manifest.length + ' icons · 256×256 PNG · painted';
+    if (count) count.textContent = manifest.length + ' icons · 512×512 PNG · Muse Image';
     var rail = el('nav-icons-count');
     if (rail) rail.textContent = String(manifest.length);
   }

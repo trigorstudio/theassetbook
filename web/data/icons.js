@@ -15,7 +15,7 @@ window.ICON_MANIFEST = {
         "slash",
         "physical"
       ],
-      "description": "",
+      "description": "Basic blade slash — clean steel arc with a white edge highlight.",
       "file": "assets/icons/sword-slash.png"
     },
     {
@@ -27,7 +27,7 @@ window.ICON_MANIFEST = {
         "fire",
         "enchanted"
       ],
-      "description": "",
+      "description": "Enchanted blade wrapped in orange fire, for fire-melee skills.",
       "file": "assets/icons/flame-sword.png"
     },
     {
@@ -39,7 +39,7 @@ window.ICON_MANIFEST = {
         "storm",
         "aoe"
       ],
-      "description": "",
+      "description": "Spinning wind funnel — wind AoE or movement skill.",
       "file": "assets/icons/tornado.png"
     },
     {
@@ -51,7 +51,7 @@ window.ICON_MANIFEST = {
         "projectile",
         "spell"
       ],
-      "description": "",
+      "description": "Classic molten projectile with a hot core and smoke trail.",
       "file": "assets/icons/fireball.png"
     },
     {
@@ -63,7 +63,7 @@ window.ICON_MANIFEST = {
         "nature",
         "restore"
       ],
-      "description": "",
+      "description": "Soft green healing light with a leaf cross.",
       "file": "assets/icons/heal.png"
     },
     {
@@ -75,7 +75,7 @@ window.ICON_MANIFEST = {
         "defence",
         "guard"
       ],
-      "description": "",
+      "description": "Reinforced shield icon for block and barrier skills.",
       "file": "assets/icons/shield.png"
     },
     {
@@ -87,7 +87,7 @@ window.ICON_MANIFEST = {
         "light",
         "divine"
       ],
-      "description": "",
+      "description": "Golden burst of divine light for smite and blessing skills.",
       "file": "assets/icons/holy-light.png"
     },
     {
@@ -99,7 +99,7 @@ window.ICON_MANIFEST = {
         "frost",
         "projectile"
       ],
-      "description": "",
+      "description": "Sharp frozen crystal for frost bolts and ice spikes.",
       "file": "assets/icons/ice-shard.png"
     },
     {
@@ -111,7 +111,7 @@ window.ICON_MANIFEST = {
         "venom",
         "dot"
       ],
-      "description": "",
+      "description": "Bubbling green venom for poison stacks and damage over time.",
       "file": "assets/icons/poison.png"
     },
     {
@@ -123,7 +123,7 @@ window.ICON_MANIFEST = {
         "dark",
         "projectile"
       ],
-      "description": "",
+      "description": "Purple-black orb of shadow magic.",
       "file": "assets/icons/shadow-bolt.png"
     },
     {
@@ -135,7 +135,7 @@ window.ICON_MANIFEST = {
         "stone",
         "spike"
       ],
-      "description": "",
+      "description": "Rock spike erupting from the ground.",
       "file": "assets/icons/earth-spike.png"
     },
     {
@@ -147,7 +147,7 @@ window.ICON_MANIFEST = {
         "storm",
         "spell"
       ],
-      "description": "",
+      "description": "Fast electric bolt for chain and strike skills.",
       "file": "assets/icons/lightning.png"
     }
   ]

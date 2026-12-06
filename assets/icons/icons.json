@@ -9,7 +9,7 @@
         "slash",
         "physical"
       ],
-      "desc": "Basic blade slash \u2014 clean steel arc with a white edge highlight.",
+      "description": "Basic blade slash \u2014 clean steel arc with a white edge highlight.",
       "file": "assets/icons/sword-slash.png"
     },
     {
@@ -21,7 +21,7 @@
         "fire",
         "enchanted"
       ],
-      "desc": "Enchanted blade wrapped in orange fire, for fire-melee skills.",
+      "description": "Enchanted blade wrapped in orange fire, for fire-melee skills.",
       "file": "assets/icons/flame-sword.png"
     },
     {
@@ -33,7 +33,7 @@
         "storm",
         "aoe"
       ],
-      "desc": "Spinning wind funnel \u2014 wind AoE or movement skill.",
+      "description": "Spinning wind funnel \u2014 wind AoE or movement skill.",
       "file": "assets/icons/tornado.png"
     },
     {
@@ -45,7 +45,7 @@
         "projectile",
         "spell"
       ],
-      "desc": "Classic molten projectile with a hot core and smoke trail.",
+      "description": "Classic molten projectile with a hot core and smoke trail.",
       "file": "assets/icons/fireball.png"
     },
     {
@@ -57,7 +57,7 @@
         "nature",
         "restore"
       ],
-      "desc": "Soft green healing light with a leaf cross.",
+      "description": "Soft green healing light with a leaf cross.",
       "file": "assets/icons/heal.png"
     },
     {
@@ -69,7 +69,7 @@
         "defence",
         "guard"
       ],
-      "desc": "Reinforced shield icon for block and barrier skills.",
+      "description": "Reinforced shield icon for block and barrier skills.",
       "file": "assets/icons/shield.png"
     },
     {
@@ -81,7 +81,7 @@
         "light",
         "divine"
       ],
-      "desc": "Golden burst of divine light for smite and blessing skills.",
+      "description": "Golden burst of divine light for smite and blessing skills.",
       "file": "assets/icons/holy-light.png"
     },
     {
@@ -93,7 +93,7 @@
         "frost",
         "projectile"
       ],
-      "desc": "Sharp frozen crystal for frost bolts and ice spikes.",
+      "description": "Sharp frozen crystal for frost bolts and ice spikes.",
       "file": "assets/icons/ice-shard.png"
     },
     {
@@ -105,7 +105,7 @@
         "venom",
         "dot"
       ],
-      "desc": "Bubbling green venom for poison stacks and damage over time.",
+      "description": "Bubbling green venom for poison stacks and damage over time.",
       "file": "assets/icons/poison.png"
     },
     {
@@ -117,7 +117,7 @@
         "dark",
         "projectile"
       ],
-      "desc": "Purple-black orb of shadow magic.",
+      "description": "Purple-black orb of shadow magic.",
       "file": "assets/icons/shadow-bolt.png"
     },
     {
@@ -129,7 +129,7 @@
         "stone",
         "spike"
       ],
-      "desc": "Rock spike erupting from the ground.",
+      "description": "Rock spike erupting from the ground.",
       "file": "assets/icons/earth-spike.png"
     },
     {
@@ -141,7 +141,7 @@
         "storm",
         "spell"
       ],
-      "desc": "Fast electric bolt for chain and strike skills.",
+      "description": "Fast electric bolt for chain and strike skills.",
       "file": "assets/icons/lightning.png"
     }
   ]
