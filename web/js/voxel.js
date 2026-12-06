@@ -856,12 +856,21 @@
       for (var gx = 0; gx < n; gx++) {
         var v = fbm(noise, gx * 0.3 + 5, gy * 0.3 + 5);
         var ridge = 1 - Math.abs(fbm(noise, gx * 0.14 + 21, gy * 0.14 + 21));
-        var edge = Math.min(1, Math.min(gx, gy, n - 1 - gx, n - 1 - gy) / 2.2);
-        // one solid base layer: the rim is always exactly 1 block tall
-        var h = 1 + Math.round(((v * 0.5 + 0.5) * 2.2 + ridge * 1.6) * edge);
+        var rim = Math.min(gx, gy, n - 1 - gx, n - 1 - gy);
+        // only the outermost ring is pinned low: no more radial "pyramid" ramp
+        var edge = rim <= 1 ? 0.22 : 1;
+        var broad = fbm(noise, gx * 0.15 + 91, gy * 0.15 + 13);
+        var h = 1 + Math.round(((v * 0.5 + 0.5) * 2.3 + (broad * 0.5 + 0.5) * 2.0 + ridge * 0.9) * edge);
+
+        // ragged coastline: the island outline changes with the seed instead of a perfect diamond
+        var coast = fbm(noise, gx * 0.55 + 201, gy * 0.55 + 77);
+        if ((rim === 0 && coast > 0.24) || (rim === 1 && coast > 0.58)) {
+          this.holes++;
+          row.push(0);
+          continue;
+        }
 
         // a guaranteed central crater + smaller random sinkholes punch real holes through the island
-        var rim = Math.min(gx, gy, n - 1 - gx, n - 1 - gy);
         var hole = fbm(noise, gx * 0.19 + 57, gy * 0.19 + 41);
         var crater = Math.hypot(gx - craterX, gy - craterY) < craterR;
         if (rim > 1 && h > 1 && (crater || hole > 0.3)) {
