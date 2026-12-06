@@ -224,7 +224,7 @@ import * as THREE from '../vendor/three.module.js';
     canvas.addEventListener('pointermove', function (e) {
       if (!st.drag) return;
       st.yaw -= (e.clientX - st.drag.x) * 0.008;
-      st.pitch += (e.clientY - st.drag.y) * 0.006;
+      st.pitch -= (e.clientY - st.drag.y) * 0.006;
       st.pitch = Math.max(0.12, Math.min(1.35, st.pitch));
       st.drag.x = e.clientX; st.drag.y = e.clientY;
       render();
