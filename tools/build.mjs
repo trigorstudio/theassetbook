@@ -42,17 +42,16 @@ const ICON_SET_JSON = path.join(ROOT, 'assets', 'icons', 'icons.json');
 const ICON_ID_SET = new Set(
   (fs.existsSync(ICON_SET_JSON) ? (readJSON(ICON_SET_JSON) || {}).icons || [] : []).map((i) => i.id)
 );
-const ICON_ALIASES = fs.existsSync(path.join(ROOT, 'assets', 'icons', 'effect-map.json'))
-  ? (readJSON(path.join(ROOT, 'assets', 'icons', 'effect-map.json')) || {})
-  : {};
 function iconFor(id) {
-  const key = ICON_ID_SET.has(id) ? id : ICON_ALIASES[id];
-  if (!key || !ICON_ID_SET.has(key)) return null;
-  return `assets/icons/${key}.png`;
+  if (ICON_ID_SET.has(id)) return `assets/icons/${id}.png`;
+  const fx = `assets/icons/effects/${id}.png`;
+  if (fs.existsSync(path.join(ROOT, fx))) return fx;
+  return null;
 }
 
 const effects = [];
 const seen = new Set();
+const iconUsage = new Map();
 
 for (const cat of categories) {
   const catDir = path.join(EFF_ROOT, cat.key);
@@ -111,6 +110,11 @@ for (const cat of categories) {
     if (meta.sfx && !['slash', 'impact', 'weapon', 'fire', 'ice', 'thunder', 'holy', 'heal', 'dark', 'nature', 'utility', 'ambient'].includes(meta.sfx)) {
       fail(`${where}: sfx inconnu "${meta.sfx}"`);
     }
+    const iconPath = iconFor(meta.id);
+    if (iconPath) {
+      if (iconUsage.has(iconPath)) fail(`${where}: icône déjà utilisée par ${iconUsage.get(iconPath)} (${iconPath})`);
+      else iconUsage.set(iconPath, meta.id);
+    }
     if (seen.has(meta.id)) fail(`${where}: id dupliqué`);
     seen.add(meta.id);
 
@@ -139,7 +143,7 @@ for (const cat of categories) {
       path: `assets/effects/2d/${meta.category}/${slug}`,
       file: `assets/effects/2d/${meta.category}/${slug}/${slug}.js`,
       metaFile: `assets/effects/2d/${meta.category}/${slug}/meta.json`,
-      icon: iconFor(meta.id)
+      icon: iconPath
     });
   }
 }

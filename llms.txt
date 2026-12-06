@@ -82,5 +82,6 @@ Fichiers : `assets/icons/<slug>.png`, index : `assets/icons/icons.json` → `web
 
 ## Icônes dans les cartes 2D
 
-Chaque effet 2D expose `icon` dans `web/data/manifest.js` (icône exacte ou alias via
-`assets/icons/effect-map.json`) et l'affiche à gauche du nom dans la carte.
+Chaque effet 2D expose `icon` dans `web/data/manifest.js` et l'affiche à gauche du nom dans la
+carte. Aucune icône n'est réutilisée : les 26 skills ont la leur, les 50 autres effets ont un PNG
+dédié dans `assets/icons/effects/<id>.png`.

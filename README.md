@@ -300,9 +300,13 @@ python tools/gen_icons_single.py fireball heal  # regenerate selected icons
 
 `assets/icons/icons.json` is compiled into `web/data/icons.js` by `tools/build.mjs`. The **Icons**
 tab groups cards by category; clicking one opens a drawer with a large preview plus
-**Download .png** and **Open .png**. The same PNGs are shown as thumbnails on every 2D effect
-card, to the left of its name, id and tags — effects without their own icon reuse a related one
-(`assets/icons/effect-map.json`).
+**Download .png** and **Open .png**.
+
+Every 2D effect card also shows an icon thumbnail to the left of its name, id and tags, and
+**no two effects share an icon**. The 26 skill icons are used by the effects with the same id;
+the other 50 effects have their own generated icon in `assets/icons/effects/<id>.png`
+(`python tools/gen_effect_icons.py`, ~$0.01 per icon). `tools/build.mjs` fails if an icon path
+would be reused by two effects.
 
 ## Sounds
 

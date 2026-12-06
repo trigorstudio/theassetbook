@@ -2,7 +2,7 @@
 window.EFFECT_MANIFEST = {
   "name": "ASSET BOOK",
   "version": "1.0.0",
-  "generatedAt": "2026-12-06T10:11:06.117Z",
+  "generatedAt": "2026-12-06T10:22:59.256Z",
   "stage": {
     "width": 320,
     "height": 180
@@ -124,7 +124,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/combat/slash-arc",
       "file": "assets/effects/2d/combat/slash-arc/slash-arc.js",
       "metaFile": "assets/effects/2d/combat/slash-arc/meta.json",
-      "icon": "assets/icons/sword-slash.png"
+      "icon": "assets/icons/effects/slash-arc.png"
     },
     {
       "id": "slash-cross",
@@ -168,7 +168,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/combat/slash-cross",
       "file": "assets/effects/2d/combat/slash-cross/slash-cross.js",
       "metaFile": "assets/effects/2d/combat/slash-cross/meta.json",
-      "icon": "assets/icons/sword-slash.png"
+      "icon": "assets/icons/effects/slash-cross.png"
     },
     {
       "id": "slash-triple",
@@ -217,7 +217,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/combat/slash-triple",
       "file": "assets/effects/2d/combat/slash-triple/slash-triple.js",
       "metaFile": "assets/effects/2d/combat/slash-triple/meta.json",
-      "icon": "assets/icons/sword-strike.png"
+      "icon": "assets/icons/effects/slash-triple.png"
     },
     {
       "id": "hit-impact",
@@ -256,7 +256,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/combat/hit-impact",
       "file": "assets/effects/2d/combat/hit-impact/hit-impact.js",
       "metaFile": "assets/effects/2d/combat/hit-impact/meta.json",
-      "icon": "assets/icons/hammer-slam.png"
+      "icon": "assets/icons/effects/hit-impact.png"
     },
     {
       "id": "crit-impact",
@@ -295,7 +295,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/combat/crit-impact",
       "file": "assets/effects/2d/combat/crit-impact/crit-impact.js",
       "metaFile": "assets/effects/2d/combat/crit-impact/meta.json",
-      "icon": "assets/icons/sword-strike.png"
+      "icon": "assets/icons/effects/crit-impact.png"
     },
     {
       "id": "parry-spark",
@@ -334,7 +334,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/combat/parry-spark",
       "file": "assets/effects/2d/combat/parry-spark/parry-spark.js",
       "metaFile": "assets/effects/2d/combat/parry-spark/meta.json",
-      "icon": "assets/icons/shield.png"
+      "icon": "assets/icons/effects/parry-spark.png"
     },
     {
       "id": "sword-slash",
@@ -488,7 +488,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/weapons/shuriken-throw",
       "file": "assets/effects/2d/weapons/shuriken-throw/shuriken-throw.js",
       "metaFile": "assets/effects/2d/weapons/shuriken-throw/meta.json",
-      "icon": "assets/icons/dagger-throw.png"
+      "icon": "assets/icons/effects/shuriken-throw.png"
     },
     {
       "id": "spear-thrust",
@@ -615,7 +615,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/weapons/z-slash",
       "file": "assets/effects/2d/weapons/z-slash/z-slash.js",
       "metaFile": "assets/effects/2d/weapons/z-slash/meta.json",
-      "icon": "assets/icons/sword-slash.png"
+      "icon": "assets/icons/effects/z-slash.png"
     },
     {
       "id": "axe-cleave",
@@ -731,7 +731,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/fire/fire-impact",
       "file": "assets/effects/2d/fire/fire-impact/fire-impact.js",
       "metaFile": "assets/effects/2d/fire/fire-impact/meta.json",
-      "icon": "assets/icons/fireball.png"
+      "icon": "assets/icons/effects/fire-impact.png"
     },
     {
       "id": "fireball-cast",
@@ -770,7 +770,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/fire/fireball-cast",
       "file": "assets/effects/2d/fire/fireball-cast/fireball-cast.js",
       "metaFile": "assets/effects/2d/fire/fireball-cast/meta.json",
-      "icon": "assets/icons/fireball.png"
+      "icon": "assets/icons/effects/fireball-cast.png"
     },
     {
       "id": "flame-ring",
@@ -809,7 +809,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/fire/flame-ring",
       "file": "assets/effects/2d/fire/flame-ring/flame-ring.js",
       "metaFile": "assets/effects/2d/fire/flame-ring/meta.json",
-      "icon": "assets/icons/fireball.png"
+      "icon": "assets/icons/effects/flame-ring.png"
     },
     {
       "id": "explosion",
@@ -848,7 +848,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/fire/explosion",
       "file": "assets/effects/2d/fire/explosion/explosion.js",
       "metaFile": "assets/effects/2d/fire/explosion/meta.json",
-      "icon": "assets/icons/meteor.png"
+      "icon": "assets/icons/effects/explosion.png"
     },
     {
       "id": "ember-storm",
@@ -881,7 +881,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/fire/ember-storm",
       "file": "assets/effects/2d/fire/ember-storm/ember-storm.js",
       "metaFile": "assets/effects/2d/fire/ember-storm/meta.json",
-      "icon": "assets/icons/meteor.png"
+      "icon": "assets/icons/effects/ember-storm.png"
     },
     {
       "id": "fireball",
@@ -958,7 +958,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/fire/phoenix-mend",
       "file": "assets/effects/2d/fire/phoenix-mend/phoenix-mend.js",
       "metaFile": "assets/effects/2d/fire/phoenix-mend/meta.json",
-      "icon": "assets/icons/regeneration.png"
+      "icon": "assets/icons/effects/phoenix-mend.png"
     },
     {
       "id": "meteor",
@@ -1036,7 +1036,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/ice/ice-shard-impact",
       "file": "assets/effects/2d/ice/ice-shard-impact/ice-shard-impact.js",
       "metaFile": "assets/effects/2d/ice/ice-shard-impact/meta.json",
-      "icon": "assets/icons/ice-shard.png"
+      "icon": "assets/icons/effects/ice-shard-impact.png"
     },
     {
       "id": "frost-nova",
@@ -1144,7 +1144,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/ice/ice-spikes",
       "file": "assets/effects/2d/ice/ice-spikes/ice-spikes.js",
       "metaFile": "assets/effects/2d/ice/ice-spikes/meta.json",
-      "icon": "assets/icons/earth-spike.png"
+      "icon": "assets/icons/effects/ice-spikes.png"
     },
     {
       "id": "frost-mist",
@@ -1177,7 +1177,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/ice/frost-mist",
       "file": "assets/effects/2d/ice/frost-mist/frost-mist.js",
       "metaFile": "assets/effects/2d/ice/frost-mist/meta.json",
-      "icon": "assets/icons/frost-nova.png"
+      "icon": "assets/icons/effects/frost-mist.png"
     },
     {
       "id": "ice-shard",
@@ -1254,7 +1254,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/lightning/lightning-strike",
       "file": "assets/effects/2d/lightning/lightning-strike/lightning-strike.js",
       "metaFile": "assets/effects/2d/lightning/lightning-strike/meta.json",
-      "icon": "assets/icons/lightning.png"
+      "icon": "assets/icons/effects/lightning-strike.png"
     },
     {
       "id": "chain-lightning",
@@ -1342,7 +1342,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/lightning/spark-nova",
       "file": "assets/effects/2d/lightning/spark-nova/spark-nova.js",
       "metaFile": "assets/effects/2d/lightning/spark-nova/meta.json",
-      "icon": "assets/icons/chain-lightning.png"
+      "icon": "assets/icons/effects/spark-nova.png"
     },
     {
       "id": "lightning",
@@ -1413,7 +1413,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/lightning/static-field",
       "file": "assets/effects/2d/lightning/static-field/static-field.js",
       "metaFile": "assets/effects/2d/lightning/static-field/meta.json",
-      "icon": "assets/icons/lightning.png"
+      "icon": "assets/icons/effects/static-field.png"
     },
     {
       "id": "heal",
@@ -1530,7 +1530,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/holy/smite",
       "file": "assets/effects/2d/holy/smite/smite.js",
       "metaFile": "assets/effects/2d/holy/smite/meta.json",
-      "icon": "assets/icons/divine-smite.png"
+      "icon": "assets/icons/effects/smite.png"
     },
     {
       "id": "divine-smite",
@@ -1608,7 +1608,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/holy/holy-nova",
       "file": "assets/effects/2d/holy/holy-nova/holy-nova.js",
       "metaFile": "assets/effects/2d/holy/holy-nova/meta.json",
-      "icon": "assets/icons/barrier.png"
+      "icon": "assets/icons/effects/holy-nova.png"
     },
     {
       "id": "barrier",
@@ -1691,7 +1691,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/holy/divine-judgment",
       "file": "assets/effects/2d/holy/divine-judgment/divine-judgment.js",
       "metaFile": "assets/effects/2d/holy/divine-judgment/meta.json",
-      "icon": "assets/icons/divine-smite.png"
+      "icon": "assets/icons/effects/divine-judgment.png"
     },
     {
       "id": "shadow-bolt",
@@ -1769,7 +1769,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/dark/curse-mark",
       "file": "assets/effects/2d/dark/curse-mark/curse-mark.js",
       "metaFile": "assets/effects/2d/dark/curse-mark/meta.json",
-      "icon": "assets/icons/life-drain.png"
+      "icon": "assets/icons/effects/curse-mark.png"
     },
     {
       "id": "drain-life",
@@ -1813,7 +1813,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/dark/drain-life",
       "file": "assets/effects/2d/dark/drain-life/drain-life.js",
       "metaFile": "assets/effects/2d/dark/drain-life/meta.json",
-      "icon": "assets/icons/life-drain.png"
+      "icon": "assets/icons/effects/drain-life.png"
     },
     {
       "id": "void-collapse",
@@ -1852,7 +1852,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/dark/void-collapse",
       "file": "assets/effects/2d/dark/void-collapse/void-collapse.js",
       "metaFile": "assets/effects/2d/dark/void-collapse/meta.json",
-      "icon": "assets/icons/shadow-bolt.png"
+      "icon": "assets/icons/effects/void-collapse.png"
     },
     {
       "id": "life-drain",
@@ -1930,7 +1930,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/nature/poison-bubble",
       "file": "assets/effects/2d/nature/poison-bubble/poison-bubble.js",
       "metaFile": "assets/effects/2d/nature/poison-bubble/meta.json",
-      "icon": "assets/icons/poison.png"
+      "icon": "assets/icons/effects/poison-bubble.png"
     },
     {
       "id": "leaf-swirl",
@@ -1969,7 +1969,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/nature/leaf-swirl",
       "file": "assets/effects/2d/nature/leaf-swirl/leaf-swirl.js",
       "metaFile": "assets/effects/2d/nature/leaf-swirl/meta.json",
-      "icon": "assets/icons/entangling-roots.png"
+      "icon": "assets/icons/effects/leaf-swirl.png"
     },
     {
       "id": "vine-burst",
@@ -2038,7 +2038,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/nature/vine-burst",
       "file": "assets/effects/2d/nature/vine-burst/vine-burst.js",
       "metaFile": "assets/effects/2d/nature/vine-burst/meta.json",
-      "icon": "assets/icons/entangling-roots.png"
+      "icon": "assets/icons/effects/vine-burst.png"
     },
     {
       "id": "thorn-whip",
@@ -2077,7 +2077,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/nature/thorn-whip",
       "file": "assets/effects/2d/nature/thorn-whip/thorn-whip.js",
       "metaFile": "assets/effects/2d/nature/thorn-whip/meta.json",
-      "icon": "assets/icons/entangling-roots.png"
+      "icon": "assets/icons/effects/thorn-whip.png"
     },
     {
       "id": "regrowth",
@@ -2116,7 +2116,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/nature/regrowth",
       "file": "assets/effects/2d/nature/regrowth/regrowth.js",
       "metaFile": "assets/effects/2d/nature/regrowth/meta.json",
-      "icon": "assets/icons/regeneration.png"
+      "icon": "assets/icons/effects/regrowth.png"
     },
     {
       "id": "tornado",
@@ -2312,7 +2312,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/chaos/chaos-bolt",
       "file": "assets/effects/2d/chaos/chaos-bolt/chaos-bolt.js",
       "metaFile": "assets/effects/2d/chaos/chaos-bolt/meta.json",
-      "icon": "assets/icons/arcane-staff.png"
+      "icon": "assets/icons/effects/chaos-bolt.png"
     },
     {
       "id": "hex-burst",
@@ -2351,7 +2351,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/chaos/hex-burst",
       "file": "assets/effects/2d/chaos/hex-burst/hex-burst.js",
       "metaFile": "assets/effects/2d/chaos/hex-burst/meta.json",
-      "icon": "assets/icons/life-drain.png"
+      "icon": "assets/icons/effects/hex-burst.png"
     },
     {
       "id": "wild-surge",
@@ -2400,7 +2400,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/chaos/wild-surge",
       "file": "assets/effects/2d/chaos/wild-surge/wild-surge.js",
       "metaFile": "assets/effects/2d/chaos/wild-surge/meta.json",
-      "icon": "assets/icons/lightning.png"
+      "icon": "assets/icons/effects/wild-surge.png"
     },
     {
       "id": "arcane-staff",
@@ -2476,7 +2476,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/status/stun",
       "file": "assets/effects/2d/status/stun/stun.js",
       "metaFile": "assets/effects/2d/status/stun/meta.json",
-      "icon": "assets/icons/hammer-slam.png"
+      "icon": "assets/icons/effects/stun.png"
     },
     {
       "id": "poison",
@@ -2550,7 +2550,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/status/burn",
       "file": "assets/effects/2d/status/burn/burn.js",
       "metaFile": "assets/effects/2d/status/burn/meta.json",
-      "icon": "assets/icons/fireball.png"
+      "icon": "assets/icons/effects/burn.png"
     },
     {
       "id": "frozen",
@@ -2587,7 +2587,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/status/frozen",
       "file": "assets/effects/2d/status/frozen/frozen.js",
       "metaFile": "assets/effects/2d/status/frozen/meta.json",
-      "icon": "assets/icons/ice-shard.png"
+      "icon": "assets/icons/effects/frozen.png"
     },
     {
       "id": "bleed",
@@ -2624,7 +2624,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/status/bleed",
       "file": "assets/effects/2d/status/bleed/bleed.js",
       "metaFile": "assets/effects/2d/status/bleed/meta.json",
-      "icon": "assets/icons/sword-strike.png"
+      "icon": "assets/icons/effects/bleed.png"
     },
     {
       "id": "regen",
@@ -2661,7 +2661,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/status/regen",
       "file": "assets/effects/2d/status/regen/regen.js",
       "metaFile": "assets/effects/2d/status/regen/meta.json",
-      "icon": "assets/icons/regeneration.png"
+      "icon": "assets/icons/effects/regen.png"
     },
     {
       "id": "fairy",
@@ -2698,7 +2698,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/status/fairy",
       "file": "assets/effects/2d/status/fairy/fairy.js",
       "metaFile": "assets/effects/2d/status/fairy/meta.json",
-      "icon": "assets/icons/holy-light.png"
+      "icon": "assets/icons/effects/fairy.png"
     },
     {
       "id": "haste",
@@ -2735,7 +2735,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/status/haste",
       "file": "assets/effects/2d/status/haste/haste.js",
       "metaFile": "assets/effects/2d/status/haste/meta.json",
-      "icon": "assets/icons/tornado.png"
+      "icon": "assets/icons/effects/haste.png"
     },
     {
       "id": "shield",
@@ -2809,7 +2809,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/status/power-charge",
       "file": "assets/effects/2d/status/power-charge/power-charge.js",
       "metaFile": "assets/effects/2d/status/power-charge/meta.json",
-      "icon": "assets/icons/arcane-staff.png"
+      "icon": "assets/icons/effects/power-charge.png"
     },
     {
       "id": "might",
@@ -2846,7 +2846,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/status/might",
       "file": "assets/effects/2d/status/might/might.js",
       "metaFile": "assets/effects/2d/status/might/meta.json",
-      "icon": "assets/icons/hammer-slam.png"
+      "icon": "assets/icons/effects/might.png"
     },
     {
       "id": "focus",
@@ -2883,7 +2883,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/status/focus",
       "file": "assets/effects/2d/status/focus/focus.js",
       "metaFile": "assets/effects/2d/status/focus/meta.json",
-      "icon": "assets/icons/holy-light.png"
+      "icon": "assets/icons/effects/focus.png"
     },
     {
       "id": "katana-draw",
@@ -2922,7 +2922,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/legendary/katana-draw",
       "file": "assets/effects/2d/legendary/katana-draw/katana-draw.js",
       "metaFile": "assets/effects/2d/legendary/katana-draw/meta.json",
-      "icon": "assets/icons/sword-strike.png"
+      "icon": "assets/icons/effects/katana-draw.png"
     },
     {
       "id": "storm-hammer",
@@ -2961,7 +2961,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/legendary/storm-hammer",
       "file": "assets/effects/2d/legendary/storm-hammer/storm-hammer.js",
       "metaFile": "assets/effects/2d/legendary/storm-hammer/meta.json",
-      "icon": "assets/icons/hammer-slam.png"
+      "icon": "assets/icons/effects/storm-hammer.png"
     },
     {
       "id": "flame-sword",
@@ -3000,7 +3000,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/legendary/flame-sword",
       "file": "assets/effects/2d/legendary/flame-sword/flame-sword.js",
       "metaFile": "assets/effects/2d/legendary/flame-sword/meta.json",
-      "icon": "assets/icons/sword-strike.png"
+      "icon": "assets/icons/effects/flame-sword.png"
     },
     {
       "id": "frost-glaive",
@@ -3044,7 +3044,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/legendary/frost-glaive",
       "file": "assets/effects/2d/legendary/frost-glaive/frost-glaive.js",
       "metaFile": "assets/effects/2d/legendary/frost-glaive/meta.json",
-      "icon": "assets/icons/ice-shard.png"
+      "icon": "assets/icons/effects/frost-glaive.png"
     },
     {
       "id": "void-scythe",
@@ -3083,7 +3083,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/legendary/void-scythe",
       "file": "assets/effects/2d/legendary/void-scythe/void-scythe.js",
       "metaFile": "assets/effects/2d/legendary/void-scythe/meta.json",
-      "icon": "assets/icons/life-drain.png"
+      "icon": "assets/icons/effects/void-scythe.png"
     },
     {
       "id": "dragon-spear",
@@ -3122,7 +3122,7 @@ window.EFFECT_MANIFEST = {
       "path": "assets/effects/2d/legendary/dragon-spear",
       "file": "assets/effects/2d/legendary/dragon-spear/dragon-spear.js",
       "metaFile": "assets/effects/2d/legendary/dragon-spear/meta.json",
-      "icon": "assets/icons/spear-thrust.png"
+      "icon": "assets/icons/effects/dragon-spear.png"
     }
   ]
 };
