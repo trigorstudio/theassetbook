@@ -296,15 +296,17 @@
 
   /* ----------------------------------------------------------- views --- */
   function setView(name) {
-    state.view = name === 'voxel' ? 'voxel' : name === '3d' ? '3d' : name === 'algo' ? 'algo' : name === 'shaders' ? 'shaders' : '2d';
+    state.view = name === 'voxel' ? 'voxel' : name === '3d' ? '3d' : name === 'algo' ? 'algo' : name === 'shaders' ? 'shaders' : name === 'external' ? 'external' : '2d';
     var voxel = state.view === 'voxel';
     var three = state.view === '3d';
     var algo = state.view === 'algo';
     var shaders = state.view === 'shaders';
+    var external = state.view === 'external';
     document.body.classList.toggle('view-voxel', voxel);
     document.body.classList.toggle('view-3d', three);
     document.body.classList.toggle('view-algo', algo);
     document.body.classList.toggle('view-shaders', shaders);
+    document.body.classList.toggle('view-external', external);
 
     var voxelView = $('#voxel-view');
     if (voxelView) voxelView.hidden = !voxel;
@@ -314,20 +316,24 @@
     if (algoView) algoView.hidden = !algo;
     var shaderView = $('#shader-view');
     if (shaderView) shaderView.hidden = !shaders;
+    var externalView = $('#external-view');
+    if (externalView) externalView.hidden = !external;
 
     var nav2d = $('#nav-2d');
     var navVox = $('#nav-voxel');
     var nav3d = $('#nav-3d');
     var navAlgo = $('#nav-algo');
     var navShaders = $('#nav-shaders');
+    var navExternal = $('#nav-external');
     if (nav2d) {
-      nav2d.classList.toggle('is-active', !voxel && !three && !algo && !shaders);
-      if (voxel || three || algo || shaders) nav2d.removeAttribute('aria-current'); else nav2d.setAttribute('aria-current', 'page');
+      nav2d.classList.toggle('is-active', !voxel && !three && !algo && !shaders && !external);
+      if (voxel || three || algo || shaders || external) nav2d.removeAttribute('aria-current'); else nav2d.setAttribute('aria-current', 'page');
     }
     if (navVox) navVox.classList.toggle('is-active', voxel);
     if (nav3d) nav3d.classList.toggle('is-active', three);
     if (navAlgo) navAlgo.classList.toggle('is-active', algo);
     if (navShaders) navShaders.classList.toggle('is-active', shaders);
+    if (navExternal) navExternal.classList.toggle('is-active', external);
 
     if (voxel) {
       $('#view-title').textContent = t('voxel.title');
@@ -367,16 +373,28 @@
       if (window.PropsLab) window.PropsLab.setActive(false);
       if (window.AlgoLab) window.AlgoLab.setActive(false);
       if (window.ShaderLab) window.ShaderLab.setActive(true);
+      if (window.ExternalLab) window.ExternalLab.setActive(false);
+    } else if (external) {
+      $('#view-title').textContent = 'External';
+      $('#view-sub').textContent = 'Curated free asset libraries — icons, sprites, 3D models, PBR textures, audio and tools.';
+      $('#rail-note').textContent = (window.ExternalLab ? ExternalLab.count() : 0) + ' sites · free assets';
+      players.forEach(function (p) { p.pause(); });
+      if (window.VoxelLab) window.VoxelLab.setActive(false);
+      if (window.PropsLab) window.PropsLab.setActive(false);
+      if (window.AlgoLab) window.AlgoLab.setActive(false);
+      if (window.ShaderLab) window.ShaderLab.setActive(false);
+      if (window.ExternalLab) window.ExternalLab.setActive(true);
     } else {
       if (window.VoxelLab) window.VoxelLab.setActive(false);
       if (window.PropsLab) window.PropsLab.setActive(false);
       if (window.AlgoLab) window.AlgoLab.setActive(false);
       if (window.ShaderLab) window.ShaderLab.setActive(false);
+      if (window.ExternalLab) window.ExternalLab.setActive(false);
       players.forEach(function (p, id) { if (inView.has(id) && state.motion) p.play(); });
       applyFilter();
       applyStaticLang();
     }
-    var hash = voxel ? '#/voxel' : three ? '#/3d' : algo ? '#/algo' : shaders ? '#/shaders' : '#/';
+    var hash = voxel ? '#/voxel' : three ? '#/3d' : algo ? '#/algo' : shaders ? '#/shaders' : external ? '#/external' : '#/';
     if (location.hash !== hash) history.replaceState(null, '', hash);
   }
 
@@ -969,6 +987,8 @@
   if (navAlgoBtn) navAlgoBtn.addEventListener('click', function () { setView('algo'); });
   var navShadersBtn = $('#nav-shaders');
   if (navShadersBtn) navShadersBtn.addEventListener('click', function () { setView('shaders'); });
+  var navExternalBtn = $('#nav-external');
+  if (navExternalBtn) navExternalBtn.addEventListener('click', function () { setView('external'); });
 
   scrim.addEventListener('click', function () { closeDrawer(); });
   $('#d-close').addEventListener('click', function () { closeDrawer(); });
@@ -1151,11 +1171,14 @@
     if (pnav && window.PROP3D_MANIFEST && PROP3D_MANIFEST.stats) pnav.textContent = String(PROP3D_MANIFEST.stats.props);
     var shcount = $('#nav-shaders-count');
     if (shcount && window.ShaderLab) shcount.textContent = String(ShaderLab.count());
+    var ecount = $('#nav-external-count');
+    if (ecount && window.ExternalLab) ecount.textContent = String(ExternalLab.count());
     updateHashFromURL();
     if (location.hash === '#/3d') setView('3d');
     else if (location.hash === '#/voxel') setView('voxel');
     else if (location.hash === '#/algo') setView('algo');
     else if (location.hash === '#/shaders') setView('shaders');
+    else if (location.hash === '#/external') setView('external');
     requestAnimationFrame(frame);
 
     window.ASSETBOOK = {

@@ -279,6 +279,19 @@ fullscreen and **Open .js / Download** links.
 Files: `web/js/shaders3d/` — `core3d.js` (viewer, orbit, GLSL noise) plus one module per shader
 and `ui.js` (cards use one offscreen renderer; the drawer owns a single WebGL context).
 
+## External
+
+A curated **External** tab pointing at 21 free / open asset sources, grouped as:
+
+- **Icons & sprites** — game-icons.net, Kenney, OpenGameArt, itch.io free assets, Lospec palettes
+- **3D & textures** — Poly Haven (CC0 HDRIs/PBR), ambientCG, Poly Pizza, Quaternius, KayKit, Fab, Sketchfab
+- **Audio** — Freesound, Sonniss GDC packs, Pixabay Audio
+- **Tools & references** — The Book of Shaders, Shadertoy, Tiled, LDtk, LibreSprite, Material Maker
+
+Each entry is a card with a short description and licence tags (`CC0`, `CC BY`, `mixed`…),
+linking straight to the site. Data lives in `web/js/external.js` — add an object to a group to
+extend the list.
+
 ## Sounds
 
 `web/js/sfx.js` synthesizes one-shots with WebAudio (oscillator chords, melodies, filtered noise and a generated reverb), so there are

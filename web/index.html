@@ -50,6 +50,10 @@
         <span class="nav__name"><i class="dot" style="--c:#8fd6ff"></i><span data-i18n="nav.shaders">Shaders</span></span>
         <span class="nav__count" id="nav-shaders-count">0</span>
       </button>
+      <button class="nav__item" type="button" id="nav-external">
+        <span class="nav__name"><i class="dot" style="--c:#c9a7ff"></i><span data-i18n="nav.external">External</span></span>
+        <span class="nav__count" id="nav-external-count">0</span>
+      </button>
     </nav>
 
     <div class="rail__foot">
@@ -143,6 +147,13 @@
     </section>
 
 
+
+    <section class="props" id="external-view" hidden>
+      <div class="props__bar">
+        <p class="mono dim" id="external-count">—</p>
+      </div>
+      <div class="external-themes" id="external-grid"></div>
+    </section>
 
     <section class="props" id="shader-view" hidden>
       <div class="props__bar">
@@ -724,6 +735,7 @@
 <script src="js/algos/wfc3d.js"></script>
 <script src="js/algos/ui.js"></script>
 <script type="module" src="js/shaders3d/ui.js"></script>
+<script src="js/external.js"></script>
 <script src="js/glb.js"></script>
 <script src="js/props3d.js"></script>
 </body>
