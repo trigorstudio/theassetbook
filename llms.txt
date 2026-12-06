@@ -73,11 +73,6 @@ Onglet `#/shaders`, rendu WebGL avec three.js vendorisé (`web/vendor/three.modu
 - `web/js/shaders3d/core3d.js` — viewer, orbite, bruit GLSL.
 - `web/js/shaders3d/ui.js` — cartes (un renderer hors écran), drawer WebGL, play/pause.
 
-## External
-
-Onglet `#/external` (`web/js/external.js`) : 21 sources d'assets gratuits/libres groupées en
-icônes & sprites, 3D & textures, audio, outils. Chaque entrée = nom, URL, description, licences.
-
 ## Icons
 
 Onglet `#/icons` (`web/js/icons.js`) : 18 icônes de skills peintes en 512×512 PNG avec fond

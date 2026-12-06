@@ -13,16 +13,16 @@
       "file": "assets/icons/sword-slash.png"
     },
     {
-      "id": "flame-sword",
-      "name": "Flame Sword",
+      "id": "sword-strike",
+      "name": "Sword Strike",
       "category": "attack",
       "tags": [
         "sword",
-        "fire",
-        "enchanted"
+        "strike",
+        "physical"
       ],
-      "description": "Enchanted blade wrapped in orange fire, for fire-melee skills.",
-      "file": "assets/icons/flame-sword.png"
+      "description": "Longsword mid-strike with a bright edge and impact sparks.",
+      "file": "assets/icons/sword-strike.png"
     },
     {
       "id": "tornado",
