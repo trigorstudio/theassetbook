@@ -77,3 +77,10 @@ Onglet `#/shaders`, rendu WebGL avec three.js vendorisé (`web/vendor/three.modu
 
 Onglet `#/external` (`web/js/external.js`) : 21 sources d'assets gratuits/libres groupées en
 icônes & sprites, 3D & textures, audio, outils. Chaque entrée = nom, URL, description, licences.
+
+## Icons
+
+Onglet `#/icons` (`web/js/icons.js`) : 12 icônes de skills peintes en 256×256 PNG,
+générées par `tools/gen_icons.py` (OpenRouter, planches 2×2 sans lignes de grille).
+Fichiers : `assets/icons/<slug>.png`, planches : `assets/icons/sheets/`,
+index : `assets/icons/icons.json` → `web/data/icons.js`.

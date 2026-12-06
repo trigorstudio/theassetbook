@@ -1,0 +1,148 @@
+{
+  "icons": [
+    {
+      "id": "sword-slash",
+      "name": "Sword Slash",
+      "category": "attack",
+      "tags": [
+        "sword",
+        "slash",
+        "physical"
+      ],
+      "desc": "Basic blade slash \u2014 clean steel arc with a white edge highlight.",
+      "file": "assets/icons/sword-slash.png"
+    },
+    {
+      "id": "flame-sword",
+      "name": "Flame Sword",
+      "category": "attack",
+      "tags": [
+        "sword",
+        "fire",
+        "enchanted"
+      ],
+      "desc": "Enchanted blade wrapped in orange fire, for fire-melee skills.",
+      "file": "assets/icons/flame-sword.png"
+    },
+    {
+      "id": "tornado",
+      "name": "Tornado",
+      "category": "elemental",
+      "tags": [
+        "wind",
+        "storm",
+        "aoe"
+      ],
+      "desc": "Spinning wind funnel \u2014 wind AoE or movement skill.",
+      "file": "assets/icons/tornado.png"
+    },
+    {
+      "id": "fireball",
+      "name": "Fireball",
+      "category": "elemental",
+      "tags": [
+        "fire",
+        "projectile",
+        "spell"
+      ],
+      "desc": "Classic molten projectile with a hot core and smoke trail.",
+      "file": "assets/icons/fireball.png"
+    },
+    {
+      "id": "heal",
+      "name": "Heal",
+      "category": "support",
+      "tags": [
+        "heal",
+        "nature",
+        "restore"
+      ],
+      "desc": "Soft green healing light with a leaf cross.",
+      "file": "assets/icons/heal.png"
+    },
+    {
+      "id": "shield",
+      "name": "Shield",
+      "category": "support",
+      "tags": [
+        "shield",
+        "defence",
+        "guard"
+      ],
+      "desc": "Reinforced shield icon for block and barrier skills.",
+      "file": "assets/icons/shield.png"
+    },
+    {
+      "id": "holy-light",
+      "name": "Holy Light",
+      "category": "holy",
+      "tags": [
+        "holy",
+        "light",
+        "divine"
+      ],
+      "desc": "Golden burst of divine light for smite and blessing skills.",
+      "file": "assets/icons/holy-light.png"
+    },
+    {
+      "id": "ice-shard",
+      "name": "Ice Shard",
+      "category": "elemental",
+      "tags": [
+        "ice",
+        "frost",
+        "projectile"
+      ],
+      "desc": "Sharp frozen crystal for frost bolts and ice spikes.",
+      "file": "assets/icons/ice-shard.png"
+    },
+    {
+      "id": "poison",
+      "name": "Poison",
+      "category": "nature",
+      "tags": [
+        "poison",
+        "venom",
+        "dot"
+      ],
+      "desc": "Bubbling green venom for poison stacks and damage over time.",
+      "file": "assets/icons/poison.png"
+    },
+    {
+      "id": "shadow-bolt",
+      "name": "Shadow Bolt",
+      "category": "dark",
+      "tags": [
+        "shadow",
+        "dark",
+        "projectile"
+      ],
+      "desc": "Purple-black orb of shadow magic.",
+      "file": "assets/icons/shadow-bolt.png"
+    },
+    {
+      "id": "earth-spike",
+      "name": "Earth Spike",
+      "category": "nature",
+      "tags": [
+        "earth",
+        "stone",
+        "spike"
+      ],
+      "desc": "Rock spike erupting from the ground.",
+      "file": "assets/icons/earth-spike.png"
+    },
+    {
+      "id": "lightning",
+      "name": "Lightning",
+      "category": "elemental",
+      "tags": [
+        "lightning",
+        "storm",
+        "spell"
+      ],
+      "desc": "Fast electric bolt for chain and strike skills.",
+      "file": "assets/icons/lightning.png"
+    }
+  ]
+}

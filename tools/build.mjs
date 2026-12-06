@@ -281,6 +281,33 @@ if (fs.existsSync(PROPS_JSON)) {
   fs.writeFileSync(path.join(ROOT, '3d', 'CATALOG.md'), propLines.join('\n'));
 }
 
+
+/* ------------------------------ icons manifest ---------------------------- */
+const ICONS_JSON = path.join(ROOT, 'assets', 'icons', 'icons.json');
+const ICONS_MANIFEST = path.join(WEB, 'data', 'icons.js');
+let iconList = [];
+if (fs.existsSync(ICONS_JSON)) {
+  const rawIcons = readJSON(ICONS_JSON) || {};
+  for (const ic of (rawIcons.icons || [])) {
+    if (!ic.id || !ic.name) { fail('assets/icons/icons.json: icône sans id/nom'); continue; }
+    const file = ic.file || `assets/icons/${ic.id}.png`;
+    if (!fs.existsSync(path.join(ROOT, file))) { fail(`assets/icons: PNG introuvable pour ${ic.id}`); continue; }
+    iconList.push({
+      id: ic.id,
+      name: ic.name,
+      category: ic.category || 'misc',
+      tags: ic.tags || [],
+      description: ic.description || '',
+      file
+    });
+  }
+  fs.writeFileSync(
+    ICONS_MANIFEST,
+    '/* AUTO-GÉNÉRÉ par tools/build.mjs — ne pas éditer à la main. */\n' +
+    'window.ICON_MANIFEST = ' + JSON.stringify({ name: 'ASSET BOOK', kind: 'icons', stats: { icons: iconList.length }, icons: iconList }, null, 2) + ';\n'
+  );
+}
+
 /* ------------------------------- CATALOG.md ------------------------------- */
 const lines = [];
 lines.push('# Catalogue — Effets 2D');
@@ -387,6 +414,7 @@ console.log(`✓ ${stats.effects} effets dans ${stats.categories} catégories �
 console.log(`  manifest : web/data/manifest.js`);
 console.log(`  voxels   : ${blocks.length} blocs — web/data/voxels.js`);
 if (props3d.length) console.log(`  props 3d : ${props3d.length} GLB — web/data/props3d.js + 3d/CATALOG.md`);
+if (iconList.length) console.log(`  icons    : ${iconList.length} PNG — web/data/icons.js`);
 console.log(`  catalogue: assets/effects/2d/CATALOG.md`);
 console.log(`  index    : ${effects.length} balises <script> injectées`);
 console.log(`  bundle   : public/ (${bundleFiles} fichiers, prêt pour Vercel)`);

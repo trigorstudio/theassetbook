@@ -50,6 +50,10 @@
         <span class="nav__name"><i class="dot" style="--c:#8fd6ff"></i><span data-i18n="nav.shaders">Shaders</span></span>
         <span class="nav__count" id="nav-shaders-count">0</span>
       </button>
+      <button class="nav__item" type="button" id="nav-icons">
+        <span class="nav__name"><i class="dot" style="--c:#e8a54b"></i><span data-i18n="nav.icons">Icons</span></span>
+        <span class="nav__count" id="nav-icons-count">0</span>
+      </button>
       <button class="nav__item" type="button" id="nav-external">
         <span class="nav__name"><i class="dot" style="--c:#c9a7ff"></i><span data-i18n="nav.external">External</span></span>
         <span class="nav__count" id="nav-external-count">0</span>
@@ -147,6 +151,13 @@
     </section>
 
 
+
+    <section class="props" id="icons-view" hidden>
+      <div class="props__bar">
+        <p class="mono dim" id="icons-count">—</p>
+      </div>
+      <div class="icons-themes" id="icons-grid"></div>
+    </section>
 
     <section class="props" id="external-view" hidden>
       <div class="props__bar">
@@ -438,6 +449,35 @@
   </div>
 </aside>
 
+<div class="scrim" id="iscrim" hidden></div>
+
+<aside class="drawer voxel-drawer" id="idrawer" aria-hidden="true" aria-labelledby="i-name" tabindex="-1">
+  <div class="drawer__top">
+    <span class="mono" id="i-cat">ICON</span>
+    <div class="drawer__nav">
+      <button class="icon-btn" id="i-close" type="button" aria-label="Close" title="Close (Esc)">✕</button>
+    </div>
+  </div>
+
+  <div class="icon-preview">
+    <img id="i-img" alt="Skill icon">
+  </div>
+
+  <div class="drawer__body">
+    <div class="drawer__heading"><h2 id="i-name">—</h2></div>
+    <p class="mono dim" id="i-id">—</p>
+    <p class="drawer__desc" id="i-desc"></p>
+    <p class="card__tags" id="i-tags"></p>
+
+    <div class="drawer__actions">
+      <a class="btn btn--primary" id="i-dl" href="#" download>Download .png</a>
+      <a class="btn" id="i-open" href="#" target="_blank" rel="noopener">Open .png</a>
+    </div>
+
+    <p class="mono dim">256×256 PNG · painted skill icon · transparent-ready framing</p>
+  </div>
+</aside>
+
 <div class="scrim" id="sscrim" hidden></div>
 
 <aside class="drawer voxel-drawer" id="sdrawer" aria-hidden="true" aria-labelledby="s-name" tabindex="-1">
@@ -633,6 +673,35 @@
   </div>
 </aside>
 
+<div class="scrim" id="iscrim" hidden></div>
+
+<aside class="drawer voxel-drawer" id="idrawer" aria-hidden="true" aria-labelledby="i-name" tabindex="-1">
+  <div class="drawer__top">
+    <span class="mono" id="i-cat">ICON</span>
+    <div class="drawer__nav">
+      <button class="icon-btn" id="i-close" type="button" aria-label="Close" title="Close (Esc)">✕</button>
+    </div>
+  </div>
+
+  <div class="icon-preview">
+    <img id="i-img" alt="Skill icon">
+  </div>
+
+  <div class="drawer__body">
+    <div class="drawer__heading"><h2 id="i-name">—</h2></div>
+    <p class="mono dim" id="i-id">—</p>
+    <p class="drawer__desc" id="i-desc"></p>
+    <p class="card__tags" id="i-tags"></p>
+
+    <div class="drawer__actions">
+      <a class="btn btn--primary" id="i-dl" href="#" download>Download .png</a>
+      <a class="btn" id="i-open" href="#" target="_blank" rel="noopener">Open .png</a>
+    </div>
+
+    <p class="mono dim">256×256 PNG · painted skill icon · transparent-ready framing</p>
+  </div>
+</aside>
+
 <div class="scrim" id="sscrim" hidden></div>
 
 <aside class="drawer voxel-drawer" id="sdrawer" aria-hidden="true" aria-labelledby="s-name" tabindex="-1">
@@ -735,6 +804,8 @@
 <script src="js/algos/wfc3d.js"></script>
 <script src="js/algos/ui.js"></script>
 <script type="module" src="js/shaders3d/ui.js"></script>
+<script src="data/icons.js"></script>
+<script src="js/icons.js"></script>
 <script src="js/external.js"></script>
 <script src="js/glb.js"></script>
 <script src="js/props3d.js"></script>
