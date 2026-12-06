@@ -143,6 +143,78 @@
       ],
       "description": "Fast electric bolt for chain and strike skills.",
       "file": "assets/icons/lightning.png"
+    },
+    {
+      "id": "hammer-slam",
+      "name": "Hammer Slam",
+      "category": "attack",
+      "tags": [
+        "hammer",
+        "slam",
+        "physical"
+      ],
+      "description": "Heavy two-handed hammer slam with a ground impact burst.",
+      "file": "assets/icons/hammer-slam.png"
+    },
+    {
+      "id": "axe-cleave",
+      "name": "Axe Cleave",
+      "category": "attack",
+      "tags": [
+        "axe",
+        "cleave",
+        "physical"
+      ],
+      "description": "Broad battle axe cleaving through with a gleaming edge.",
+      "file": "assets/icons/axe-cleave.png"
+    },
+    {
+      "id": "bow-shot",
+      "name": "Bow Shot",
+      "category": "attack",
+      "tags": [
+        "bow",
+        "arrow",
+        "ranged"
+      ],
+      "description": "Drawn bow with a nocked arrow, ready to fire.",
+      "file": "assets/icons/bow-shot.png"
+    },
+    {
+      "id": "dagger-throw",
+      "name": "Dagger Throw",
+      "category": "attack",
+      "tags": [
+        "dagger",
+        "throw",
+        "ranged"
+      ],
+      "description": "Sharp thrown dagger with speed streaks.",
+      "file": "assets/icons/dagger-throw.png"
+    },
+    {
+      "id": "spear-thrust",
+      "name": "Spear Thrust",
+      "category": "attack",
+      "tags": [
+        "spear",
+        "thrust",
+        "physical"
+      ],
+      "description": "Long spear thrust forward with motion lines.",
+      "file": "assets/icons/spear-thrust.png"
+    },
+    {
+      "id": "arcane-staff",
+      "name": "Arcane Staff",
+      "category": "attack",
+      "tags": [
+        "staff",
+        "arcane",
+        "magic"
+      ],
+      "description": "Wizard staff crowned with a glowing arcane crystal.",
+      "file": "assets/icons/arcane-staff.png"
     }
   ]
 }

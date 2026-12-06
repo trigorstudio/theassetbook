@@ -294,9 +294,10 @@ extend the list.
 
 ## Icons
 
-A set of **12 painted skill icons** (512×512 PNG) with soft gradient backgrounds, grouped as
-Attack, Elemental, Support, Holy, Nature and Dark: sword slash, flame sword, tornado, fireball,
-heal, shield, holy light, ice shard, poison, shadow bolt, earth spike and lightning.
+A set of **18 painted skill icons** (512×512 PNG) with soft gradient backgrounds, grouped as
+Attack, Elemental, Support, Holy, Nature and Dark: sword slash, flame sword, hammer slam, axe cleave,
+bow shot, dagger throw, spear thrust, arcane staff, tornado, fireball, heal, shield, holy light,
+ice shard, poison, shadow bolt, earth spike and lightning.
 
 ![Icon set](docs/icons.png)
 
@@ -305,7 +306,7 @@ icon) through OpenRouter's `/api/v1/images` endpoint, with a prompt that specifi
 gradient (colour per skill). Pages and metadata live in `assets/icons/`:
 
 ```bash
-python tools/gen_icons_single.py                # regenerate all 12 (~$0.12)
+python tools/gen_icons_single.py                # regenerate all 18 (~$0.18)
 python tools/gen_icons_single.py fireball heal  # regenerate selected icons
 ```
 
