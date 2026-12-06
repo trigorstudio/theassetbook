@@ -1,6 +1,6 @@
 # Catalogue — Effets 2D
 
-> Généré par `tools/build.mjs` le 2026-12-03 · 61 effets · 12 catégories · 82.84 s cumulées.
+> Généré par `tools/build.mjs` le 2026-12-06 · 61 effets · 12 catégories · 82.84 s cumulées.
 
 Chaque effet vit dans son dossier : `meta.json` décrit la carte du catalogue, `<slug>.js` contient l'implémentation Canvas 2D (stage logique 320×180, temps normalisé 0→1).
 

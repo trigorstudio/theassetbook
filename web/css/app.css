@@ -390,7 +390,7 @@ body.view-3d #empty,
 body.view-3d .search,
 body.view-3d .leveler,
 body.view-3d #motion,
-body.view-3d .modeswitch,
+body.view-3d .modeswitch { display: none !important; }
 
 .leveler {
   display: flex;
@@ -1202,7 +1202,7 @@ body.view-algo #empty,
 body.view-algo .search,
 body.view-algo .leveler,
 body.view-algo #motion,
-body.view-algo .modeswitch,
+body.view-algo .modeswitch { display: none !important; }
 
 #a-canvas.is-orbit { cursor: grab; touch-action: none; }
 #a-canvas.is-orbit:active { cursor: grabbing; }
@@ -1217,7 +1217,7 @@ body.view-shaders #empty,
 body.view-shaders .search,
 body.view-shaders .leveler,
 body.view-shaders #motion,
-body.view-shaders .modeswitch,
+body.view-shaders .modeswitch { display: none !important; }
 
 .lang--rail {
   display: block;
