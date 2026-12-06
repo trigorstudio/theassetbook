@@ -846,6 +846,11 @@
     var n = this.n;
     var noise = perlin(this.seed);
     this.heights = [];
+    this.holes = 0;
+    var hrnd = rng(this.seed ^ 0x9e3779b9);
+    var craterX = 4 + Math.floor(hrnd() * (n - 8));
+    var craterY = 4 + Math.floor(hrnd() * (n - 8));
+    var craterR = 1.3 + hrnd() * 1.1;
     for (var gy = 0; gy < n; gy++) {
       var row = [];
       for (var gx = 0; gx < n; gx++) {
@@ -854,6 +859,16 @@
         var edge = Math.min(1, Math.min(gx, gy, n - 1 - gx, n - 1 - gy) / 2.2);
         // one solid base layer: the rim is always exactly 1 block tall
         var h = 1 + Math.round(((v * 0.5 + 0.5) * 2.2 + ridge * 1.6) * edge);
+
+        // a guaranteed central crater + smaller random sinkholes punch real holes through the island
+        var rim = Math.min(gx, gy, n - 1 - gx, n - 1 - gy);
+        var hole = fbm(noise, gx * 0.19 + 57, gy * 0.19 + 41);
+        var crater = Math.hypot(gx - craterX, gy - craterY) < craterR;
+        if (rim > 1 && h > 1 && (crater || hole > 0.3)) {
+          this.holes++;
+          row.push(0);
+          continue;
+        }
         row.push(Math.max(1, Math.min(5, h)));
       }
       this.heights.push(row);
@@ -918,6 +933,26 @@
         if (gx < 0 || gx >= n) continue;
         var h = this.heights[gy][gx];
         var x = ox + (gx - gy) * tw / 2;
+        if (!h) {
+          var py = oy + (gx + gy) * th / 2 - e;
+          ctx.beginPath();
+          ctx.moveTo(x, py - th / 2);
+          ctx.lineTo(x + tw / 2, py);
+          ctx.lineTo(x, py + th / 2);
+          ctx.lineTo(x - tw / 2, py);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(3,5,8,0.94)';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(x, py - th / 2 + 2);
+          ctx.lineTo(x + tw / 2 - 3, py);
+          ctx.lineTo(x, py + th / 2 - 3);
+          ctx.lineTo(x - tw / 2 + 3, py);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(0,0,0,1)';
+          ctx.fill();
+          continue;
+        }
         var y = oy + (gx + gy) * th / 2 - h * e;
 
         var hR = gx + 1 < n ? this.heights[gy][gx + 1] : 0;
