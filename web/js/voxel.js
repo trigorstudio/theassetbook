@@ -847,13 +847,16 @@
     var noise = perlin(this.seed);
     this.heights = [];
     this.holes = 0;
+    this.pits = [];
     var hrnd = rng(this.seed ^ 0x9e3779b9);
     var craterX = 4 + Math.floor(hrnd() * (n - 8));
     var craterY = 4 + Math.floor(hrnd() * (n - 8));
     var craterR = 1.3 + hrnd() * 1.1;
     for (var gy = 0; gy < n; gy++) {
       var row = [];
+      this.pits[gy] = [];
       for (var gx = 0; gx < n; gx++) {
+        this.pits[gy][gx] = false;
         var v = fbm(noise, gx * 0.3 + 5, gy * 0.3 + 5);
         var ridge = 1 - Math.abs(fbm(noise, gx * 0.14 + 21, gy * 0.14 + 21));
         var rim = Math.min(gx, gy, n - 1 - gx, n - 1 - gy);
@@ -873,8 +876,9 @@
         // a guaranteed central crater + smaller random sinkholes punch real holes through the island
         var hole = fbm(noise, gx * 0.19 + 57, gy * 0.19 + 41);
         var crater = Math.hypot(gx - craterX, gy - craterY) < craterR;
-        if (rim > 1 && h > 1 && (crater || hole > 0.3)) {
+        if (rim > 1 && h > 1 && (crater || hole > 0.42)) {
           this.holes++;
+          this.pits[gy][gx] = true;
           row.push(0);
           continue;
         }
@@ -943,23 +947,24 @@
         var h = this.heights[gy][gx];
         var x = ox + (gx - gy) * tw / 2;
         if (!h) {
+          if (!this.pits[gy][gx]) continue;
           var py = oy + (gx + gy) * th / 2 - e;
+          var hg = ctx.createRadialGradient(x, py, 1, x, py, tw * 0.72);
+          hg.addColorStop(0, 'rgba(0,0,0,0.98)');
+          hg.addColorStop(0.55, 'rgba(4,7,4,0.94)');
+          hg.addColorStop(0.9, 'rgba(18,32,16,0.55)');
+          hg.addColorStop(1, 'rgba(40,70,34,0)');
           ctx.beginPath();
           ctx.moveTo(x, py - th / 2);
           ctx.lineTo(x + tw / 2, py);
           ctx.lineTo(x, py + th / 2);
           ctx.lineTo(x - tw / 2, py);
           ctx.closePath();
-          ctx.fillStyle = 'rgba(3,5,8,0.94)';
+          ctx.fillStyle = hg;
           ctx.fill();
-          ctx.beginPath();
-          ctx.moveTo(x, py - th / 2 + 2);
-          ctx.lineTo(x + tw / 2 - 3, py);
-          ctx.lineTo(x, py + th / 2 - 3);
-          ctx.lineTo(x - tw / 2 + 3, py);
-          ctx.closePath();
-          ctx.fillStyle = 'rgba(0,0,0,1)';
-          ctx.fill();
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = 'rgba(200,255,180,0.10)';
+          ctx.stroke();
           continue;
         }
         var y = oy + (gx + gy) * th / 2 - h * e;
@@ -1390,7 +1395,9 @@
     this.cells = [];
     for (var gy = 0; gy < n; gy++) {
       var row = [];
+      this.pits[gy] = [];
       for (var gx = 0; gx < n; gx++) {
+        this.pits[gy][gx] = false;
         var v = fbm(noise, gx * 0.3 + 5, gy * 0.3 + 5);
         var ridge = 1 - Math.abs(fbm(noise, gx * 0.14 + 21, gy * 0.14 + 21));
         var edge = Math.min(1, Math.min(gx, gy, n - 1 - gx, n - 1 - gy) / 2.2);
