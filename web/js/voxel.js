@@ -1245,7 +1245,17 @@
     el.setAttribute('aria-hidden', 'false');
     document.getElementById('vscrim').hidden = false;
     document.body.classList.add('no-scroll');
-    scene = makeBiome(document.getElementById('v-canvas'), meta, Math.floor(Math.random() * 1e9));
+    // fresh canvas: a canvas can only ever get one context type (2d vs webgl)
+    var oldCanvas = document.getElementById('v-canvas');
+    var cv = oldCanvas.cloneNode(false);
+    oldCanvas.parentNode.replaceChild(cv, oldCanvas);
+
+    var seed = Math.floor(Math.random() * 1e9);
+    if (viewMode !== 'sprite' && window.Voxel3D && window.VoxelLab) {
+      scene = window.Voxel3D.start(cv, meta, seed);
+    } else {
+      scene = makeBiome(cv, meta, seed);
+    }
     scene.render();
     el.focus({ preventScroll: true });
   }
@@ -1253,6 +1263,7 @@
   function closeVoxel() {
     if (!vopen) return;
     vopen = false;
+    if (window.Voxel3D) window.Voxel3D.stop();
     scene = null;
     var el = document.getElementById('vdrawer');
     el.classList.remove('is-open');

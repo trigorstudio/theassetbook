@@ -2,7 +2,7 @@
 window.EFFECT_MANIFEST = {
   "name": "ASSET BOOK",
   "version": "1.0.0",
-  "generatedAt": "2026-12-06T10:25:47.971Z",
+  "generatedAt": "2026-12-06T10:45:40.385Z",
   "stage": {
     "width": 320,
     "height": 180
