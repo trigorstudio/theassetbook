@@ -49,6 +49,26 @@ Onglet `#/transitions`. Bibliothèque autonome : `web/js/transitions/transitions
   0→1. L'écran est entièrement couvert à `t = 0.5` ; c'est l'instant où changer de scène.
 - Toutes les fonctions de dessin sont pures en `t`, sans état par frame.
 
+## Particules
+
+Onglet `#/particles`. Moteur autonome : `web/js/particles/particles.js` (`window.ParticleLab`),
+UI : `web/js/particles/ui.js`.
+
+- 18 presets : explosion, explosion magique, pluie, neige, brouillard, tornade,
+  fontaine de feu, colonne de fumée, esprits de soin, vortex arcanique, burst de braises,
+  burst d’éclats de glace, bulles de poison, tourbillon de feuilles, nova d’étincelles,
+  confettis, poussières ambiantes, lucioles.
+- 12 sprites procéduraux : `soft`, `dot`, `smoke`, `drop`, `snow`, `spark`, `flame`,
+  `magic`, `leaf`, `shard`, `bubble`, `streak`.
+- Shapes : `point`, `circle`, `ring`, `box`, `line`, `top`, `bottom`, `screen`, `funnel`.
+- Directions : `outward`, `inward`, `up`, `down`, `left`, `right`, `angle`, `swirl`, `random`.
+- Contrat : `const emitter = ParticleLab.create(config)` puis
+  `emitter.update(dt, canvas.width, canvas.height)` et
+  `emitter.draw(ctx, canvas.width, canvas.height)` à chaque frame.
+- Les configs sont du JSON sérialisable ; coordonnées normalisées (`origin.x/y`, `radius`,
+  `speed`, `size`) pour scaler avec le canvas. `ParticleLab.serializeConfig(config)` nettoie
+  les paramètres copiables.
+
 ## Props 3D (GLB)
 
 - `3d/blender/<slug>.blend` — source Blender éditable.
