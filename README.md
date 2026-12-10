@@ -307,24 +307,29 @@ and `ui.js` (cards use one offscreen renderer; the drawer owns a single WebGL co
 
 ## Icons
 
-**76 painted icons** (512×512 PNG): 26 base skill icons plus the 50 effect-specific icons with soft gradient backgrounds, grouped as
-**Attack**, **Elemental** (fire, ice, lightning, holy, nature and dark spells) and **Support**: sword slash, sword strike, hammer slam, axe cleave, bow shot, dagger throw, spear thrust, arcane
+**91 painted icons** (512×512 PNG): 26 base skill icons, 15 basic item icons plus the 50 effect-specific icons with soft gradient backgrounds, grouped as
+**Attack**, **Elemental** (fire, ice, lightning, holy, nature and dark spells), **Support** and **Items**: sword slash, sword strike, hammer slam, axe cleave, bow shot, dagger throw, spear thrust, arcane
 staff, tornado, fireball, ice shard, lightning, holy light, poison, earth spike, shadow bolt, meteor,
-frost nova, chain lightning, divine smite, entangling roots, life drain, heal, shield, regeneration
-and barrier.
+frost nova, chain lightning, divine smite, entangling roots, life drain, heal, shield, regeneration,
+barrier, red potion, blue potion, phoenix feather, antidote, ether, bomb, torch, rope, iron key,
+lockpick, old map, bread, healing herb, small ruby and iron sword.
 
 ![Icon set](docs/icons.png)
 
-Each icon is generated **one at a time** with Meta **Muse Image** (`meta/muse-image`, ~$0.01 per
+Skill icons are generated **one at a time** with Meta **Muse Image** (`meta/muse-image`, ~$0.01 per
 icon) through OpenRouter's `/api/v1/images` endpoint, with a prompt that specifies the radial
-gradient (colour per skill). Pages and metadata live in `assets/icons/`:
+gradient (colour per skill). Item icons reuse the same painted prompt style. Pages and metadata live
+in `assets/icons/`:
 
 ```bash
-python tools/gen_icons_single.py                # regenerate all 26 (~$0.26)
-python tools/gen_icons_single.py fireball heal  # regenerate selected icons
+python tools/gen_icons_single.py                # regenerate all 26 skills (~$0.26, OpenRouter)
+python tools/gen_icons_single.py fireball heal  # regenerate selected skill icons
+python tools/gen_item_icons.py                  # regenerate missing item icons (ImageRouter)
+python tools/gen_item_icons.py red-potion bomb  # regenerate selected item icons
 ```
 
-`assets/icons/icons.json` is compiled into `web/data/icons.js` by `tools/build.mjs`. The **Icons**
+`assets/icons/icons.json` is compiled into `web/data/icons.js` by `tools/build.mjs`. Item icons use
+the same Muse Image model through ImageRouter's OpenAI-compatible endpoint. The **Icons**
 tab groups cards by category; clicking one opens a drawer with a large preview plus
 **Download .png** and **Open .png**.
 

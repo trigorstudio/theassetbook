@@ -405,7 +405,7 @@
       if (window.ShaderLab) window.ShaderLab.setActive(true);
     } else if (icons) {
       $('#view-title').textContent = 'Icons';
-      $('#view-sub').textContent = 'Painted skill icons — 512×512 PNG, generated one by one with Muse Image and soft gradient backgrounds.';
+      $('#view-sub').textContent = 'Painted skill and item icons — 512×512 PNG, generated with Muse Image and soft gradient backgrounds.';
       $('#rail-note').textContent = (window.IconsLab ? IconsLab.count() : 0) + ' icons · 512×512 PNG';
       players.forEach(function (p) { p.pause(); });
       if (window.VoxelLab) window.VoxelLab.setActive(false);

@@ -3,7 +3,7 @@ window.ICON_MANIFEST = {
   "name": "ASSET BOOK",
   "kind": "icons",
   "stats": {
-    "icons": 76
+    "icons": 91
   },
   "icons": [
     {
@@ -317,6 +317,186 @@ window.ICON_MANIFEST = {
       ],
       "description": "Translucent blue magic barrier dome with runes.",
       "file": "assets/icons/barrier.png"
+    },
+    {
+      "id": "red-potion",
+      "name": "Red Potion",
+      "category": "item",
+      "tags": [
+        "potion",
+        "healing",
+        "consumable"
+      ],
+      "description": "Classic red healing potion in a corked glass bottle.",
+      "file": "assets/icons/red-potion.png"
+    },
+    {
+      "id": "blue-potion",
+      "name": "Blue Potion",
+      "category": "item",
+      "tags": [
+        "potion",
+        "mana",
+        "consumable"
+      ],
+      "description": "Classic blue mana potion with a bright magical glow.",
+      "file": "assets/icons/blue-potion.png"
+    },
+    {
+      "id": "phoenix-feather",
+      "name": "Phoenix Feather",
+      "category": "item",
+      "tags": [
+        "feather",
+        "revival",
+        "rare"
+      ],
+      "description": "Radiant phoenix feather used for revival magic.",
+      "file": "assets/icons/phoenix-feather.png"
+    },
+    {
+      "id": "antidote",
+      "name": "Antidote",
+      "category": "item",
+      "tags": [
+        "antidote",
+        "poison",
+        "consumable"
+      ],
+      "description": "Green herbal antidote for poisoned allies.",
+      "file": "assets/icons/antidote.png"
+    },
+    {
+      "id": "ether",
+      "name": "Ether",
+      "category": "item",
+      "tags": [
+        "ether",
+        "mana",
+        "consumable"
+      ],
+      "description": "Turquoise ether vial restoring magical energy.",
+      "file": "assets/icons/ether.png"
+    },
+    {
+      "id": "bomb",
+      "name": "Bomb",
+      "category": "item",
+      "tags": [
+        "bomb",
+        "explosive",
+        "throwable"
+      ],
+      "description": "Round black powder bomb with a sparking fuse.",
+      "file": "assets/icons/bomb.png"
+    },
+    {
+      "id": "torch",
+      "name": "Torch",
+      "category": "item",
+      "tags": [
+        "torch",
+        "fire",
+        "tool"
+      ],
+      "description": "Wooden torch with a bright painted flame.",
+      "file": "assets/icons/torch.png"
+    },
+    {
+      "id": "rope",
+      "name": "Rope",
+      "category": "item",
+      "tags": [
+        "rope",
+        "tool",
+        "adventure"
+      ],
+      "description": "Coiled hemp rope for dungeon exploration.",
+      "file": "assets/icons/rope.png"
+    },
+    {
+      "id": "iron-key",
+      "name": "Iron Key",
+      "category": "item",
+      "tags": [
+        "key",
+        "dungeon",
+        "tool"
+      ],
+      "description": "Heavy iron key for old dungeon doors.",
+      "file": "assets/icons/iron-key.png"
+    },
+    {
+      "id": "lockpick",
+      "name": "Lockpick",
+      "category": "item",
+      "tags": [
+        "lockpick",
+        "thief",
+        "tool"
+      ],
+      "description": "Slim steel lockpick for chests and doors.",
+      "file": "assets/icons/lockpick.png"
+    },
+    {
+      "id": "old-map",
+      "name": "Old Map",
+      "category": "item",
+      "tags": [
+        "map",
+        "quest",
+        "adventure"
+      ],
+      "description": "Weathered parchment map with no readable text.",
+      "file": "assets/icons/old-map.png"
+    },
+    {
+      "id": "bread",
+      "name": "Bread",
+      "category": "item",
+      "tags": [
+        "food",
+        "bread",
+        "restore"
+      ],
+      "description": "Crusty travel bread restoring a little energy.",
+      "file": "assets/icons/bread.png"
+    },
+    {
+      "id": "healing-herb",
+      "name": "Healing Herb",
+      "category": "item",
+      "tags": [
+        "herb",
+        "healing",
+        "nature"
+      ],
+      "description": "Fresh green healing herb tied with twine.",
+      "file": "assets/icons/healing-herb.png"
+    },
+    {
+      "id": "small-ruby",
+      "name": "Small Ruby",
+      "category": "item",
+      "tags": [
+        "gem",
+        "ruby",
+        "treasure"
+      ],
+      "description": "Small cut ruby used as treasure or crafting material.",
+      "file": "assets/icons/small-ruby.png"
+    },
+    {
+      "id": "iron-sword",
+      "name": "Iron Sword",
+      "category": "item",
+      "tags": [
+        "sword",
+        "weapon",
+        "equipment"
+      ],
+      "description": "Simple iron sword, the classic starter weapon.",
+      "file": "assets/icons/iron-sword.png"
     },
     {
       "id": "slash-arc",
