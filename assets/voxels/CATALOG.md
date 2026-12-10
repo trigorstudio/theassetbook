@@ -1,6 +1,6 @@
 # Catalogue — Voxel blocks
 
-> Généré par `tools/build.mjs` le 2026-12-06 · 63 blocs · textures 16×16 procédurales.
+> Généré par `tools/build.mjs` le 2026-12-10 · 63 blocs · textures 16×16 procédurales.
 
 | Bloc | id | Motif | Palette | Tags | Fichier |
 | --- | --- | --- | --- | --- | --- |

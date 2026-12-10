@@ -56,8 +56,8 @@
       '<div class="card__stage"><canvas width="320" height="180" aria-hidden="true"></canvas>' +
         '<div class="card__badges"><span class="badge badge--cat" style="--c:#9db8ff"><i class="dot" style="--c:#9db8ff"></i>' + type.badge + '</span><span class="badge badge--dur">' + type.kind + '</span></div>' +
       '</div>' +
-      '<div class="card__body"><h3 class="card__name">' + type.name + '</h3><p class="card__id">' + type.id + '</p>' +
-      '<p class="card__tags">' + type.tags.map(function (t) { return '<span>' + t + '</span>'; }).join('') + '</p></div>';
+      '<div class="card__body"><div class="card__text"><h3 class="card__name">' + type.name + '</h3><p class="card__id">' + type.id + '</p>' +
+      '<p class="card__tags">' + type.tags.map(function (t) { return '<span>' + t + '</span>'; }).join('') + '</p></div></div>';
     var cv = art.querySelector('canvas');
     cards[type.id] = cv;
     renderTo(cv, type, 320, 180);
