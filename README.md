@@ -172,9 +172,11 @@ functions of a 0→1 progress.
 
 ## Screen transitions
 
-The **Transitions** tab ships 14 full-screen Canvas 2D wipes: four directional black swooshes
-(left→right, right→left, top→bottom, bottom→top) and ten pixelated patterns (dissolve,
-checkerboard, diamond, spiral, blinds, iris, stripes, diagonal, curtains and cascade).
+The **Transitions** tab ships 22 full-screen Canvas 2D wipes: four directional black swooshes
+(left→right, right→left, top→bottom, bottom→top), ten pixelated patterns (dissolve,
+checkerboard, diamond, spiral, blinds, iris, stripes, diagonal, curtains and cascade), four
+shape mosaics (circle, diamond, square and triangle cells) and four creative scene effects
+(blur, pixelate, spinning pinwheel and glitch slices).
 
 Every renderer is a pure function of normalized time `t` (`0→1`); the outgoing screen is fully
 covered at `t = 0.5`, which is the frame where the game should swap scenes.

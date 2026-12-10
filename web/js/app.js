@@ -356,7 +356,7 @@
 
     if (transitions) {
       $('#view-title').textContent = 'Transitions';
-      $('#view-sub').textContent = 'Canvas 2D screen transitions — black directional swooshes and pixelated pattern wipes.';
+      $('#view-sub').textContent = 'Canvas 2D screen transitions — black swooshes, pixel patterns, shape mosaics and creative scene effects.';
       $('#rail-note').textContent = (window.TransitionsLabUI ? TransitionsLabUI.count() : 0) + ' transitions · Canvas 2D';
       players.forEach(function (p) { p.pause(); });
       if (window.VoxelLab) window.VoxelLab.setActive(false);

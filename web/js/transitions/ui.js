@@ -135,6 +135,10 @@
     window.TransitionLab.render(type, ctx, w, h, progress, opts);
   }
 
+  function kindColor(kind) {
+    return kind === 'swoosh' ? '#dfe3ec' : kind === 'shape' ? '#e7c37d' : kind === 'fx' ? '#8fd6ff' : '#9db8ff';
+  }
+
   function card(type, index) {
     var art = document.createElement('article');
     art.className = 'card algo-card transition-card';
@@ -143,7 +147,7 @@
     art.setAttribute('aria-label', 'Open ' + type.name);
     art.innerHTML =
       '<div class="card__stage"><canvas width="320" height="180" aria-hidden="true"></canvas>' +
-        '<div class="card__badges"><span class="badge badge--cat" style="--c:' + (type.kind === 'swoosh' ? '#dfe3ec' : '#9db8ff') + '"><i class="dot" style="--c:' + (type.kind === 'swoosh' ? '#dfe3ec' : '#9db8ff') + '"></i>' + type.badge + '</span><span class="badge badge--dur">screen</span></div>' +
+        '<div class="card__badges"><span class="badge badge--cat" style="--c:' + kindColor(type.kind) + '"><i class="dot" style="--c:' + kindColor(type.kind) + '"></i>' + type.badge + '</span><span class="badge badge--dur">screen</span></div>' +
       '</div>' +
       '<div class="card__body"><div class="card__text"><h3 class="card__name">' + esc(type.name) + '</h3><p class="card__id">' + esc(type.id) + '</p>' +
       '<p class="card__tags">' + type.tags.map(function (tag) { return '<span>' + esc(tag) + '</span>'; }).join('') + '</p></div></div>';
@@ -161,9 +165,12 @@
     var grid = el('transitions-grid');
     if (!grid || !window.TransitionLab) return;
     grid.innerHTML = '';
+    var groupOffset = 0;
     [
       { key: 'swoosh', label: 'Black swooshes', color: '#dfe3ec' },
-      { key: 'pixel', label: 'Pixel patterns', color: '#9db8ff' }
+      { key: 'pixel', label: 'Pixel patterns', color: '#9db8ff' },
+      { key: 'shape', label: 'Shape mosaics', color: '#e7c37d' },
+      { key: 'fx', label: 'Creative FX', color: '#8fd6ff' }
     ].forEach(function (group) {
       var list = window.TransitionLab.types.filter(function (type) { return type.kind === group.key; });
       if (!list.length) return;
@@ -173,7 +180,8 @@
       grid.appendChild(head);
       var row = document.createElement('div');
       row.className = 'transitions-row';
-      list.forEach(function (type, i) { row.appendChild(card(type, i + (group.key === 'pixel' ? 4 : 0))); });
+      list.forEach(function (type, i) { row.appendChild(card(type, i + groupOffset)); });
+      groupOffset += list.length;
       grid.appendChild(row);
     });
     var count = el('transitions-count');

@@ -213,6 +213,233 @@
     return clamp(y / Math.max(1, ny - 1) * 0.68 + hash(x, 0, 61) * 0.32, 0, 1);
   }, 61);
 
+  function drawShapeCell(ctx, shape, x, y, size, scale) {
+    var cx = x + size / 2;
+    var cy = y + size / 2;
+    var s = size * scale;
+    ctx.beginPath();
+    if (shape === 'circle') {
+      ctx.arc(cx, cy, s * 0.52, 0, Math.PI * 2);
+    } else if (shape === 'diamond') {
+      ctx.moveTo(cx, cy - s * 0.62);
+      ctx.lineTo(cx + s * 0.62, cy);
+      ctx.lineTo(cx, cy + s * 0.62);
+      ctx.lineTo(cx - s * 0.62, cy);
+      ctx.closePath();
+    } else if (shape === 'triangle') {
+      ctx.moveTo(cx, cy - s * 0.62);
+      ctx.lineTo(cx + s * 0.58, cy + s * 0.48);
+      ctx.lineTo(cx - s * 0.58, cy + s * 0.48);
+      ctx.closePath();
+    } else {
+      ctx.rect(cx - s * 0.55, cy - s * 0.55, s * 1.1, s * 1.1);
+    }
+    ctx.fill();
+  }
+
+  function patternShapes(ctx, w, h, t, opts, shape, orderFn, salt) {
+    if (t <= 0 || t >= 1) return;
+    var size = pixel(opts);
+    var nx = Math.ceil(w / size);
+    var ny = Math.ceil(h / size);
+    var entering = t < 0.5;
+    var p = entering ? ease(t * 2) : ease((t - 0.5) * 2);
+    ctx.save();
+    ctx.fillStyle = color(opts);
+    if ((entering && p > 0.965) || (!entering && p < 0.035)) {
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+      return;
+    }
+    for (var y = 0; y < ny; y++) {
+      for (var x = 0; x < nx; x++) {
+        var order = clamp(orderFn(x, y, nx, ny), 0, 1);
+        var local;
+        if (entering) local = clamp((p - order * 0.72) / 0.28, 0, 1);
+        else local = 1 - clamp((p - order * 0.72) / 0.28, 0, 1);
+        if (local > 0) drawShapeCell(ctx, shape, x * size, y * size, size, 0.15 + local * 0.85);
+      }
+    }
+    ctx.restore();
+  }
+
+  function shapeType(id, name, shape, tags, description, orderFn, salt) {
+    register({
+      id: id,
+      name: name,
+      kind: 'shape',
+      badge: 'SHAPE',
+      description: description,
+      tags: tags,
+      render: function (ctx, w, h, t, opts) { patternShapes(ctx, w, h, t, opts, shape, orderFn, salt || 0); }
+    });
+  }
+
+  shapeType('shape-circles', 'Circle Mosaic', 'circle', ['shape', 'circle', 'pixel'], 'A mosaic of round pixel cells bubbles over the screen, then pops back open.', function (x, y, nx, ny) {
+    var cx = (nx - 1) / 2;
+    var cy = (ny - 1) / 2;
+    var d = Math.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy)) / Math.max(1, Math.sqrt(cx * cx + cy * cy));
+    return clamp(d * 0.78 + hash(x, y, 71) * 0.2, 0, 1);
+  }, 71);
+
+  shapeType('shape-diamonds', 'Diamond Mosaic', 'diamond', ['shape', 'diamond', 'pixel'], 'Diamond-shaped pixels sparkle outward in a sharp geometric mosaic.', function (x, y, nx, ny) {
+    var cx = (nx - 1) / 2;
+    var cy = (ny - 1) / 2;
+    return clamp((Math.abs(x - cx) + Math.abs(y - cy)) / Math.max(1, cx + cy) * 0.72 + hash(x, y, 81) * 0.22, 0, 1);
+  }, 81);
+
+  shapeType('shape-squares', 'Square Mosaic', 'square', ['shape', 'square', 'pixel'], 'Chunky square cells slam into place in a staggered checker rhythm.', function (x, y, nx, ny) {
+    var parity = (x + y) % 2;
+    return clamp((parity ? 0.42 : 0.08) + x / Math.max(1, nx - 1) * 0.24 + hash(x, y, 91) * 0.18, 0, 1);
+  }, 91);
+
+  shapeType('shape-triangles', 'Triangle Mosaic', 'triangle', ['shape', 'triangle', 'pixel'], 'Triangular pixels spear across the screen in diagonal rows.', function (x, y, nx, ny) {
+    return clamp((x / Math.max(1, nx - 1) + y / Math.max(1, ny - 1)) * 0.36 + hash(x, y, 101) * 0.22, 0, 1);
+  }, 101);
+
+  var scratchA = null;
+  var scratchB = null;
+  function scratch(width, height, second) {
+    if (!scratchA && typeof document !== 'undefined') {
+      scratchA = document.createElement('canvas');
+      scratchB = document.createElement('canvas');
+    }
+    var cv = second ? scratchB : scratchA;
+    if (!cv) return null;
+    if (cv.width !== width || cv.height !== height) {
+      cv.width = width;
+      cv.height = height;
+    }
+    return cv;
+  }
+
+  function snapshot(ctx, w, h) {
+    var cv = scratch(w, h, false);
+    if (!cv) return null;
+    var g = cv.getContext('2d');
+    g.clearRect(0, 0, w, h);
+    g.drawImage(ctx.canvas, 0, 0, w, h);
+    return cv;
+  }
+
+  function blurScene(ctx, w, h, t, opts) {
+    if (t <= 0 || t >= 1) return;
+    var amount = Math.sin(Math.PI * clamp(t, 0, 1));
+    var copy = snapshot(ctx, w, h);
+    if (!copy) return;
+    var radius = Math.max(1, Math.round(amount * Math.max(w, h) * 0.035));
+    ctx.save();
+    ctx.clearRect(0, 0, w, h);
+    if ('filter' in ctx) {
+      ctx.filter = 'blur(' + radius + 'px)';
+      ctx.drawImage(copy, 0, 0);
+      ctx.filter = 'none';
+    } else {
+      ctx.globalAlpha = 0.22;
+      for (var i = 0; i < 8; i++) {
+        var a = i / 8 * Math.PI * 2;
+        ctx.drawImage(copy, Math.cos(a) * radius, Math.sin(a) * radius);
+      }
+      ctx.globalAlpha = 0.35;
+      ctx.drawImage(copy, 0, 0);
+    }
+    ctx.globalAlpha = amount;
+    ctx.fillStyle = color(opts);
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+  }
+
+  function pixelateScene(ctx, w, h, t, opts) {
+    if (t <= 0 || t >= 1) return;
+    var amount = Math.sin(Math.PI * clamp(t, 0, 1));
+    var copy = snapshot(ctx, w, h);
+    if (!copy) return;
+    var factor = Math.max(1, Math.round(1 + amount * 30));
+    var small = scratch(Math.max(1, Math.ceil(w / factor)), Math.max(1, Math.ceil(h / factor)), true);
+    var sg = small.getContext('2d');
+    sg.imageSmoothingEnabled = false;
+    sg.clearRect(0, 0, small.width, small.height);
+    sg.drawImage(copy, 0, 0, small.width, small.height);
+    ctx.save();
+    ctx.clearRect(0, 0, w, h);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(small, 0, 0, small.width, small.height, 0, 0, w, h);
+    ctx.globalAlpha = amount;
+    ctx.fillStyle = color(opts);
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+  }
+
+  function spinWipe(ctx, w, h, t, opts) {
+    if (t <= 0 || t >= 1) return;
+    var entering = t < 0.5;
+    var p = entering ? ease(t * 2) : ease((t - 0.5) * 2);
+    var cx = w / 2;
+    var cy = h / 2;
+    var radius = Math.sqrt(cx * cx + cy * cy) + 8;
+    var segments = 36;
+    var rotation = t * Math.PI * 3.5;
+    ctx.save();
+    ctx.fillStyle = color(opts);
+    for (var i = 0; i < segments; i++) {
+      var order = ((i / segments + rotation / (Math.PI * 2)) % 1 + 1) % 1;
+      var on = entering ? order <= p : order >= p;
+      if (!on) continue;
+      var a0 = rotation + i / segments * Math.PI * 2;
+      var a1 = rotation + (i + 1.25) / segments * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, radius, a0, a1);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function glitchSlices(ctx, w, h, t, opts) {
+    if (t <= 0 || t >= 1) return;
+    var amount = Math.sin(Math.PI * clamp(t, 0, 1));
+    var copy = snapshot(ctx, w, h);
+    if (!copy) return;
+    var slices = 26;
+    var sliceH = Math.ceil(h / slices);
+    var maxShift = w * 0.18 * amount;
+    ctx.save();
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = color(opts);
+    ctx.fillRect(0, 0, w, h);
+    for (var i = 0; i < slices; i++) {
+      var y = i * sliceH;
+      var shift = (hash(i, 0, 121) - 0.5) * 2 * maxShift + Math.sin(t * 18 + i) * amount * 5;
+      ctx.drawImage(copy, 0, y, w, sliceH, shift, y, w, sliceH);
+      if (hash(i, 4, 122) < amount * 0.35) {
+        ctx.globalAlpha = 0.72;
+        ctx.fillRect(0, y, w, Math.max(1, sliceH * 0.45));
+        ctx.globalAlpha = 1;
+      }
+    }
+    ctx.globalAlpha = amount;
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+  }
+
+  function fxType(id, name, tags, description, render) {
+    register({
+      id: id,
+      name: name,
+      kind: 'fx',
+      badge: 'FX',
+      description: description,
+      tags: tags,
+      render: render
+    });
+  }
+
+  fxType('fx-blur-out-in', 'Blur Out / In', ['blur', 'focus', 'scene'], 'The outgoing image sinks out of focus, then the destination sharpens back into view.', blurScene);
+  fxType('fx-pixelate', 'Pixelate / Depixelate', ['pixelate', 'mosaic', 'scene'], 'The whole screen collapses into huge pixels before resolving into the next scene.', pixelateScene);
+  fxType('fx-spin-wipe', 'Spinning Pinwheel', ['spin', 'pinwheel', 'rotation'], 'A rotating black pinwheel spins across the frame like a fast camera whip.', spinWipe);
+  fxType('fx-glitch-slices', 'Glitch Slices', ['glitch', 'slices', 'digital'], 'Horizontal image slices shear apart with digital noise before snapping to the next screen.', glitchSlices);
+
   function byId(id) {
     for (var i = 0; i < TYPES.length; i++) if (TYPES[i].id === id) return TYPES[i];
     return null;
