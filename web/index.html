@@ -38,6 +38,10 @@
         <span class="nav__name"><i class="dot" style="--c:#dfe3ec"></i><span data-i18n="nav.transitions">Transitions</span></span>
         <span class="nav__count" id="nav-transitions-count">0</span>
       </button>
+      <button class="nav__item" type="button" id="nav-particles">
+        <span class="nav__name"><i class="dot" style="--c:#ffca6f"></i><span data-i18n="nav.particles">Particles</span></span>
+        <span class="nav__count" id="nav-particles-count">0</span>
+      </button>
       <button class="nav__item" type="button" id="nav-voxel">
         <span class="nav__name"><i class="dot" style="--c:#7fd7c4"></i><span data-i18n="nav.voxel">Voxels &amp; sprites</span></span>
         <span class="nav__count" id="nav-voxel-count">0</span>
@@ -145,6 +149,13 @@
         <p class="mono dim" id="transitions-count">—</p>
       </div>
       <div class="transitions-themes" id="transitions-grid"></div>
+    </section>
+
+    <section class="props" id="particles-view" hidden>
+      <div class="props__bar">
+        <p class="mono dim" id="particles-count">—</p>
+      </div>
+      <div class="particles-themes" id="particles-grid"></div>
     </section>
 
     <section class="voxel" id="voxel-view" hidden>
@@ -485,6 +496,55 @@
     </details>
 
     <p class="drawer__path mono">web/js/transitions/transitions.js</p>
+  </div>
+</aside>
+
+<div class="scrim" id="ptscrim" hidden></div>
+
+<aside class="drawer voxel-drawer particle-drawer" id="ptdrawer" aria-hidden="true" aria-labelledby="pt-name" tabindex="-1">
+  <div class="drawer__top">
+    <span class="mono">PARTICLE SYSTEM</span>
+    <div class="drawer__nav">
+      <button class="icon-btn" id="pt-prev" type="button" aria-label="Previous particle preset" title="Previous (←)">←</button>
+      <button class="icon-btn" id="pt-next" type="button" aria-label="Next particle preset" title="Next (→)">→</button>
+      <button class="icon-btn" id="pt-close" type="button" aria-label="Close" title="Close (Esc)">✕</button>
+    </div>
+  </div>
+
+  <div class="drawer__preview">
+    <canvas id="pt-canvas" width="960" height="540" aria-label="Particle preset preview"></canvas>
+    <div class="drawer__hud"><span id="pt-stats">0 particles</span></div>
+    <button class="icon-btn fullbtn" id="pt-full" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button>
+  </div>
+
+  <div class="drawer__body">
+    <div class="drawer__heading"><h2 id="pt-name">—</h2></div>
+    <p class="mono dim" id="pt-id">—</p>
+    <p class="drawer__desc" id="pt-desc"></p>
+    <p class="card__tags" id="pt-tags"></p>
+
+    <div class="particle-controls" id="pt-params"></div>
+
+    <div class="drawer__actions">
+      <button class="btn btn--primary" id="pt-replay" type="button">Replay</button>
+      <button class="btn" id="pt-play" type="button" aria-pressed="true">Pause</button>
+      <button class="btn" id="pt-reset" type="button">Reset preset</button>
+      <button class="btn" id="pt-copy-config" type="button">Copy JSON</button>
+      <button class="btn" id="pt-copy-path" type="button">Copy path</button>
+    </div>
+
+    <details class="code">
+      <summary>Preset JSON for agents</summary>
+      <pre><code id="pt-json"></code></pre>
+    </details>
+
+    <details class="code">
+      <summary>Use it in a game</summary>
+      <pre><code id="pt-code"></code></pre>
+      <button class="btn btn--sm" id="pt-copy-code" type="button">Copy code</button>
+    </details>
+
+    <p class="drawer__path mono">web/js/particles/particles.js</p>
   </div>
 </aside>
 
@@ -958,6 +1018,8 @@
 <script src="js/algos/ui.js"></script>
 <script src="js/transitions/transitions.js"></script>
 <script src="js/transitions/ui.js"></script>
+<script src="js/particles/particles.js"></script>
+<script src="js/particles/ui.js"></script>
 <script type="module" src="js/shaders3d/ui.js"></script>
 <script src="data/icons.js"></script>
 <script src="data/mobs.js?v=3"></script>

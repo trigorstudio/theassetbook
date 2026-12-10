@@ -41,8 +41,8 @@ runs from `file://` as long as the folder layout is preserved.
   2–4 per tier). Drag cards to reorder or move them between tiers; the dice rerolls and the download
   icon exports the arrangement as `assetbook-levels.json`.
 - Live canvas previews driven by a single rAF; only visible cards animate.
-- Tabs: **2D effects**, **Transitions**, **Voxels & sprites**, **3D props**, **Algorithms**, **Shaders**,
-  **Icons** and **Mobs** (10 enemies + 10 bosses).
+- Tabs: **2D effects**, **Transitions**, **Particles**, **Voxels & sprites**, **3D props**, **Algorithms**,
+  **Shaders**, **Icons** and **Mobs** (10 enemies + 10 bosses).
 - Detail drawer: speed, two-colour palette, background, loop, hit count, spread, damage text,
   SFX toggle, integration snippet, deep link `#/fx/<id>`. Status effects add a Full / Start / Loop /
   End preview picker.
@@ -58,6 +58,7 @@ assets/effects/2d/
   <category>/<slug>/
     meta.json              # card + parameters
     <slug>.js              # implementation
+web/js/particles/           # JSON-driven particle engine, procedural sprites and UI
 web/js/algos/              # algorithm playground (noise, maze, dungeon, WFC)
 web/                       # the gallery (static, no framework)
   js/core.js               # stage, palette, player, impact schedule
@@ -193,6 +194,37 @@ function drawTransition(ctx, startedAt, now) {
   });
 }
 ```
+
+## Particles
+
+The **Particles** tab (`#/particles`) exposes one reusable Canvas 2D particle engine with
+**18 presets** grouped as Weather & atmosphere, Magic & support, Combat bursts and Nature &
+ambient: explosion, magic explosion, rain, snow, fog, tornado, fire fountain, smoke plume,
+healing wisps, arcane vortex, ember burst, ice shard burst, poison bubbles, leaf swirl,
+spark nova, confetti burst, dust motes and fireflies.
+
+The engine is data-first JSON: every preset can be copied from the drawer, edited live and
+reused by a game or an AI agent. It includes twelve procedural sprites (soft blurry round,
+dot, smoke puff, water drop, snowflake, spark, flame, magic glint, leaf, shard, bubble and
+streak), spawn shapes (`point`, `circle`, `ring`, `box`, `line`, `top`, `bottom`, `screen`,
+`funnel`), inward/outward/swirl directions, continuous and burst emission, gravity, drag,
+turbulence, swirl/radial forces, alpha/speed/scale curves, rotation, stretching and blending.
+
+```js
+const config = ParticleLab.preset('explosion').config;
+const emitter = ParticleLab.create(config);
+
+function frame(dt) {
+  emitter.update(dt, canvas.width, canvas.height);
+  emitter.draw(ctx, canvas.width, canvas.height);
+}
+```
+
+Coordinates and sizes are normalized to the canvas (`0–1` or fractions of its smallest side),
+so a preset scales from a small card to a full game scene. Copy
+`web/js/particles/particles.js` into a project, create an emitter with a JSON config and call
+`update`/`draw` once per frame. The drawer also exposes copyable JSON config and an integration
+snippet, plus controls for sprite, colours, curves, motion and emission.
 
 ## Voxels & sprites
 
