@@ -2,7 +2,7 @@
 window.EFFECT_MANIFEST = {
   "name": "ASSET BOOK",
   "version": "1.0.0",
-  "generatedAt": "2026-12-10T09:36:28.431Z",
+  "generatedAt": "2026-12-10T11:23:02.093Z",
   "stage": {
     "width": 320,
     "height": 180
@@ -97,7 +97,8 @@ window.EFFECT_MANIFEST = {
         "melee",
         "basic"
       ],
-      "description": "Croissant d'énergie qui balaie l'écran dans un arc descendant. Le coup d'épée de base : lisible en une frame, chaud, avec des étincelles le long de la lame.",
+      "description": "Energy crescent sweeps across the screen in a downward arc. Basic sword slash: readable in one frame, hot, with sparks along the blade.",
+      "descriptionFr": "Croissant d'énergie qui balaie l'écran dans un arc descendant. Le coup d'épée de base : lisible en une frame, chaud, avec des étincelles le long de la lame.",
       "duration": 0.45,
       "blend": "lighter",
       "order": 1,
@@ -136,7 +137,8 @@ window.EFFECT_MANIFEST = {
         "combo",
         "x"
       ],
-      "description": "Deux lames se croisent en X avec un impact central. Parfait pour un coup chargé ou une attaque à deux armes, avec un flash au point de croisement.",
+      "description": "Two blades cross in an X with a central impact. Perfect for a charged strike or dual-wield attack, with a flash at the crossing point.",
+      "descriptionFr": "Deux lames se croisent en X avec un impact central. Parfait pour un coup chargé ou une attaque à deux armes, avec un flash au point de croisement.",
       "duration": 0.55,
       "blend": "lighter",
       "order": 2,
@@ -180,7 +182,8 @@ window.EFFECT_MANIFEST = {
         "sword",
         "fast"
       ],
-      "description": "Trois entailles rapides en éventail, de plus en plus larges, avec un cœur blanc glacé. Le combo à trois coups, sans temps mort.",
+      "description": "Three rapid, fanning slashes, widening with each, featuring an icy white core. The three-hit combo, no downtime.",
+      "descriptionFr": "Trois entailles rapides en éventail, de plus en plus larges, avec un cœur blanc glacé. Le combo à trois coups, sans temps mort.",
       "duration": 0.62,
       "blend": "lighter",
       "order": 3,
@@ -229,7 +232,8 @@ window.EFFECT_MANIFEST = {
         "spark",
         "basic"
       ],
-      "description": "Impact sec et lumineux : flash blanc, anneau de choc, étincelles et petits débris. Le retour visuel universel quand une attaque touche.",
+      "description": "Sharp, bright impact: white flash, shockwave ring, sparks, and small debris. The universal visual feedback for a hit.",
+      "descriptionFr": "Impact sec et lumineux : flash blanc, anneau de choc, étincelles et petits débris. Le retour visuel universel quand une attaque touche.",
       "duration": 0.34,
       "blend": "lighter",
       "order": 4,
@@ -268,7 +272,8 @@ window.EFFECT_MANIFEST = {
         "damage",
         "flash"
       ],
-      "description": "Le coup critique : double anneau de choc, étoile dorée qui tourne, gerbe d'étincelles et poussière. Plus lent et plus large que Hit Impact, pour marquer le coup.",
+      "description": "Critical hit: double shockwave rings, spinning golden star, burst of sparks and dust. Slower and wider than Hit Impact, to make the hit count.",
+      "descriptionFr": "Le coup critique : double anneau de choc, étoile dorée qui tourne, gerbe d'étincelles et poussière. Plus lent et plus large que Hit Impact, pour marquer le coup.",
       "duration": 0.7,
       "blend": "lighter",
       "order": 5,
@@ -307,7 +312,8 @@ window.EFFECT_MANIFEST = {
         "spark",
         "metal"
       ],
-      "description": "Une parade : gerbe d'étincelles métalliques, reflets croisés des lames et petit point chaud au contact. Sec, cristallin, sans fumée.",
+      "description": "A parry: burst of metallic sparks, crossed blade glints, and a small hot spot on contact. Sharp, crystalline, no smoke.",
+      "descriptionFr": "Une parade : gerbe d'étincelles métalliques, reflets croisés des lames et petit point chaud au contact. Sec, cristallin, sans fumée.",
       "duration": 0.4,
       "blend": "lighter",
       "order": 6,
@@ -345,7 +351,8 @@ window.EFFECT_MANIFEST = {
         "slash",
         "physical"
       ],
-      "description": "Un coup d'épée diagonal : large arc d'acier, cœur blanc et gerbe d'étincelles au point d'impact.",
+      "description": "A diagonal sword slash: wide steel arc, white core, and a burst of sparks at the impact point.",
+      "descriptionFr": "Un coup d'épée diagonal : large arc d'acier, cœur blanc et gerbe d'étincelles au point d'impact.",
       "duration": 0.62,
       "blend": "lighter",
       "order": 8,
@@ -383,7 +390,8 @@ window.EFFECT_MANIFEST = {
         "strike",
         "thrust"
       ],
-      "description": "Une estocade droite : la lame traverse l'écran et frappe au centre avec un éclat net.",
+      "description": "A straight thrust: blade pierces the screen and strikes the center with a sharp flash.",
+      "descriptionFr": "Une estocade droite : la lame traverse l'écran et frappe au centre avec un éclat net.",
       "duration": 0.52,
       "blend": "lighter",
       "order": 9,
@@ -422,7 +430,8 @@ window.EFFECT_MANIFEST = {
         "throw",
         "weapon"
       ],
-      "description": "Un couteau de lancer traverse l'écran en tournant, avec une traînée de lames fantômes et un impact net. La base des attaques de voleur.",
+      "description": "Throwing knife spins across the screen, with a trail of phantom blades and a clean impact. The rogue's basic attack.",
+      "descriptionFr": "Un couteau de lancer traverse l'écran en tournant, avec une traînée de lames fantômes et un impact net. La base des attaques de voleur.",
       "duration": 0.72,
       "blend": "lighter",
       "order": 1,
@@ -461,7 +470,8 @@ window.EFFECT_MANIFEST = {
         "throw",
         "weapon"
       ],
-      "description": "Un shuriken tournoie en travers de l'écran, laissant une traînée d'étoiles fantômes et une pluie d'étincelles à l'impact. Esprit ninja.",
+      "description": "Shuriken spins across the screen, leaving a trail of phantom stars and a shower of sparks on impact. Ninja spirit.",
+      "descriptionFr": "Un shuriken tournoie en travers de l'écran, laissant une traînée d'étoiles fantômes et une pluie d'étincelles à l'impact. Esprit ninja.",
       "duration": 0.78,
       "blend": "lighter",
       "order": 2,
@@ -500,7 +510,8 @@ window.EFFECT_MANIFEST = {
         "thrust",
         "weapon"
       ],
-      "description": "Une lance traverse l'écran d'un coup sec, hampe en bois et fer étincelant, avec lignes de vitesse et impact au bout. Attaque d'estoc.",
+      "description": "Spear thrusts across the screen with a sharp motion, wooden shaft and sparkling steel, with speed lines and tip impact. A thrusting attack.",
+      "descriptionFr": "Une lance traverse l'écran d'un coup sec, hampe en bois et fer étincelant, avec lignes de vitesse et impact au bout. Attaque d'estoc.",
       "duration": 0.62,
       "blend": "lighter",
       "order": 3,
@@ -539,7 +550,8 @@ window.EFFECT_MANIFEST = {
         "ground",
         "weapon"
       ],
-      "description": "Un marteau s'abat au sol : arc de swing, tête d'acier, onde de choc écrasée, poussière et débris. Pour les coups lourds qui cassent le rythme.",
+      "description": "Hammer slams the ground: swing arc, steel head, crushed shockwave, dust, and debris. For heavy, rhythm-breaking hits.",
+      "descriptionFr": "Un marteau s'abat au sol : arc de swing, tête d'acier, onde de choc écrasée, poussière et débris. Pour les coups lourds qui cassent le rythme.",
       "duration": 0.9,
       "blend": "lighter",
       "order": 4,
@@ -578,7 +590,8 @@ window.EFFECT_MANIFEST = {
         "combo",
         "sword"
       ],
-      "description": "Trois entailles qui dessinent un Z : haut, diagonale, bas. Chaque trait a son propre timing, avec étincelles aux angles et flash final. Le combo signature.",
+      "description": "Three slashes forming a Z: top, diagonal, bottom. Each slash has its own timing, with sparks at the angles and a final flash. The signature combo.",
+      "descriptionFr": "Trois entailles qui dessinent un Z : haut, diagonale, bas. Chaque trait a son propre timing, avec étincelles aux angles et flash final. Le combo signature.",
       "duration": 0.72,
       "blend": "lighter",
       "order": 5,
@@ -627,7 +640,8 @@ window.EFFECT_MANIFEST = {
         "heavy",
         "weapon"
       ],
-      "description": "Une hache s'abat dans un grand arc, lame courbe et manche de bois, avec éclats et onde de choc au point d'impact. Le coup lourd du barbare.",
+      "description": "Axe cleaves in a wide arc, curved blade and wooden handle, with shards and shockwave on impact. The barbarian's heavy hit.",
+      "descriptionFr": "Une hache s'abat dans un grand arc, lame courbe et manche de bois, avec éclats et onde de choc au point d'impact. Le coup lourd du barbare.",
       "duration": 0.8,
       "blend": "lighter",
       "order": 6,
@@ -665,7 +679,8 @@ window.EFFECT_MANIFEST = {
         "arrow",
         "ranged"
       ],
-      "description": "Un arc se bande, la flèche part et se fiche dans la cible avec un éclat de bois.",
+      "description": "Bowstring draws, arrow fires and embeds in target with a wooden flash.",
+      "descriptionFr": "Un arc se bande, la flèche part et se fiche dans la cible avec un éclat de bois.",
       "duration": 0.78,
       "blend": "lighter",
       "order": 7,
@@ -704,7 +719,8 @@ window.EFFECT_MANIFEST = {
         "explosion",
         "spell"
       ],
-      "description": "Une boule de feu qui percute sa cible : flash blanc, cœur orange, langues de flammes, braises et fumée tiède. L'impact d'attaque feu de base.",
+      "description": "Fireball impacts target: white flash, orange core, flame tongues, embers, and warm smoke. The basic fire attack impact.",
+      "descriptionFr": "Une boule de feu qui percute sa cible : flash blanc, cœur orange, langues de flammes, braises et fumée tiède. L'impact d'attaque feu de base.",
       "duration": 0.75,
       "blend": "lighter",
       "order": 1,
@@ -743,7 +759,8 @@ window.EFFECT_MANIFEST = {
         "projectile",
         "charge"
       ],
-      "description": "Incantation : une orbe de feu se forme et grossit, des langues de flamme tournent autour, puis la boule part vers l'adversaire en laissant une traînée de braises.",
+      "description": "Casting: fire orb forms and grows, flame tongues swirl around it, then the ball launches with an ember trail.",
+      "descriptionFr": "Incantation : une orbe de feu se forme et grossit, des langues de flamme tournent autour, puis la boule part vers l'adversaire en laissant une traînée de braises.",
       "duration": 0.95,
       "blend": "lighter",
       "order": 2,
@@ -782,7 +799,8 @@ window.EFFECT_MANIFEST = {
         "ring",
         "ground"
       ],
-      "description": "Un anneau de flammes qui s'étend au sol, en perspective écrasée. Parfait pour une attaque de zone ou un sort de zone au sol.",
+      "description": "Ring of flames expands on the ground, in a squashed perspective. Perfect for an AOE or ground-based area spell.",
+      "descriptionFr": "Un anneau de flammes qui s'étend au sol, en perspective écrasée. Parfait pour une attaque de zone ou un sort de zone au sol.",
       "duration": 0.95,
       "blend": "lighter",
       "order": 3,
@@ -821,7 +839,8 @@ window.EFFECT_MANIFEST = {
         "shockwave",
         "aoe"
       ],
-      "description": "Grosse explosion : flash, boule de feu multicouche, triple onde de choc, braises projetées, fumée qui monte et débris. Le gros sort qui nettoie l'écran.",
+      "description": "Large explosion: flash, multi-layered fireball, triple shockwave, projected embers, rising smoke, and debris. The big screen-clearing spell.",
+      "descriptionFr": "Grosse explosion : flash, boule de feu multicouche, triple onde de choc, braises projetées, fumée qui monte et débris. Le gros sort qui nettoie l'écran.",
       "duration": 1.2,
       "blend": "lighter",
       "order": 4,
@@ -860,7 +879,8 @@ window.EFFECT_MANIFEST = {
         "embers",
         "loop"
       ],
-      "description": "Pluie de braises montantes, en boucle continue. Un fond d'ambiance pour une zone en feu, une forge ou un décor volcanique — sans flash ni impact.",
+      "description": "Upward ember rain, continuous loop. Ambient background for a fiery zone, forge, or volcanic setting – no flash or impact.",
+      "descriptionFr": "Pluie de braises montantes, en boucle continue. Un fond d'ambiance pour une zone en feu, une forge ou un décor volcanique — sans flash ni impact.",
       "duration": 2.4,
       "blend": "lighter",
       "order": 5,
@@ -892,7 +912,8 @@ window.EFFECT_MANIFEST = {
         "projectile",
         "spell"
       ],
-      "description": "Une boule de feu file vers la cible, traînée de braises puis explosion orange au point d'impact.",
+      "description": "Fireball streaks towards target, ember trail, then orange explosion on impact.",
+      "descriptionFr": "Une boule de feu file vers la cible, traînée de braises puis explosion orange au point d'impact.",
       "duration": 0.95,
       "blend": "lighter",
       "order": 6,
@@ -932,6 +953,7 @@ window.EFFECT_MANIFEST = {
         "phoenix"
       ],
       "description": "A fire heal: warm embers spiral upward around the target, soft flame feathers and a golden pulse. Mending by controlled flame.",
+      "descriptionFr": null,
       "duration": 1.25,
       "blend": "lighter",
       "order": 6,
@@ -970,7 +992,8 @@ window.EFFECT_MANIFEST = {
         "aoe",
         "falling"
       ],
-      "description": "Un météore enflammé tombe du ciel et explose au sol : traînée de feu, onde de choc et braises.",
+      "description": "Fiery meteor falls from the sky and explodes on impact: fire trail, shockwave, and embers.",
+      "descriptionFr": "Un météore enflammé tombe du ciel et explose au sol : traînée de feu, onde de choc et braises.",
       "duration": 1.3,
       "blend": "lighter",
       "order": 7,
@@ -1009,7 +1032,8 @@ window.EFFECT_MANIFEST = {
         "shard",
         "spell"
       ],
-      "description": "Un projectile de glace qui éclate : éclats triangulaires projetés, poussière de givre, fissures et flash cyan. Les éclats tournent sur eux-mêmes en s'éloignant.",
+      "description": "Ice projectile shatters: triangular shards projected, frost dust, cracks, and cyan flash. Shards spin away from each other.",
+      "descriptionFr": "Un projectile de glace qui éclate : éclats triangulaires projetés, poussière de givre, fissures et flash cyan. Les éclats tournent sur eux-mêmes en s'éloignant.",
       "duration": 0.7,
       "blend": "lighter",
       "order": 1,
@@ -1048,7 +1072,8 @@ window.EFFECT_MANIFEST = {
         "nova",
         "ground"
       ],
-      "description": "Nova de givre au sol : anneau qui s'étend, cristaux de glace qui poussent sur le pourtour, neige fine et flash bleu-blanc. Une attaque de zone lisible.",
+      "description": "Ground frost nova: expanding ring, ice crystals growing on the perimeter, fine snow, and blue-white flash. A readable AOE attack.",
+      "descriptionFr": "Nova de givre au sol : anneau qui s'étend, cristaux de glace qui poussent sur le pourtour, neige fine et flash bleu-blanc. Une attaque de zone lisible.",
       "duration": 1,
       "blend": "lighter",
       "order": 2,
@@ -1087,7 +1112,8 @@ window.EFFECT_MANIFEST = {
         "eruption",
         "spell"
       ],
-      "description": "Des pics de glace jaillissent du sol en série, du plus petit au plus grand, avec de la poussière de givre à la base. Un sort de zone au sol, en perspective latérale.",
+      "description": "Ice spikes erupt from the ground in series, smallest to largest, with frost dust at the base. A ground AOE spell, side perspective.",
+      "descriptionFr": "Des pics de glace jaillissent du sol en série, du plus petit au plus grand, avec de la poussière de givre à la base. Un sort de zone au sol, en perspective latérale.",
       "duration": 0.95,
       "blend": "lighter",
       "order": 3,
@@ -1156,7 +1182,8 @@ window.EFFECT_MANIFEST = {
         "mist",
         "snow"
       ],
-      "description": "Brume glacée en boucle : nappes de brouillard qui dérivent, neige fine qui tombe et scintillements. Une ambiance de donjon gelé, sans impact.",
+      "description": "Frost mist loop: drifting fog layers, fine falling and sparkling snow. A frozen dungeon ambiance, no impact.",
+      "descriptionFr": "Brume glacée en boucle : nappes de brouillard qui dérivent, neige fine qui tombe et scintillements. Une ambiance de donjon gelé, sans impact.",
       "duration": 2.6,
       "blend": "lighter",
       "order": 4,
@@ -1188,7 +1215,8 @@ window.EFFECT_MANIFEST = {
         "shard",
         "projectile"
       ],
-      "description": "Un éclat de glace tournoie vers la cible et se brise en esquilles au point d'impact.",
+      "description": "Ice shard spins towards target and shatters into slivers on impact.",
+      "descriptionFr": "Un éclat de glace tournoie vers la cible et se brise en esquilles au point d'impact.",
       "duration": 0.85,
       "blend": "lighter",
       "order": 5,
@@ -1227,7 +1255,8 @@ window.EFFECT_MANIFEST = {
         "thunder",
         "spell"
       ],
-      "description": "Un éclair tombe du haut de l'écran, ramifié, avec un impact au sol : flash, anneau électrique, étincelles et rémanence. Le sort foudre signature.",
+      "description": "Lightning strikes from top of screen, branched, with ground impact: flash, electric ring, sparks, and afterimage. The signature lightning spell.",
+      "descriptionFr": "Un éclair tombe du haut de l'écran, ramifié, avec un impact au sol : flash, anneau électrique, étincelles et rémanence. Le sort foudre signature.",
       "duration": 0.7,
       "blend": "lighter",
       "order": 1,
@@ -1266,7 +1295,8 @@ window.EFFECT_MANIFEST = {
         "multi",
         "spell"
       ],
-      "description": "La foudre rebondit de cible en cible : arcs dentelés entre quatre points, flash à chaque impact, étincelles. Pour les sorts à cibles multiples.",
+      "description": "Lightning bounces from target to target: jagged arcs between four points, flash on each impact, sparks. For multi-target spells.",
+      "descriptionFr": "La foudre rebondit de cible en cible : arcs dentelés entre quatre points, flash à chaque impact, étincelles. Pour les sorts à cibles multiples.",
       "duration": 0.95,
       "blend": "lighter",
       "order": 2,
@@ -1315,7 +1345,8 @@ window.EFFECT_MANIFEST = {
         "aoe",
         "arc"
       ],
-      "description": "Décharge radiale : une gerbe d'arcs électriques jaillit du centre dans toutes les directions, avec un flash et un anneau. Un burst électrique instantané.",
+      "description": "Radial discharge: burst of electric arcs erupts from the center in all directions, with a flash and a ring. An instant electric burst.",
+      "descriptionFr": "Décharge radiale : une gerbe d'arcs électriques jaillit du centre dans toutes les directions, avec un flash et un anneau. Un burst électrique instantané.",
       "duration": 0.7,
       "blend": "lighter",
       "order": 3,
@@ -1353,7 +1384,8 @@ window.EFFECT_MANIFEST = {
         "bolt",
         "strike"
       ],
-      "description": "Un éclair vertical s'abat, avec branches ramifiées, flash blanc et onde au sol.",
+      "description": "Vertical lightning bolt strikes, with branching, white flash, and ground shockwave.",
+      "descriptionFr": "Un éclair vertical s'abat, avec branches ramifiées, flash blanc et onde au sol.",
       "duration": 0.8,
       "blend": "lighter",
       "order": 4,
@@ -1392,7 +1424,8 @@ window.EFFECT_MANIFEST = {
         "loop",
         "ambient"
       ],
-      "description": "Champ statique en boucle autour d'un personnage : petits arcs qui tournent, pulses lumineux et crépitements. Une aura de buff électrique ou un bouclier chargé.",
+      "description": "Static field loop around a character: small rotating arcs, light pulses, and crackles. An electric buff aura or charged shield.",
+      "descriptionFr": "Champ statique en boucle autour d'un personnage : petits arcs qui tournent, pulses lumineux et crépitements. Une aura de buff électrique ou un bouclier chargé.",
       "duration": 1.6,
       "blend": "lighter",
       "order": 4,
@@ -1425,7 +1458,8 @@ window.EFFECT_MANIFEST = {
         "restore",
         "support"
       ],
-      "description": "Soin : colonne de lumière douce, anneaux qui montent, particules vert-doré et petits « + » flottants. Le classique du soigneur, lisible et apaisant.",
+      "description": "Heal: column of soft light, rising rings, green-gold particles, and small floating '+'. The classic healer spell, readable and soothing.",
+      "descriptionFr": "Soin : colonne de lumière douce, anneaux qui montent, particules vert-doré et petits « + » flottants. Le classique du soigneur, lisible et apaisant.",
       "duration": 1.3,
       "blend": "lighter",
       "order": 1,
@@ -1464,7 +1498,8 @@ window.EFFECT_MANIFEST = {
         "light",
         "divine"
       ],
-      "description": "Colonne de lumière divine qui descend du ciel, avec rayons latéraux, sol qui s'illumine et poussière dorée qui monte. Pour un soin de zone ou un jugement.",
+      "description": "Column of divine light descends from the sky, with side rays, illuminating ground, and rising golden dust. For an AOE heal or judgment.",
+      "descriptionFr": "Colonne de lumière divine qui descend du ciel, avec rayons latéraux, sol qui s'illumine et poussière dorée qui monte. Pour un soin de zone ou un jugement.",
       "duration": 1.15,
       "blend": "lighter",
       "order": 2,
@@ -1504,6 +1539,7 @@ window.EFFECT_MANIFEST = {
         "spell"
       ],
       "description": "A lance of golden light strikes the target from above: flash, shock ring and a cross-shaped flare. The basic holy attack.",
+      "descriptionFr": null,
       "duration": 0.9,
       "blend": "lighter",
       "order": 3,
@@ -1542,7 +1578,8 @@ window.EFFECT_MANIFEST = {
         "divine",
         "hammer"
       ],
-      "description": "Un marteau de lumière dorée s'abat du ciel, suivi d'un pilier radiant et d'éclats sacrés.",
+      "description": "Golden hammer of light descends from the sky, followed by a radiant pillar and holy shards.",
+      "descriptionFr": "Un marteau de lumière dorée s'abat du ciel, suivi d'un pilier radiant et d'éclats sacrés.",
       "duration": 1.1,
       "blend": "lighter",
       "order": 4,
@@ -1582,6 +1619,7 @@ window.EFFECT_MANIFEST = {
         "aoe"
       ],
       "description": "A burst of sacred light expands around the caster: bright ring, radiant spokes and rising motes. Offensive AoE or consecration.",
+      "descriptionFr": null,
       "duration": 0.95,
       "blend": "lighter",
       "order": 4,
@@ -1620,7 +1658,8 @@ window.EFFECT_MANIFEST = {
         "magic",
         "defence"
       ],
-      "description": "Un dôme de protection translucide se déploie autour de la cible, scintillant de runes.",
+      "description": "Translucent protective dome deploys around target, shimmering with runes.",
+      "descriptionFr": "Un dôme de protection translucide se déploie autour de la cible, scintillant de runes.",
       "duration": 1.5,
       "blend": "lighter",
       "order": 5,
@@ -1660,6 +1699,7 @@ window.EFFECT_MANIFEST = {
         "ultimate"
       ],
       "description": "A pillar of judgment slams down on a rune circle, pulsing twice. Big holy damage with a ground seal and rising light.",
+      "descriptionFr": null,
       "duration": 1.2,
       "blend": "lighter",
       "order": 5,
@@ -1703,7 +1743,8 @@ window.EFFECT_MANIFEST = {
         "projectile",
         "spell"
       ],
-      "description": "Un trait d'ombre file vers la cible en ondulant, avec une traînée de volutes violettes et un éclat sombre à l'impact. Le projectile de base des ténèbres.",
+      "description": "Shadow bolt streaks towards the target, undulating, with a trail of purple wisps and a dark impact flash. The basic dark projectile.",
+      "descriptionFr": "Un trait d'ombre file vers la cible en ondulant, avec une traînée de volutes violettes et un éclat sombre à l'impact. Le projectile de base des ténèbres.",
       "duration": 0.78,
       "blend": "lighter",
       "order": 1,
@@ -1742,7 +1783,8 @@ window.EFFECT_MANIFEST = {
         "rune",
         "aoe"
       ],
-      "description": "Un cercle runique se dessine au sol, pulse, puis projette des pointes d'ombre. Parfait pour une malédiction posée ou un debuff de zone.",
+      "description": "Runic circle draws on the ground, pulses, then projects shadow spikes. Perfect for a placed curse or an AOE debuff.",
+      "descriptionFr": "Un cercle runique se dessine au sol, pulse, puis projette des pointes d'ombre. Parfait pour une malédiction posée ou un debuff de zone.",
       "duration": 1.2,
       "blend": "lighter",
       "order": 2,
@@ -1781,7 +1823,8 @@ window.EFFECT_MANIFEST = {
         "drain",
         "lifesteal"
       ],
-      "description": "Vampirisme : des volutes de vie sont arrachées à la cible et remontent vers le lanceur, avec une aura rouge qui pulse et deux à-coups. Le sort qui soigne en blessant.",
+      "description": "Life drain: wisps of life are ripped from the target and flow to the caster, with a pulsing red aura and two jolts. The spell that heals by hurting.",
+      "descriptionFr": "Vampirisme : des volutes de vie sont arrachées à la cible et remontent vers le lanceur, avec une aura rouge qui pulse et deux à-coups. Le sort qui soigne en blessant.",
       "duration": 1.25,
       "blend": "lighter",
       "order": 3,
@@ -1826,6 +1869,7 @@ window.EFFECT_MANIFEST = {
         "ultimate"
       ],
       "description": "Le vide aspire tout : particules qui convergent vers un noyau noir, puis implosion et onde violette. Un sort ultime qui prend son temps avant de claquer.",
+      "descriptionFr": null,
       "duration": 1.15,
       "blend": "lighter",
       "order": 4,
@@ -1864,7 +1908,8 @@ window.EFFECT_MANIFEST = {
         "lifesteal",
         "beam"
       ],
-      "description": "Un lien ténébreux relie la cible au lanceur : des orbes de vie remontent le long du rayon.",
+      "description": "A shadowy link connects target to caster: life orbs flow up the beam.",
+      "descriptionFr": "Un lien ténébreux relie la cible au lanceur : des orbes de vie remontent le long du rayon.",
       "duration": 1.4,
       "blend": "lighter",
       "order": 5,
@@ -1903,7 +1948,8 @@ window.EFFECT_MANIFEST = {
         "bubble",
         "aoe"
       ],
-      "description": "Une flaque de poison qui bouillonne : bulles vertes qui montent et éclatent, gouttelettes et brume âcre. Le sort de zone toxique de base.",
+      "description": "Bubbling poison pool: green bubbles rise and pop, droplets, and acrid mist. The basic toxic AOE spell.",
+      "descriptionFr": "Une flaque de poison qui bouillonne : bulles vertes qui montent et éclatent, gouttelettes et brume âcre. Le sort de zone toxique de base.",
       "duration": 1.05,
       "blend": "lighter",
       "order": 1,
@@ -1942,7 +1988,8 @@ window.EFFECT_MANIFEST = {
         "swirl",
         "spell"
       ],
-      "description": "Un tourbillon de feuilles qui s'ouvre en spirale, avec des éclats verts et un vent léger. Attaque naturelle ou buff de vent, sans violence.",
+      "description": "Spiral opening swirl of leaves, with green shards and light wind. Natural attack or wind buff, no violence.",
+      "descriptionFr": "Un tourbillon de feuilles qui s'ouvre en spirale, avec des éclats verts et un vent léger. Attaque naturelle ou buff de vent, sans violence.",
       "duration": 0.95,
       "blend": "lighter",
       "order": 2,
@@ -1981,7 +2028,8 @@ window.EFFECT_MANIFEST = {
         "root",
         "control"
       ],
-      "description": "Des lianes jaillissent du sol et montent en se courbant, avec épines, feuilles et poussière. Pour un sort de contrôle ou une attaque de racines.",
+      "description": "Vines erupt from the ground and rise, curving, with thorns, leaves, and dust. For a control spell or root attack.",
+      "descriptionFr": "Des lianes jaillissent du sol et montent en se courbant, avec épines, feuilles et poussière. Pour un sort de contrôle ou une attaque de racines.",
       "duration": 0.95,
       "blend": "lighter",
       "order": 3,
@@ -2050,7 +2098,8 @@ window.EFFECT_MANIFEST = {
         "whip",
         "slash"
       ],
-      "description": "Un fouet d'épines balaie l'écran : lame verte effilée, épines qui se dressent sur l'arc et éclats de feuilles à l'impact. Un slash nature.",
+      "description": "Thorn whip sweeps across the screen: sharp green blade, thorns rising on the arc, and leaf shards on impact. A nature slash.",
+      "descriptionFr": "Un fouet d'épines balaie l'écran : lame verte effilée, épines qui se dressent sur l'arc et éclats de feuilles à l'impact. Un slash nature.",
       "duration": 0.75,
       "blend": "lighter",
       "order": 4,
@@ -2090,6 +2139,7 @@ window.EFFECT_MANIFEST = {
         "leaves"
       ],
       "description": "A nature heal: leaves spiral up around the target, soft green rings bloom and golden motes drift. Restoration without violence.",
+      "descriptionFr": null,
       "duration": 1.3,
       "blend": "lighter",
       "order": 5,
@@ -2127,7 +2177,8 @@ window.EFFECT_MANIFEST = {
         "storm",
         "aoe"
       ],
-      "description": "Une tornade tournoie sur elle-même : filets de vent, poussières et colonne qui s'effile vers le sol.",
+      "description": "Tornado spins on itself: wind streams, dust, and a tapering column to the ground.",
+      "descriptionFr": "Une tornade tournoie sur elle-même : filets de vent, poussières et colonne qui s'effile vers le sol.",
       "duration": 1.8,
       "blend": "lighter",
       "order": 6,
@@ -2160,7 +2211,8 @@ window.EFFECT_MANIFEST = {
         "spike",
         "aoe"
       ],
-      "description": "Des pointes de pierre jaillissent du sol en trois temps, avec poussière et éclats de roche.",
+      "description": "Stone spikes erupt from the ground in three stages, with dust and rock shards.",
+      "descriptionFr": "Des pointes de pierre jaillissent du sol en trois temps, avec poussière et éclats de roche.",
       "duration": 0.95,
       "blend": "lighter",
       "order": 7,
@@ -2208,7 +2260,8 @@ window.EFFECT_MANIFEST = {
         "roots",
         "control"
       ],
-      "description": "Des racines et lianes épineuses sortent du sol et s'enroulent autour de la cible.",
+      "description": "Thorny roots and vines emerge from the ground and wrap around the target.",
+      "descriptionFr": "Des racines et lianes épineuses sortent du sol et s'enroulent autour de la cible.",
       "duration": 1.5,
       "blend": "lighter",
       "order": 8,
@@ -2246,7 +2299,8 @@ window.EFFECT_MANIFEST = {
         "regen",
         "aura"
       ],
-      "description": "Une aura de régénération pulse autour de la cible, avec anneaux verts et particules montantes.",
+      "description": "Regeneration aura pulses around target, with green rings and rising particles.",
+      "descriptionFr": "Une aura de régénération pulse autour de la cible, avec anneaux verts et particules montantes.",
       "duration": 1.6,
       "blend": "lighter",
       "order": 9,
@@ -2285,7 +2339,8 @@ window.EFFECT_MANIFEST = {
         "unstable",
         "spell"
       ],
-      "description": "Un trait d'énergie instable qui zigzague vers la cible, avec une traînée qui crépite et un impact en étoile irrégulière. Le sort qui ne suit aucune règle.",
+      "description": "Unstable energy bolt zigzags to target, crackling trail, irregular starburst impact. The spell that breaks the rules.",
+      "descriptionFr": "Un trait d'énergie instable qui zigzague vers la cible, avec une traînée qui crépite et un impact en étoile irrégulière. Le sort qui ne suit aucune règle.",
       "duration": 0.86,
       "blend": "lighter",
       "order": 1,
@@ -2324,7 +2379,8 @@ window.EFFECT_MANIFEST = {
         "hex",
         "aoe"
       ],
-      "description": "Un sceau instable apparaît puis explose en pointes et éclats multicolores. Pour un sort de malédiction explosive ou un piège runique.",
+      "description": "Unstable seal appears, explodes into multi-colored spikes and shards. For explosive curse spells or rune traps.",
+      "descriptionFr": "Un sceau instable apparaît puis explose en pointes et éclats multicolores. Pour un sort de malédiction explosive ou un piège runique.",
       "duration": 0.85,
       "blend": "lighter",
       "order": 2,
@@ -2363,7 +2419,8 @@ window.EFFECT_MANIFEST = {
         "columns",
         "aoe"
       ],
-      "description": "Trois colonnes d'énergie brute jaillissent du sol l'une après l'autre, avec arcs instables et projections. Un sort de zone qui s'emballe.",
+      "description": "Three columns of raw energy erupt from the ground sequentially, with unstable arcs and projections. An AOE spell gone wild.",
+      "descriptionFr": "Trois colonnes d'énergie brute jaillissent du sol l'une après l'autre, avec arcs instables et projections. Un sort de zone qui s'emballe.",
       "duration": 1.15,
       "blend": "lighter",
       "order": 3,
@@ -2412,7 +2469,8 @@ window.EFFECT_MANIFEST = {
         "magic",
         "bolt"
       ],
-      "description": "Le bâton runique s'illumine, un cercle arcanique apparaît et un trait d'énergie frappe la cible.",
+      "description": "Runic staff glows, arcane circle appears, energy bolt strikes target.",
+      "descriptionFr": "Le bâton runique s'illumine, un cercle arcanique apparaît et un trait d'énergie frappe la cible.",
       "duration": 1.05,
       "blend": "lighter",
       "order": 4,
@@ -2452,6 +2510,7 @@ window.EFFECT_MANIFEST = {
         "debuff"
       ],
       "description": "Dizzy stars orbit the target: pop in, spin while the stun lasts, then fall away. Start / loop / end states.",
+      "descriptionFr": null,
       "duration": 2.7,
       "blend": "lighter",
       "order": 1,
@@ -2489,6 +2548,7 @@ window.EFFECT_MANIFEST = {
         "debuff"
       ],
       "description": "Green bubbles rise from a sickly pool: the aura appears, keeps bubbling, then dissolves. Start / loop / end states.",
+      "descriptionFr": null,
       "duration": 3.25,
       "blend": "lighter",
       "order": 2,
@@ -2526,6 +2586,7 @@ window.EFFECT_MANIFEST = {
         "dots"
       ],
       "description": "Flames float in mid-air around an invisible body: no character drawn, just fire clinging to the silhouette. Start / loop / end states.",
+      "descriptionFr": null,
       "duration": 2.5,
       "blend": "lighter",
       "order": 3,
@@ -2563,6 +2624,7 @@ window.EFFECT_MANIFEST = {
         "debuff"
       ],
       "description": "Ice crystals seal the target, frost shimmers while the freeze holds, then the shell cracks apart. Start / loop / end states.",
+      "descriptionFr": null,
       "duration": 3.15,
       "blend": "lighter",
       "order": 4,
@@ -2600,6 +2662,7 @@ window.EFFECT_MANIFEST = {
         "wound"
       ],
       "description": "A wound drips: droplets fall and pool, keep bleeding in a loop, then stop. Start / loop / end states.",
+      "descriptionFr": null,
       "duration": 2.9,
       "blend": "lighter",
       "order": 5,
@@ -2637,6 +2700,7 @@ window.EFFECT_MANIFEST = {
         "buff"
       ],
       "description": "A soft green blessing: motes bloom around the target, keep rising in a loop, then settle. Start / loop / end states.",
+      "descriptionFr": null,
       "duration": 3.1,
       "blend": "lighter",
       "order": 6,
@@ -2674,6 +2738,7 @@ window.EFFECT_MANIFEST = {
         "heal"
       ],
       "description": "A tiny fairy circles the target trailing sparkles. Appears, keeps orbiting, then flutters away. Start / loop / end states.",
+      "descriptionFr": null,
       "duration": 3.4,
       "blend": "lighter",
       "order": 7,
@@ -2711,6 +2776,7 @@ window.EFFECT_MANIFEST = {
         "speed"
       ],
       "description": "Cyan wind streaks whip around the target in the direction of travel. Spins up, keeps rushing, then settles. Start / loop / end states.",
+      "descriptionFr": null,
       "duration": 2.5,
       "blend": "lighter",
       "order": 8,
@@ -2748,6 +2814,7 @@ window.EFFECT_MANIFEST = {
         "protection"
       ],
       "description": "A hexagonal barrier snaps up around the target and shimmers while it holds, then cracks and falls. Start / loop / end states.",
+      "descriptionFr": null,
       "duration": 3.6,
       "blend": "lighter",
       "order": 9,
@@ -2785,6 +2852,7 @@ window.EFFECT_MANIFEST = {
         "energy"
       ],
       "description": "Golden energy erupts around the target and keeps streaming upward, anime-style. Charges up, holds with lightning, then dissipates. Start / loop / end states.",
+      "descriptionFr": null,
       "duration": 2.95,
       "blend": "lighter",
       "order": 10,
@@ -2822,6 +2890,7 @@ window.EFFECT_MANIFEST = {
         "aura"
       ],
       "description": "A red battle aura pulses around the target with shockwaves and rising embers. Ignites, keeps pulsing, then burns out. Start / loop / end states.",
+      "descriptionFr": null,
       "duration": 2.7,
       "blend": "lighter",
       "order": 11,
@@ -2859,6 +2928,7 @@ window.EFFECT_MANIFEST = {
         "concentration"
       ],
       "description": "Calm rings and orbiting runes lock the mind in place. Appears, circles steadily, then dissolves. Start / loop / end states.",
+      "descriptionFr": null,
       "duration": 3.25,
       "blend": "lighter",
       "order": 12,
@@ -2896,6 +2966,7 @@ window.EFFECT_MANIFEST = {
         "iai"
       ],
       "description": "An iai draw: one impossibly clean cut across the target, silver-blue afterimages and a glint where the blade leaves.",
+      "descriptionFr": null,
       "duration": 0.6,
       "blend": "lighter",
       "order": 1,
@@ -2935,6 +3006,7 @@ window.EFFECT_MANIFEST = {
         "slam"
       ],
       "description": "A rune hammer falls wreathed in lightning and detonates on impact, bolts crawling outward from the crater.",
+      "descriptionFr": null,
       "duration": 0.95,
       "blend": "lighter",
       "order": 2,
@@ -2974,6 +3046,7 @@ window.EFFECT_MANIFEST = {
         "slash"
       ],
       "description": "A burning greatsword cleaves diagonally: the blade leaves a trail of fire and the tip erupts.",
+      "descriptionFr": null,
       "duration": 0.7,
       "blend": "lighter",
       "order": 3,
@@ -3013,6 +3086,7 @@ window.EFFECT_MANIFEST = {
         "sweep"
       ],
       "description": "A frozen glaive sweeps wide and leaves a row of ice spikes along the path before shattering at the tip.",
+      "descriptionFr": null,
       "duration": 0.85,
       "blend": "lighter",
       "order": 4,
@@ -3057,6 +3131,7 @@ window.EFFECT_MANIFEST = {
         "void"
       ],
       "description": "A scythe of pure void sweeps a wide crescent, tearing a rift that pulls soul wisps inward.",
+      "descriptionFr": null,
       "duration": 0.9,
       "blend": "lighter",
       "order": 5,
@@ -3096,6 +3171,7 @@ window.EFFECT_MANIFEST = {
         "thrust"
       ],
       "description": "A dragon-headed spear pierces forward, its energy coiling around the shaft before bursting at the tip.",
+      "descriptionFr": null,
       "duration": 0.8,
       "blend": "lighter",
       "order": 6,

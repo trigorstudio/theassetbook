@@ -16,3 +16,6 @@ public/
 
 # blender backups
 *.blend1
+
+# raw white-background generations (recreate with tools/gen_mobs.py)
+assets/mobs/raw/

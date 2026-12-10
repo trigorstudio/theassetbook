@@ -8,7 +8,7 @@
     "columns",
     "aoe"
   ],
-  "description": "Trois colonnes d'énergie brute jaillissent du sol l'une après l'autre, avec arcs instables et projections. Un sort de zone qui s'emballe.",
+  "description": "Three columns of raw energy erupt from the ground sequentially, with unstable arcs and projections. An AOE spell gone wild.",
   "duration": 1.15,
   "blend": "lighter",
   "order": 3,
@@ -37,5 +37,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "thunder"
+  "sfx": "thunder",
+  "description_fr": "Trois colonnes d'énergie brute jaillissent du sol l'une après l'autre, avec arcs instables et projections. Un sort de zone qui s'emballe."
 }

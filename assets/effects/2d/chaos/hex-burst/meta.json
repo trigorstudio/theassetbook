@@ -8,7 +8,7 @@
     "hex",
     "aoe"
   ],
-  "description": "Un sceau instable apparaît puis explose en pointes et éclats multicolores. Pour un sort de malédiction explosive ou un piège runique.",
+  "description": "Unstable seal appears, explodes into multi-colored spikes and shards. For explosive curse spells or rune traps.",
   "duration": 0.85,
   "blend": "lighter",
   "order": 2,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "thunder"
+  "sfx": "thunder",
+  "description_fr": "Un sceau instable apparaît puis explose en pointes et éclats multicolores. Pour un sort de malédiction explosive ou un piège runique."
 }

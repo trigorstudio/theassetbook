@@ -12,6 +12,7 @@
   var manifest = null;
   var mounted = false;
   var drawer = null;
+  var current = null;
 
   function base() {
     return location.pathname.indexOf('/web/') >= 0 ? '../' : '';
@@ -82,6 +83,7 @@
 
   function open(icon) {
     if (!drawer) return;
+    current = icon;
     el('i-name').textContent = icon.name;
     el('i-id').textContent = icon.id;
     el('i-desc').textContent = icon.description || '';
@@ -102,6 +104,14 @@
     document.body.classList.add('no-scroll');
   }
 
+  function step(dir) {
+    if (!current || !manifest.length) return;
+    var idx = -1;
+    for (var i = 0; i < manifest.length; i++) if (manifest[i].id === current.id) idx = i;
+    if (idx < 0) return;
+    open(manifest[(idx + dir + manifest.length) % manifest.length]);
+  }
+
   function close() {
     if (!drawer) return;
     drawer.classList.remove('is-open');
@@ -114,6 +124,13 @@
     drawer = el('idrawer');
     if (!drawer) return;
     el('i-close').addEventListener('click', close);
+    el('i-prev').addEventListener('click', function () { step(-1); });
+    el('i-next').addEventListener('click', function () { step(1); });
+    document.addEventListener('keydown', function (e) {
+      if (!drawer.classList.contains('is-open')) return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    });
     el('iscrim').addEventListener('click', close);
     document.addEventListener('keydown', function (ev) {
       if (!drawer.classList.contains('is-open')) return;

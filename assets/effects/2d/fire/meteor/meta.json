@@ -8,7 +8,7 @@
     "aoe",
     "falling"
   ],
-  "description": "Un météore enflammé tombe du ciel et explose au sol : traînée de feu, onde de choc et braises.",
+  "description": "Fiery meteor falls from the sky and explodes on impact: fire trail, shockwave, and embers.",
   "duration": 1.3,
   "blend": "lighter",
   "order": 7,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 18
   },
-  "sfx": "fire"
+  "sfx": "fire",
+  "description_fr": "Un météore enflammé tombe du ciel et explose au sol : traînée de feu, onde de choc et braises."
 }

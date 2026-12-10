@@ -8,7 +8,7 @@
     "ground",
     "weapon"
   ],
-  "description": "Un marteau s'abat au sol : arc de swing, tête d'acier, onde de choc écrasée, poussière et débris. Pour les coups lourds qui cassent le rythme.",
+  "description": "Hammer slams the ground: swing arc, steel head, crushed shockwave, dust, and debris. For heavy, rhythm-breaking hits.",
   "duration": 0.9,
   "blend": "lighter",
   "order": 4,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "impact"
+  "sfx": "impact",
+  "description_fr": "Un marteau s'abat au sol : arc de swing, tête d'acier, onde de choc écrasée, poussière et débris. Pour les coups lourds qui cassent le rythme."
 }

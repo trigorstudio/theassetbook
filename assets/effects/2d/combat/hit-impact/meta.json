@@ -8,7 +8,7 @@
     "spark",
     "basic"
   ],
-  "description": "Impact sec et lumineux : flash blanc, anneau de choc, étincelles et petits débris. Le retour visuel universel quand une attaque touche.",
+  "description": "Sharp, bright impact: white flash, shockwave ring, sparks, and small debris. The universal visual feedback for a hit.",
   "duration": 0.34,
   "blend": "lighter",
   "order": 4,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "impact"
+  "sfx": "impact",
+  "description_fr": "Impact sec et lumineux : flash blanc, anneau de choc, étincelles et petits débris. Le retour visuel universel quand une attaque touche."
 }

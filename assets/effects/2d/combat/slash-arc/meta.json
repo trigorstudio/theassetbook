@@ -8,7 +8,7 @@
     "melee",
     "basic"
   ],
-  "description": "Croissant d'énergie qui balaie l'écran dans un arc descendant. Le coup d'épée de base : lisible en une frame, chaud, avec des étincelles le long de la lame.",
+  "description": "Energy crescent sweeps across the screen in a downward arc. Basic sword slash: readable in one frame, hot, with sparks along the blade.",
   "duration": 0.45,
   "blend": "lighter",
   "order": 1,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "slash"
+  "sfx": "slash",
+  "description_fr": "Croissant d'énergie qui balaie l'écran dans un arc descendant. Le coup d'épée de base : lisible en une frame, chaud, avec des étincelles le long de la lame."
 }

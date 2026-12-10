@@ -8,7 +8,7 @@
     "thrust",
     "weapon"
   ],
-  "description": "Une lance traverse l'écran d'un coup sec, hampe en bois et fer étincelant, avec lignes de vitesse et impact au bout. Attaque d'estoc.",
+  "description": "Spear thrusts across the screen with a sharp motion, wooden shaft and sparkling steel, with speed lines and tip impact. A thrusting attack.",
   "duration": 0.62,
   "blend": "lighter",
   "order": 3,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "weapon"
+  "sfx": "weapon",
+  "description_fr": "Une lance traverse l'écran d'un coup sec, hampe en bois et fer étincelant, avec lignes de vitesse et impact au bout. Attaque d'estoc."
 }

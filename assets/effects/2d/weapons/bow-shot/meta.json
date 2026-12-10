@@ -7,7 +7,7 @@
     "arrow",
     "ranged"
   ],
-  "description": "Un arc se bande, la flèche part et se fiche dans la cible avec un éclat de bois.",
+  "description": "Bowstring draws, arrow fires and embeds in target with a wooden flash.",
   "duration": 0.78,
   "blend": "lighter",
   "order": 7,
@@ -26,5 +26,6 @@
     "count": 1,
     "spread": 6
   },
-  "sfx": "weapon"
+  "sfx": "weapon",
+  "description_fr": "Un arc se bande, la flèche part et se fiche dans la cible avec un éclat de bois."
 }

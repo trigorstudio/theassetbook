@@ -8,7 +8,7 @@
     "root",
     "control"
   ],
-  "description": "Des lianes jaillissent du sol et montent en se courbant, avec épines, feuilles et poussière. Pour un sort de contrôle ou une attaque de racines.",
+  "description": "Vines erupt from the ground and rise, curving, with thorns, leaves, and dust. For a control spell or root attack.",
   "duration": 0.95,
   "blend": "lighter",
   "order": 3,
@@ -57,5 +57,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "nature"
+  "sfx": "nature",
+  "description_fr": "Des lianes jaillissent du sol et montent en se courbant, avec épines, feuilles et poussière. Pour un sort de contrôle ou une attaque de racines."
 }

@@ -8,7 +8,7 @@
     "shockwave",
     "aoe"
   ],
-  "description": "Grosse explosion : flash, boule de feu multicouche, triple onde de choc, braises projetées, fumée qui monte et débris. Le gros sort qui nettoie l'écran.",
+  "description": "Large explosion: flash, multi-layered fireball, triple shockwave, projected embers, rising smoke, and debris. The big screen-clearing spell.",
   "duration": 1.2,
   "blend": "lighter",
   "order": 4,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "fire"
+  "sfx": "fire",
+  "description_fr": "Grosse explosion : flash, boule de feu multicouche, triple onde de choc, braises projetées, fumée qui monte et débris. Le gros sort qui nettoie l'écran."
 }

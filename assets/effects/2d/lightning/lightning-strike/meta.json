@@ -8,7 +8,7 @@
     "thunder",
     "spell"
   ],
-  "description": "Un éclair tombe du haut de l'écran, ramifié, avec un impact au sol : flash, anneau électrique, étincelles et rémanence. Le sort foudre signature.",
+  "description": "Lightning strikes from top of screen, branched, with ground impact: flash, electric ring, sparks, and afterimage. The signature lightning spell.",
   "duration": 0.7,
   "blend": "lighter",
   "order": 1,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "thunder"
+  "sfx": "thunder",
+  "description_fr": "Un éclair tombe du haut de l'écran, ramifié, avec un impact au sol : flash, anneau électrique, étincelles et rémanence. Le sort foudre signature."
 }

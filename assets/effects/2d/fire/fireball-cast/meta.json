@@ -8,7 +8,7 @@
     "projectile",
     "charge"
   ],
-  "description": "Incantation : une orbe de feu se forme et grossit, des langues de flamme tournent autour, puis la boule part vers l'adversaire en laissant une traînée de braises.",
+  "description": "Casting: fire orb forms and grows, flame tongues swirl around it, then the ball launches with an ember trail.",
   "duration": 0.95,
   "blend": "lighter",
   "order": 2,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "fire"
+  "sfx": "fire",
+  "description_fr": "Incantation : une orbe de feu se forme et grossit, des langues de flamme tournent autour, puis la boule part vers l'adversaire en laissant une traînée de braises."
 }

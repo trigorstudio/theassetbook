@@ -8,7 +8,7 @@
     "divine",
     "hammer"
   ],
-  "description": "Un marteau de lumière dorée s'abat du ciel, suivi d'un pilier radiant et d'éclats sacrés.",
+  "description": "Golden hammer of light descends from the sky, followed by a radiant pillar and holy shards.",
   "duration": 1.1,
   "blend": "lighter",
   "order": 4,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 16
   },
-  "sfx": "holy"
+  "sfx": "holy",
+  "description_fr": "Un marteau de lumière dorée s'abat du ciel, suivi d'un pilier radiant et d'éclats sacrés."
 }

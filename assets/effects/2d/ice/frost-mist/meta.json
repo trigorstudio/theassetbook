@@ -8,7 +8,7 @@
     "mist",
     "snow"
   ],
-  "description": "Brume glacée en boucle : nappes de brouillard qui dérivent, neige fine qui tombe et scintillements. Une ambiance de donjon gelé, sans impact.",
+  "description": "Frost mist loop: drifting fog layers, fine falling and sparkling snow. A frozen dungeon ambiance, no impact.",
   "duration": 2.6,
   "blend": "lighter",
   "order": 4,
@@ -21,5 +21,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "ambient"
+  "sfx": "ambient",
+  "description_fr": "Brume glacée en boucle : nappes de brouillard qui dérivent, neige fine qui tombe et scintillements. Une ambiance de donjon gelé, sans impact."
 }

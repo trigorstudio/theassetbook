@@ -7,7 +7,7 @@
     "projectile",
     "spell"
   ],
-  "description": "Une boule de feu file vers la cible, traînée de braises puis explosion orange au point d'impact.",
+  "description": "Fireball streaks towards target, ember trail, then orange explosion on impact.",
   "duration": 0.95,
   "blend": "lighter",
   "order": 6,
@@ -26,5 +26,6 @@
     "count": 1,
     "spread": 10
   },
-  "sfx": "fire"
+  "sfx": "fire",
+  "description_fr": "Une boule de feu file vers la cible, traînée de braises puis explosion orange au point d'impact."
 }

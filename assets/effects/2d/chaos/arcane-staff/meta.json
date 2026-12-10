@@ -8,7 +8,7 @@
     "magic",
     "bolt"
   ],
-  "description": "Le bâton runique s'illumine, un cercle arcanique apparaît et un trait d'énergie frappe la cible.",
+  "description": "Runic staff glows, arcane circle appears, energy bolt strikes target.",
   "duration": 1.05,
   "blend": "lighter",
   "order": 4,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 10
   },
-  "sfx": "dark"
+  "sfx": "dark",
+  "description_fr": "Le bâton runique s'illumine, un cercle arcanique apparaît et un trait d'énergie frappe la cible."
 }

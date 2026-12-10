@@ -8,7 +8,7 @@
     "ring",
     "ground"
   ],
-  "description": "Un anneau de flammes qui s'étend au sol, en perspective écrasée. Parfait pour une attaque de zone ou un sort de zone au sol.",
+  "description": "Ring of flames expands on the ground, in a squashed perspective. Perfect for an AOE or ground-based area spell.",
   "duration": 0.95,
   "blend": "lighter",
   "order": 3,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "fire"
+  "sfx": "fire",
+  "description_fr": "Un anneau de flammes qui s'étend au sol, en perspective écrasée. Parfait pour une attaque de zone ou un sort de zone au sol."
 }

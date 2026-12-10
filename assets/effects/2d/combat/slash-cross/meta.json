@@ -8,7 +8,7 @@
     "combo",
     "x"
   ],
-  "description": "Deux lames se croisent en X avec un impact central. Parfait pour un coup chargé ou une attaque à deux armes, avec un flash au point de croisement.",
+  "description": "Two blades cross in an X with a central impact. Perfect for a charged strike or dual-wield attack, with a flash at the crossing point.",
   "duration": 0.55,
   "blend": "lighter",
   "order": 2,
@@ -32,5 +32,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "slash"
+  "sfx": "slash",
+  "description_fr": "Deux lames se croisent en X avec un impact central. Parfait pour un coup chargé ou une attaque à deux armes, avec un flash au point de croisement."
 }

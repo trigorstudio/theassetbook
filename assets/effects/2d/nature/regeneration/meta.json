@@ -7,7 +7,7 @@
     "regen",
     "aura"
   ],
-  "description": "Une aura de régénération pulse autour de la cible, avec anneaux verts et particules montantes.",
+  "description": "Regeneration aura pulses around target, with green rings and rising particles.",
   "duration": 1.6,
   "blend": "lighter",
   "order": 9,
@@ -26,5 +26,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "heal"
+  "sfx": "heal",
+  "description_fr": "Une aura de régénération pulse autour de la cible, avec anneaux verts et particules montantes."
 }

@@ -8,7 +8,7 @@
     "whip",
     "slash"
   ],
-  "description": "Un fouet d'épines balaie l'écran : lame verte effilée, épines qui se dressent sur l'arc et éclats de feuilles à l'impact. Un slash nature.",
+  "description": "Thorn whip sweeps across the screen: sharp green blade, thorns rising on the arc, and leaf shards on impact. A nature slash.",
   "duration": 0.75,
   "blend": "lighter",
   "order": 4,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "nature"
+  "sfx": "nature",
+  "description_fr": "Un fouet d'épines balaie l'écran : lame verte effilée, épines qui se dressent sur l'arc et éclats de feuilles à l'impact. Un slash nature."
 }

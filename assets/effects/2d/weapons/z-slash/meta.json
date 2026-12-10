@@ -8,7 +8,7 @@
     "combo",
     "sword"
   ],
-  "description": "Trois entailles qui dessinent un Z : haut, diagonale, bas. Chaque trait a son propre timing, avec étincelles aux angles et flash final. Le combo signature.",
+  "description": "Three slashes forming a Z: top, diagonal, bottom. Each slash has its own timing, with sparks at the angles and a final flash. The signature combo.",
   "duration": 0.72,
   "blend": "lighter",
   "order": 5,
@@ -37,5 +37,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "slash"
+  "sfx": "slash",
+  "description_fr": "Trois entailles qui dessinent un Z : haut, diagonale, bas. Chaque trait a son propre timing, avec étincelles aux angles et flash final. Le combo signature."
 }

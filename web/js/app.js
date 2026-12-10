@@ -303,17 +303,19 @@
 
   /* ----------------------------------------------------------- views --- */
   function setView(name) {
-    state.view = name === 'voxel' ? 'voxel' : name === '3d' ? '3d' : name === 'algo' ? 'algo' : name === 'shaders' ? 'shaders' : name === 'icons' ? 'icons' : '2d';
+    state.view = name === 'voxel' ? 'voxel' : name === '3d' ? '3d' : name === 'algo' ? 'algo' : name === 'shaders' ? 'shaders' : name === 'icons' ? 'icons' : name === 'mobs' ? 'mobs' : '2d';
     var voxel = state.view === 'voxel';
     var three = state.view === '3d';
     var algo = state.view === 'algo';
     var shaders = state.view === 'shaders';
     var icons = state.view === 'icons';
+    var mobs = state.view === 'mobs';
     document.body.classList.toggle('view-voxel', voxel);
     document.body.classList.toggle('view-3d', three);
     document.body.classList.toggle('view-algo', algo);
     document.body.classList.toggle('view-shaders', shaders);
     document.body.classList.toggle('view-icons', icons);
+    document.body.classList.toggle('view-mobs', mobs);
 
     var voxelView = $('#voxel-view');
     if (voxelView) voxelView.hidden = !voxel;
@@ -325,6 +327,8 @@
     if (shaderView) shaderView.hidden = !shaders;
     var iconsView = $('#icons-view');
     if (iconsView) iconsView.hidden = !icons;
+    var mobsView = $('#mobs-view');
+    if (mobsView) mobsView.hidden = !mobs;
 
     var nav2d = $('#nav-2d');
     var navVox = $('#nav-voxel');
@@ -332,15 +336,17 @@
     var navAlgo = $('#nav-algo');
     var navShaders = $('#nav-shaders');
     var navIcons = $('#nav-icons');
+    var navMobs = $('#nav-mobs');
     if (nav2d) {
-      nav2d.classList.toggle('is-active', !voxel && !three && !algo && !shaders && !icons);
-      if (voxel || three || algo || shaders || icons) nav2d.removeAttribute('aria-current'); else nav2d.setAttribute('aria-current', 'page');
+      nav2d.classList.toggle('is-active', !voxel && !three && !algo && !shaders && !icons && !mobs);
+      if (voxel || three || algo || shaders || icons || mobs) nav2d.removeAttribute('aria-current'); else nav2d.setAttribute('aria-current', 'page');
     }
     if (navVox) navVox.classList.toggle('is-active', voxel);
     if (nav3d) nav3d.classList.toggle('is-active', three);
     if (navAlgo) navAlgo.classList.toggle('is-active', algo);
     if (navShaders) navShaders.classList.toggle('is-active', shaders);
     if (navIcons) navIcons.classList.toggle('is-active', icons);
+    if (navMobs) navMobs.classList.toggle('is-active', mobs);
 
     if (voxel) {
       $('#view-title').textContent = t('voxel.title');
@@ -390,17 +396,29 @@
       if (window.AlgoLab) window.AlgoLab.setActive(false);
       if (window.ShaderLab) window.ShaderLab.setActive(false);
       if (window.IconsLab) window.IconsLab.setActive(true);
+    } else if (mobs) {
+      $('#view-title').textContent = 'Mobs';
+      $('#view-sub').textContent = 'Fantasy bestiary — enemy mobs and bosses, anime cartoon style with thick black outlines, transparent PNG.';
+      $('#rail-note').textContent = (window.MobsLab ? MobsLab.count() : 0) + ' mobs · transparent PNG';
+      players.forEach(function (p) { p.pause(); });
+      if (window.VoxelLab) window.VoxelLab.setActive(false);
+      if (window.PropsLab) window.PropsLab.setActive(false);
+      if (window.AlgoLab) window.AlgoLab.setActive(false);
+      if (window.ShaderLab) window.ShaderLab.setActive(false);
+      if (window.IconsLab) window.IconsLab.setActive(false);
+      if (window.MobsLab) window.MobsLab.setActive(true);
     } else {
       if (window.VoxelLab) window.VoxelLab.setActive(false);
       if (window.PropsLab) window.PropsLab.setActive(false);
       if (window.AlgoLab) window.AlgoLab.setActive(false);
       if (window.ShaderLab) window.ShaderLab.setActive(false);
       if (window.IconsLab) window.IconsLab.setActive(false);
+      if (window.MobsLab) window.MobsLab.setActive(false);
       players.forEach(function (p, id) { if (inView.has(id) && state.motion) p.play(); });
       applyFilter();
       applyStaticLang();
     }
-    var hash = voxel ? '#/voxel' : three ? '#/3d' : algo ? '#/algo' : shaders ? '#/shaders' : icons ? '#/icons' : '#/';
+    var hash = voxel ? '#/voxel' : three ? '#/3d' : algo ? '#/algo' : shaders ? '#/shaders' : icons ? '#/icons' : mobs ? '#/mobs' : '#/';
     if (location.hash !== hash) history.replaceState(null, '', hash);
   }
 
@@ -761,7 +779,7 @@
     $('#d-cat').style.color = cat.color;
     $('#d-name').textContent = e.name;
     $('#d-id').textContent = e.id;
-    $('#d-desc').textContent = e.description;
+    $('#d-desc').textContent = (LANG === 'fr' && e.descriptionFr) ? e.descriptionFr : e.description;
 
     var iconWrap = $('#d-icon-wrap');
     if (e.icon) {
@@ -1022,6 +1040,8 @@
   if (navShadersBtn) navShadersBtn.addEventListener('click', function () { setView('shaders'); });
   var navIconsBtn = $('#nav-icons');
   if (navIconsBtn) navIconsBtn.addEventListener('click', function () { setView('icons'); });
+  var navMobsBtn = $('#nav-mobs');
+  if (navMobsBtn) navMobsBtn.addEventListener('click', function () { setView('mobs'); });
 
   scrim.addEventListener('click', function () { closeDrawer(); });
   $('#d-close').addEventListener('click', function () { closeDrawer(); });
@@ -1206,12 +1226,15 @@
     if (shcount && window.ShaderLab) shcount.textContent = String(ShaderLab.count());
     var icount = $('#nav-icons-count');
     if (icount && window.IconsLab) icount.textContent = String(IconsLab.count());
+    var mcount = $('#nav-mobs-count');
+    if (mcount && window.MobsLab) mcount.textContent = String(MobsLab.count());
     updateHashFromURL();
     if (location.hash === '#/3d') setView('3d');
     else if (location.hash === '#/voxel') setView('voxel');
     else if (location.hash === '#/algo') setView('algo');
     else if (location.hash === '#/shaders') setView('shaders');
     else if (location.hash === '#/icons') setView('icons');
+    else if (location.hash === '#/mobs') setView('mobs');
     requestAnimationFrame(frame);
 
     window.ASSETBOOK = {

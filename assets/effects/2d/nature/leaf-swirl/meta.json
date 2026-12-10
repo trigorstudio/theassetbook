@@ -8,7 +8,7 @@
     "swirl",
     "spell"
   ],
-  "description": "Un tourbillon de feuilles qui s'ouvre en spirale, avec des éclats verts et un vent léger. Attaque naturelle ou buff de vent, sans violence.",
+  "description": "Spiral opening swirl of leaves, with green shards and light wind. Natural attack or wind buff, no violence.",
   "duration": 0.95,
   "blend": "lighter",
   "order": 2,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "nature"
+  "sfx": "nature",
+  "description_fr": "Un tourbillon de feuilles qui s'ouvre en spirale, avec des éclats verts et un vent léger. Attaque naturelle ou buff de vent, sans violence."
 }

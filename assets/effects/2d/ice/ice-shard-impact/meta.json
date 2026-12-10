@@ -8,7 +8,7 @@
     "shard",
     "spell"
   ],
-  "description": "Un projectile de glace qui éclate : éclats triangulaires projetés, poussière de givre, fissures et flash cyan. Les éclats tournent sur eux-mêmes en s'éloignant.",
+  "description": "Ice projectile shatters: triangular shards projected, frost dust, cracks, and cyan flash. Shards spin away from each other.",
   "duration": 0.7,
   "blend": "lighter",
   "order": 1,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "ice"
+  "sfx": "ice",
+  "description_fr": "Un projectile de glace qui éclate : éclats triangulaires projetés, poussière de givre, fissures et flash cyan. Les éclats tournent sur eux-mêmes en s'éloignant."
 }

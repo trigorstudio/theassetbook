@@ -8,7 +8,7 @@
     "projectile",
     "spell"
   ],
-  "description": "Un trait d'ombre file vers la cible en ondulant, avec une traînée de volutes violettes et un éclat sombre à l'impact. Le projectile de base des ténèbres.",
+  "description": "Shadow bolt streaks towards the target, undulating, with a trail of purple wisps and a dark impact flash. The basic dark projectile.",
   "duration": 0.78,
   "blend": "lighter",
   "order": 1,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "dark"
+  "sfx": "dark",
+  "description_fr": "Un trait d'ombre file vers la cible en ondulant, avec une traînée de volutes violettes et un éclat sombre à l'impact. Le projectile de base des ténèbres."
 }

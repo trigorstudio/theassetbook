@@ -8,7 +8,7 @@
     "restore",
     "support"
   ],
-  "description": "Soin : colonne de lumière douce, anneaux qui montent, particules vert-doré et petits « + » flottants. Le classique du soigneur, lisible et apaisant.",
+  "description": "Heal: column of soft light, rising rings, green-gold particles, and small floating '+'. The classic healer spell, readable and soothing.",
   "duration": 1.3,
   "blend": "lighter",
   "order": 1,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "holy"
+  "sfx": "holy",
+  "description_fr": "Soin : colonne de lumière douce, anneaux qui montent, particules vert-doré et petits « + » flottants. Le classique du soigneur, lisible et apaisant."
 }

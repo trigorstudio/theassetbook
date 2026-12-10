@@ -8,7 +8,7 @@
     "spark",
     "metal"
   ],
-  "description": "Une parade : gerbe d'étincelles métalliques, reflets croisés des lames et petit point chaud au contact. Sec, cristallin, sans fumée.",
+  "description": "A parry: burst of metallic sparks, crossed blade glints, and a small hot spot on contact. Sharp, crystalline, no smoke.",
   "duration": 0.4,
   "blend": "lighter",
   "order": 6,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "weapon"
+  "sfx": "weapon",
+  "description_fr": "Une parade : gerbe d'étincelles métalliques, reflets croisés des lames et petit point chaud au contact. Sec, cristallin, sans fumée."
 }

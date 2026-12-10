@@ -137,6 +137,13 @@
     draw();
   }
 
+  function step(dir) {
+    var list = window.ALGO ? window.ALGO.types : [];
+    var idx = list.indexOf(active);
+    if (idx < 0 || !list.length) return;
+    open(list[(idx + dir + list.length) % list.length]);
+  }
+
   function close() {
     if (!drawer) return;
     drawer.classList.remove('is-open');
@@ -163,6 +170,13 @@
     if (!drawer || !canvas) return;
 
     el('a-close').addEventListener('click', close);
+    el('a-prev').addEventListener('click', function () { step(-1); });
+    el('a-next').addEventListener('click', function () { step(1); });
+    document.addEventListener('keydown', function (e) {
+      if (!drawer.classList.contains('is-open')) return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    });
     el('ascrim').addEventListener('click', close);
     el('a-reroll').addEventListener('click', reroll);
     el('a-reset').addEventListener('click', function () {

@@ -8,7 +8,7 @@
     "loop",
     "ambient"
   ],
-  "description": "Champ statique en boucle autour d'un personnage : petits arcs qui tournent, pulses lumineux et crépitements. Une aura de buff électrique ou un bouclier chargé.",
+  "description": "Static field loop around a character: small rotating arcs, light pulses, and crackles. An electric buff aura or charged shield.",
   "duration": 1.6,
   "blend": "lighter",
   "order": 4,
@@ -21,5 +21,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "ambient"
+  "sfx": "ambient",
+  "description_fr": "Champ statique en boucle autour d'un personnage : petits arcs qui tournent, pulses lumineux et crépitements. Une aura de buff électrique ou un bouclier chargé."
 }

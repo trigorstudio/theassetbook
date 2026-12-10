@@ -8,7 +8,7 @@
     "drain",
     "lifesteal"
   ],
-  "description": "Vampirisme : des volutes de vie sont arrachées à la cible et remontent vers le lanceur, avec une aura rouge qui pulse et deux à-coups. Le sort qui soigne en blessant.",
+  "description": "Life drain: wisps of life are ripped from the target and flow to the caster, with a pulsing red aura and two jolts. The spell that heals by hurting.",
   "duration": 1.25,
   "blend": "lighter",
   "order": 3,
@@ -32,5 +32,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "dark"
+  "sfx": "dark",
+  "description_fr": "Vampirisme : des volutes de vie sont arrachées à la cible et remontent vers le lanceur, avec une aura rouge qui pulse et deux à-coups. Le sort qui soigne en blessant."
 }

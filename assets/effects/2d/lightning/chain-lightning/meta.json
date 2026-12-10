@@ -8,7 +8,7 @@
     "multi",
     "spell"
   ],
-  "description": "La foudre rebondit de cible en cible : arcs dentelés entre quatre points, flash à chaque impact, étincelles. Pour les sorts à cibles multiples.",
+  "description": "Lightning bounces from target to target: jagged arcs between four points, flash on each impact, sparks. For multi-target spells.",
   "duration": 0.95,
   "blend": "lighter",
   "order": 2,
@@ -37,5 +37,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "thunder"
+  "sfx": "thunder",
+  "description_fr": "La foudre rebondit de cible en cible : arcs dentelés entre quatre points, flash à chaque impact, étincelles. Pour les sorts à cibles multiples."
 }

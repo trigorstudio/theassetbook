@@ -7,7 +7,7 @@
     "bolt",
     "strike"
   ],
-  "description": "Un éclair vertical s'abat, avec branches ramifiées, flash blanc et onde au sol.",
+  "description": "Vertical lightning bolt strikes, with branching, white flash, and ground shockwave.",
   "duration": 0.8,
   "blend": "lighter",
   "order": 4,
@@ -26,5 +26,6 @@
     "count": 1,
     "spread": 14
   },
-  "sfx": "thunder"
+  "sfx": "thunder",
+  "description_fr": "Un éclair vertical s'abat, avec branches ramifiées, flash blanc et onde au sol."
 }

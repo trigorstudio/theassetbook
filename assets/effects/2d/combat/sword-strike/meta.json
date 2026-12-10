@@ -7,7 +7,7 @@
     "strike",
     "thrust"
   ],
-  "description": "Une estocade droite : la lame traverse l'écran et frappe au centre avec un éclat net.",
+  "description": "A straight thrust: blade pierces the screen and strikes the center with a sharp flash.",
   "duration": 0.52,
   "blend": "lighter",
   "order": 9,
@@ -26,5 +26,6 @@
     "count": 1,
     "spread": 8
   },
-  "sfx": "weapon"
+  "sfx": "weapon",
+  "description_fr": "Une estocade droite : la lame traverse l'écran et frappe au centre avec un éclat net."
 }

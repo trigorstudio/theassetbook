@@ -8,7 +8,7 @@
     "light",
     "divine"
   ],
-  "description": "Colonne de lumière divine qui descend du ciel, avec rayons latéraux, sol qui s'illumine et poussière dorée qui monte. Pour un soin de zone ou un jugement.",
+  "description": "Column of divine light descends from the sky, with side rays, illuminating ground, and rising golden dust. For an AOE heal or judgment.",
   "duration": 1.15,
   "blend": "lighter",
   "order": 2,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "holy"
+  "sfx": "holy",
+  "description_fr": "Colonne de lumière divine qui descend du ciel, avec rayons latéraux, sol qui s'illumine et poussière dorée qui monte. Pour un soin de zone ou un jugement."
 }

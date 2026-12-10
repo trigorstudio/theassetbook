@@ -8,7 +8,7 @@
     "lifesteal",
     "beam"
   ],
-  "description": "Un lien ténébreux relie la cible au lanceur : des orbes de vie remontent le long du rayon.",
+  "description": "A shadowy link connects target to caster: life orbs flow up the beam.",
   "duration": 1.4,
   "blend": "lighter",
   "order": 5,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "dark"
+  "sfx": "dark",
+  "description_fr": "Un lien ténébreux relie la cible au lanceur : des orbes de vie remontent le long du rayon."
 }

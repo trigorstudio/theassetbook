@@ -8,7 +8,7 @@
     "rune",
     "aoe"
   ],
-  "description": "Un cercle runique se dessine au sol, pulse, puis projette des pointes d'ombre. Parfait pour une malédiction posée ou un debuff de zone.",
+  "description": "Runic circle draws on the ground, pulses, then projects shadow spikes. Perfect for a placed curse or an AOE debuff.",
   "duration": 1.2,
   "blend": "lighter",
   "order": 2,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "dark"
+  "sfx": "dark",
+  "description_fr": "Un cercle runique se dessine au sol, pulse, puis projette des pointes d'ombre. Parfait pour une malédiction posée ou un debuff de zone."
 }

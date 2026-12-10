@@ -7,7 +7,7 @@
     "slash",
     "physical"
   ],
-  "description": "Un coup d'épée diagonal : large arc d'acier, cœur blanc et gerbe d'étincelles au point d'impact.",
+  "description": "A diagonal sword slash: wide steel arc, white core, and a burst of sparks at the impact point.",
   "duration": 0.62,
   "blend": "lighter",
   "order": 8,
@@ -26,5 +26,6 @@
     "count": 1,
     "spread": 12
   },
-  "sfx": "slash"
+  "sfx": "slash",
+  "description_fr": "Un coup d'épée diagonal : large arc d'acier, cœur blanc et gerbe d'étincelles au point d'impact."
 }

@@ -7,7 +7,7 @@
     "roots",
     "control"
   ],
-  "description": "Des racines et lianes épineuses sortent du sol et s'enroulent autour de la cible.",
+  "description": "Thorny roots and vines emerge from the ground and wrap around the target.",
   "duration": 1.5,
   "blend": "lighter",
   "order": 8,
@@ -26,5 +26,6 @@
     "count": 1,
     "spread": 6
   },
-  "sfx": "nature"
+  "sfx": "nature",
+  "description_fr": "Des racines et lianes épineuses sortent du sol et s'enroulent autour de la cible."
 }

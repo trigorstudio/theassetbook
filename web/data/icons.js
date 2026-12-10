@@ -328,7 +328,7 @@ window.ICON_MANIFEST = {
         "melee",
         "basic"
       ],
-      "description": "Croissant d'énergie qui balaie l'écran dans un arc descendant. Le coup d'épée de base : lisible en une frame, chaud, avec des étincelles le long de la lame.",
+      "description": "Energy crescent sweeps across the screen in a downward arc. Basic sword slash: readable in one frame, hot, with sparks along the blade.",
       "file": "assets/icons/effects/slash-arc.png",
       "source": "effect"
     },
@@ -342,7 +342,7 @@ window.ICON_MANIFEST = {
         "combo",
         "x"
       ],
-      "description": "Deux lames se croisent en X avec un impact central. Parfait pour un coup chargé ou une attaque à deux armes, avec un flash au point de croisement.",
+      "description": "Two blades cross in an X with a central impact. Perfect for a charged strike or dual-wield attack, with a flash at the crossing point.",
       "file": "assets/icons/effects/slash-cross.png",
       "source": "effect"
     },
@@ -356,7 +356,7 @@ window.ICON_MANIFEST = {
         "sword",
         "fast"
       ],
-      "description": "Trois entailles rapides en éventail, de plus en plus larges, avec un cœur blanc glacé. Le combo à trois coups, sans temps mort.",
+      "description": "Three rapid, fanning slashes, widening with each, featuring an icy white core. The three-hit combo, no downtime.",
       "file": "assets/icons/effects/slash-triple.png",
       "source": "effect"
     },
@@ -370,7 +370,7 @@ window.ICON_MANIFEST = {
         "spark",
         "basic"
       ],
-      "description": "Impact sec et lumineux : flash blanc, anneau de choc, étincelles et petits débris. Le retour visuel universel quand une attaque touche.",
+      "description": "Sharp, bright impact: white flash, shockwave ring, sparks, and small debris. The universal visual feedback for a hit.",
       "file": "assets/icons/effects/hit-impact.png",
       "source": "effect"
     },
@@ -384,7 +384,7 @@ window.ICON_MANIFEST = {
         "damage",
         "flash"
       ],
-      "description": "Le coup critique : double anneau de choc, étoile dorée qui tourne, gerbe d'étincelles et poussière. Plus lent et plus large que Hit Impact, pour marquer le coup.",
+      "description": "Critical hit: double shockwave rings, spinning golden star, burst of sparks and dust. Slower and wider than Hit Impact, to make the hit count.",
       "file": "assets/icons/effects/crit-impact.png",
       "source": "effect"
     },
@@ -398,7 +398,7 @@ window.ICON_MANIFEST = {
         "spark",
         "metal"
       ],
-      "description": "Une parade : gerbe d'étincelles métalliques, reflets croisés des lames et petit point chaud au contact. Sec, cristallin, sans fumée.",
+      "description": "A parry: burst of metallic sparks, crossed blade glints, and a small hot spot on contact. Sharp, crystalline, no smoke.",
       "file": "assets/icons/effects/parry-spark.png",
       "source": "effect"
     },
@@ -412,7 +412,7 @@ window.ICON_MANIFEST = {
         "throw",
         "weapon"
       ],
-      "description": "Un shuriken tournoie en travers de l'écran, laissant une traînée d'étoiles fantômes et une pluie d'étincelles à l'impact. Esprit ninja.",
+      "description": "Shuriken spins across the screen, leaving a trail of phantom stars and a shower of sparks on impact. Ninja spirit.",
       "file": "assets/icons/effects/shuriken-throw.png",
       "source": "effect"
     },
@@ -426,7 +426,7 @@ window.ICON_MANIFEST = {
         "combo",
         "sword"
       ],
-      "description": "Trois entailles qui dessinent un Z : haut, diagonale, bas. Chaque trait a son propre timing, avec étincelles aux angles et flash final. Le combo signature.",
+      "description": "Three slashes forming a Z: top, diagonal, bottom. Each slash has its own timing, with sparks at the angles and a final flash. The signature combo.",
       "file": "assets/icons/effects/z-slash.png",
       "source": "effect"
     },
@@ -440,7 +440,7 @@ window.ICON_MANIFEST = {
         "explosion",
         "spell"
       ],
-      "description": "Une boule de feu qui percute sa cible : flash blanc, cœur orange, langues de flammes, braises et fumée tiède. L'impact d'attaque feu de base.",
+      "description": "Fireball impacts target: white flash, orange core, flame tongues, embers, and warm smoke. The basic fire attack impact.",
       "file": "assets/icons/effects/fire-impact.png",
       "source": "effect"
     },
@@ -454,7 +454,7 @@ window.ICON_MANIFEST = {
         "projectile",
         "charge"
       ],
-      "description": "Incantation : une orbe de feu se forme et grossit, des langues de flamme tournent autour, puis la boule part vers l'adversaire en laissant une traînée de braises.",
+      "description": "Casting: fire orb forms and grows, flame tongues swirl around it, then the ball launches with an ember trail.",
       "file": "assets/icons/effects/fireball-cast.png",
       "source": "effect"
     },
@@ -468,7 +468,7 @@ window.ICON_MANIFEST = {
         "ring",
         "ground"
       ],
-      "description": "Un anneau de flammes qui s'étend au sol, en perspective écrasée. Parfait pour une attaque de zone ou un sort de zone au sol.",
+      "description": "Ring of flames expands on the ground, in a squashed perspective. Perfect for an AOE or ground-based area spell.",
       "file": "assets/icons/effects/flame-ring.png",
       "source": "effect"
     },
@@ -482,7 +482,7 @@ window.ICON_MANIFEST = {
         "shockwave",
         "aoe"
       ],
-      "description": "Grosse explosion : flash, boule de feu multicouche, triple onde de choc, braises projetées, fumée qui monte et débris. Le gros sort qui nettoie l'écran.",
+      "description": "Large explosion: flash, multi-layered fireball, triple shockwave, projected embers, rising smoke, and debris. The big screen-clearing spell.",
       "file": "assets/icons/effects/explosion.png",
       "source": "effect"
     },
@@ -496,7 +496,7 @@ window.ICON_MANIFEST = {
         "embers",
         "loop"
       ],
-      "description": "Pluie de braises montantes, en boucle continue. Un fond d'ambiance pour une zone en feu, une forge ou un décor volcanique — sans flash ni impact.",
+      "description": "Upward ember rain, continuous loop. Ambient background for a fiery zone, forge, or volcanic setting – no flash or impact.",
       "file": "assets/icons/effects/ember-storm.png",
       "source": "effect"
     },
@@ -524,7 +524,7 @@ window.ICON_MANIFEST = {
         "shard",
         "spell"
       ],
-      "description": "Un projectile de glace qui éclate : éclats triangulaires projetés, poussière de givre, fissures et flash cyan. Les éclats tournent sur eux-mêmes en s'éloignant.",
+      "description": "Ice projectile shatters: triangular shards projected, frost dust, cracks, and cyan flash. Shards spin away from each other.",
       "file": "assets/icons/effects/ice-shard-impact.png",
       "source": "effect"
     },
@@ -538,7 +538,7 @@ window.ICON_MANIFEST = {
         "eruption",
         "spell"
       ],
-      "description": "Des pics de glace jaillissent du sol en série, du plus petit au plus grand, avec de la poussière de givre à la base. Un sort de zone au sol, en perspective latérale.",
+      "description": "Ice spikes erupt from the ground in series, smallest to largest, with frost dust at the base. A ground AOE spell, side perspective.",
       "file": "assets/icons/effects/ice-spikes.png",
       "source": "effect"
     },
@@ -552,7 +552,7 @@ window.ICON_MANIFEST = {
         "mist",
         "snow"
       ],
-      "description": "Brume glacée en boucle : nappes de brouillard qui dérivent, neige fine qui tombe et scintillements. Une ambiance de donjon gelé, sans impact.",
+      "description": "Frost mist loop: drifting fog layers, fine falling and sparkling snow. A frozen dungeon ambiance, no impact.",
       "file": "assets/icons/effects/frost-mist.png",
       "source": "effect"
     },
@@ -566,7 +566,7 @@ window.ICON_MANIFEST = {
         "thunder",
         "spell"
       ],
-      "description": "Un éclair tombe du haut de l'écran, ramifié, avec un impact au sol : flash, anneau électrique, étincelles et rémanence. Le sort foudre signature.",
+      "description": "Lightning strikes from top of screen, branched, with ground impact: flash, electric ring, sparks, and afterimage. The signature lightning spell.",
       "file": "assets/icons/effects/lightning-strike.png",
       "source": "effect"
     },
@@ -580,7 +580,7 @@ window.ICON_MANIFEST = {
         "aoe",
         "arc"
       ],
-      "description": "Décharge radiale : une gerbe d'arcs électriques jaillit du centre dans toutes les directions, avec un flash et un anneau. Un burst électrique instantané.",
+      "description": "Radial discharge: burst of electric arcs erupts from the center in all directions, with a flash and a ring. An instant electric burst.",
       "file": "assets/icons/effects/spark-nova.png",
       "source": "effect"
     },
@@ -594,7 +594,7 @@ window.ICON_MANIFEST = {
         "loop",
         "ambient"
       ],
-      "description": "Champ statique en boucle autour d'un personnage : petits arcs qui tournent, pulses lumineux et crépitements. Une aura de buff électrique ou un bouclier chargé.",
+      "description": "Static field loop around a character: small rotating arcs, light pulses, and crackles. An electric buff aura or charged shield.",
       "file": "assets/icons/effects/static-field.png",
       "source": "effect"
     },
@@ -650,7 +650,7 @@ window.ICON_MANIFEST = {
         "rune",
         "aoe"
       ],
-      "description": "Un cercle runique se dessine au sol, pulse, puis projette des pointes d'ombre. Parfait pour une malédiction posée ou un debuff de zone.",
+      "description": "Runic circle draws on the ground, pulses, then projects shadow spikes. Perfect for a placed curse or an AOE debuff.",
       "file": "assets/icons/effects/curse-mark.png",
       "source": "effect"
     },
@@ -664,7 +664,7 @@ window.ICON_MANIFEST = {
         "drain",
         "lifesteal"
       ],
-      "description": "Vampirisme : des volutes de vie sont arrachées à la cible et remontent vers le lanceur, avec une aura rouge qui pulse et deux à-coups. Le sort qui soigne en blessant.",
+      "description": "Life drain: wisps of life are ripped from the target and flow to the caster, with a pulsing red aura and two jolts. The spell that heals by hurting.",
       "file": "assets/icons/effects/drain-life.png",
       "source": "effect"
     },
@@ -692,7 +692,7 @@ window.ICON_MANIFEST = {
         "bubble",
         "aoe"
       ],
-      "description": "Une flaque de poison qui bouillonne : bulles vertes qui montent et éclatent, gouttelettes et brume âcre. Le sort de zone toxique de base.",
+      "description": "Bubbling poison pool: green bubbles rise and pop, droplets, and acrid mist. The basic toxic AOE spell.",
       "file": "assets/icons/effects/poison-bubble.png",
       "source": "effect"
     },
@@ -706,7 +706,7 @@ window.ICON_MANIFEST = {
         "swirl",
         "spell"
       ],
-      "description": "Un tourbillon de feuilles qui s'ouvre en spirale, avec des éclats verts et un vent léger. Attaque naturelle ou buff de vent, sans violence.",
+      "description": "Spiral opening swirl of leaves, with green shards and light wind. Natural attack or wind buff, no violence.",
       "file": "assets/icons/effects/leaf-swirl.png",
       "source": "effect"
     },
@@ -720,7 +720,7 @@ window.ICON_MANIFEST = {
         "root",
         "control"
       ],
-      "description": "Des lianes jaillissent du sol et montent en se courbant, avec épines, feuilles et poussière. Pour un sort de contrôle ou une attaque de racines.",
+      "description": "Vines erupt from the ground and rise, curving, with thorns, leaves, and dust. For a control spell or root attack.",
       "file": "assets/icons/effects/vine-burst.png",
       "source": "effect"
     },
@@ -734,7 +734,7 @@ window.ICON_MANIFEST = {
         "whip",
         "slash"
       ],
-      "description": "Un fouet d'épines balaie l'écran : lame verte effilée, épines qui se dressent sur l'arc et éclats de feuilles à l'impact. Un slash nature.",
+      "description": "Thorn whip sweeps across the screen: sharp green blade, thorns rising on the arc, and leaf shards on impact. A nature slash.",
       "file": "assets/icons/effects/thorn-whip.png",
       "source": "effect"
     },
@@ -762,7 +762,7 @@ window.ICON_MANIFEST = {
         "unstable",
         "spell"
       ],
-      "description": "Un trait d'énergie instable qui zigzague vers la cible, avec une traînée qui crépite et un impact en étoile irrégulière. Le sort qui ne suit aucune règle.",
+      "description": "Unstable energy bolt zigzags to target, crackling trail, irregular starburst impact. The spell that breaks the rules.",
       "file": "assets/icons/effects/chaos-bolt.png",
       "source": "effect"
     },
@@ -776,7 +776,7 @@ window.ICON_MANIFEST = {
         "hex",
         "aoe"
       ],
-      "description": "Un sceau instable apparaît puis explose en pointes et éclats multicolores. Pour un sort de malédiction explosive ou un piège runique.",
+      "description": "Unstable seal appears, explodes into multi-colored spikes and shards. For explosive curse spells or rune traps.",
       "file": "assets/icons/effects/hex-burst.png",
       "source": "effect"
     },
@@ -790,7 +790,7 @@ window.ICON_MANIFEST = {
         "columns",
         "aoe"
       ],
-      "description": "Trois colonnes d'énergie brute jaillissent du sol l'une après l'autre, avec arcs instables et projections. Un sort de zone qui s'emballe.",
+      "description": "Three columns of raw energy erupt from the ground sequentially, with unstable arcs and projections. An AOE spell gone wild.",
       "file": "assets/icons/effects/wild-surge.png",
       "source": "effect"
     },

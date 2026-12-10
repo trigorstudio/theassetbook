@@ -130,6 +130,7 @@ for (const cat of categories) {
       category: meta.category,
       tags: meta.tags,
       description: meta.description,
+      descriptionFr: meta.description_fr || null,
       duration: meta.duration,
       blend: meta.blend || 'lighter',
       order: meta.order ?? 100,
@@ -344,6 +345,27 @@ if (fs.existsSync(ICONS_JSON)) {
     'window.ICON_MANIFEST = ' + JSON.stringify({ name: 'ASSET BOOK', kind: 'icons', stats: { icons: iconList.length }, icons: iconList }, null, 2) + ';\n'
   );
   console.log(`  icons UI : ${iconList.length} icônes (skills + effets)`);
+}
+
+/* ------------------------------ mobs manifest ----------------------------- */
+const MOBS_JSON = path.join(ROOT, 'assets', 'mobs', 'mobs.json');
+if (fs.existsSync(MOBS_JSON)) {
+  const rawMobs = readJSON(MOBS_JSON) || {};
+  const mobs = [];
+  for (const m of (rawMobs.mobs || [])) {
+    if (!m.id || !m.name) { fail('assets/mobs/mobs.json: mob sans id/nom'); continue; }
+    if (!fs.existsSync(path.join(ROOT, m.file))) { fail(`assets/mobs: PNG introuvable pour ${m.id}`); continue; }
+    mobs.push({
+      id: m.id, name: m.name, kind: m.kind || 'mob', tags: m.tags || [],
+      description: m.description || '', file: m.file
+    });
+  }
+  fs.writeFileSync(
+    path.join(WEB, 'data', 'mobs.js'),
+    '/* AUTO-GÉNÉRÉ par tools/build.mjs — ne pas éditer à la main. */\n' +
+    'window.MOB_MANIFEST = ' + JSON.stringify({ name: 'ASSET BOOK', kind: 'mobs', stats: { mobs: mobs.length }, mobs }, null, 2) + ';\n'
+  );
+  console.log(`  mobs     : ${mobs.length} mobs — web/data/mobs.js`);
 }
 
 /* ------------------------------- CATALOG.md ------------------------------- */

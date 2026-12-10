@@ -127,6 +127,13 @@
     if (!timer) timer = setInterval(loop, 33);
   }
 
+  function step(dir) {
+    var list = manifest || [];
+    var idx = list.indexOf(state.active);
+    if (idx < 0 || !list.length) return;
+    openDrawer(list[(idx + dir + list.length) % list.length]);
+  }
+
   function closeDrawer() {
     if (!drawer) return;
     drawer.classList.remove('is-open');
@@ -144,6 +151,13 @@
     if (!drawer || !canvas) return;
 
     el('p-close').addEventListener('click', closeDrawer);
+    el('p-prev').addEventListener('click', function () { step(-1); });
+    el('p-next').addEventListener('click', function () { step(1); });
+    document.addEventListener('keydown', function (e) {
+      if (!drawer.classList.contains('is-open')) return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    });
     el('pscrim').addEventListener('click', closeDrawer);
 
     var autoBtn = el('p-auto');

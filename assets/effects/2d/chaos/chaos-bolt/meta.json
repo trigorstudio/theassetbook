@@ -8,7 +8,7 @@
     "unstable",
     "spell"
   ],
-  "description": "Un trait d'énergie instable qui zigzague vers la cible, avec une traînée qui crépite et un impact en étoile irrégulière. Le sort qui ne suit aucune règle.",
+  "description": "Unstable energy bolt zigzags to target, crackling trail, irregular starburst impact. The spell that breaks the rules.",
   "duration": 0.86,
   "blend": "lighter",
   "order": 1,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "dark"
+  "sfx": "dark",
+  "description_fr": "Un trait d'énergie instable qui zigzague vers la cible, avec une traînée qui crépite et un impact en étoile irrégulière. Le sort qui ne suit aucune règle."
 }

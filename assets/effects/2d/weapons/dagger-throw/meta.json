@@ -8,7 +8,7 @@
     "throw",
     "weapon"
   ],
-  "description": "Un couteau de lancer traverse l'écran en tournant, avec une traînée de lames fantômes et un impact net. La base des attaques de voleur.",
+  "description": "Throwing knife spins across the screen, with a trail of phantom blades and a clean impact. The rogue's basic attack.",
   "duration": 0.72,
   "blend": "lighter",
   "order": 1,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "weapon"
+  "sfx": "weapon",
+  "description_fr": "Un couteau de lancer traverse l'écran en tournant, avec une traînée de lames fantômes et un impact net. La base des attaques de voleur."
 }

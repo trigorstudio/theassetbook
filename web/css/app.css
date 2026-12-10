@@ -1324,3 +1324,43 @@ body.view-icons .modeswitch { display: none !important; }
 .drawer__headtext h2 { font-size: 22px; line-height: 1.1; }
 .drawer__iconrow { padding: 9px 11px; }
 .drawer__iconrow img { display: none; }
+
+/* Mobs tab */
+.mobs-themes { display: flex; flex-direction: column; gap: 26px; }
+.mobs-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+.mob-card { cursor: pointer; transition: border-color .15s, transform .15s; }
+.mob-card:hover { border-color: #3b4357; transform: translateY(-1px); }
+.mob-card__art {
+  position: relative;
+  overflow: hidden;
+  height: 200px;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.mob-card__art img, .mob-preview img { position: relative; z-index: 1; }
+.mob-card__art img { max-width: 100%; max-height: 168px; width: auto; height: auto; object-fit: contain; display: block; }
+.mob-preview {
+  position: relative;
+  height: 340px;
+  flex: none;
+  background: transparent;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  padding: 23px;
+  border-bottom: 1px solid var(--line);
+}
+.mob-preview img { max-width: 100%; max-height: 284px; width: auto; height: auto; object-fit: contain; display: block; }
+.mob-card.is-boss .mob-card__art { background: transparent; }
+.mob-preview.is-boss { background: transparent; }
+body.view-mobs .resultbar,
+body.view-mobs #grid,
+body.view-mobs #empty,
+body.view-mobs .search,
+body.view-mobs .leveler,
+body.view-mobs #motion,
+body.view-mobs .modeswitch { display: none !important; }
+

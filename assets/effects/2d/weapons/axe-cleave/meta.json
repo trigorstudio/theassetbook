@@ -8,7 +8,7 @@
     "heavy",
     "weapon"
   ],
-  "description": "Une hache s'abat dans un grand arc, lame courbe et manche de bois, avec éclats et onde de choc au point d'impact. Le coup lourd du barbare.",
+  "description": "Axe cleaves in a wide arc, curved blade and wooden handle, with shards and shockwave on impact. The barbarian's heavy hit.",
   "duration": 0.8,
   "blend": "lighter",
   "order": 6,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "weapon"
+  "sfx": "weapon",
+  "description_fr": "Une hache s'abat dans un grand arc, lame courbe et manche de bois, avec éclats et onde de choc au point d'impact. Le coup lourd du barbare."
 }

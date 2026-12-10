@@ -8,7 +8,7 @@
     "throw",
     "weapon"
   ],
-  "description": "Un shuriken tournoie en travers de l'écran, laissant une traînée d'étoiles fantômes et une pluie d'étincelles à l'impact. Esprit ninja.",
+  "description": "Shuriken spins across the screen, leaving a trail of phantom stars and a shower of sparks on impact. Ninja spirit.",
   "duration": 0.78,
   "blend": "lighter",
   "order": 2,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "weapon"
+  "sfx": "weapon",
+  "description_fr": "Un shuriken tournoie en travers de l'écran, laissant une traînée d'étoiles fantômes et une pluie d'étincelles à l'impact. Esprit ninja."
 }

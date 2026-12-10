@@ -8,7 +8,7 @@
     "damage",
     "flash"
   ],
-  "description": "Le coup critique : double anneau de choc, étoile dorée qui tourne, gerbe d'étincelles et poussière. Plus lent et plus large que Hit Impact, pour marquer le coup.",
+  "description": "Critical hit: double shockwave rings, spinning golden star, burst of sparks and dust. Slower and wider than Hit Impact, to make the hit count.",
   "duration": 0.7,
   "blend": "lighter",
   "order": 5,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "impact"
+  "sfx": "impact",
+  "description_fr": "Le coup critique : double anneau de choc, étoile dorée qui tourne, gerbe d'étincelles et poussière. Plus lent et plus large que Hit Impact, pour marquer le coup."
 }

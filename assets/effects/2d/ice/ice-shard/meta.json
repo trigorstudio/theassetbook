@@ -7,7 +7,7 @@
     "shard",
     "projectile"
   ],
-  "description": "Un éclat de glace tournoie vers la cible et se brise en esquilles au point d'impact.",
+  "description": "Ice shard spins towards target and shatters into slivers on impact.",
   "duration": 0.85,
   "blend": "lighter",
   "order": 5,
@@ -26,5 +26,6 @@
     "count": 1,
     "spread": 10
   },
-  "sfx": "ice"
+  "sfx": "ice",
+  "description_fr": "Un éclat de glace tournoie vers la cible et se brise en esquilles au point d'impact."
 }

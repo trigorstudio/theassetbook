@@ -8,7 +8,7 @@
     "nova",
     "ground"
   ],
-  "description": "Nova de givre au sol : anneau qui s'étend, cristaux de glace qui poussent sur le pourtour, neige fine et flash bleu-blanc. Une attaque de zone lisible.",
+  "description": "Ground frost nova: expanding ring, ice crystals growing on the perimeter, fine snow, and blue-white flash. A readable AOE attack.",
   "duration": 1.0,
   "blend": "lighter",
   "order": 2,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "ice"
+  "sfx": "ice",
+  "description_fr": "Nova de givre au sol : anneau qui s'étend, cristaux de glace qui poussent sur le pourtour, neige fine et flash bleu-blanc. Une attaque de zone lisible."
 }

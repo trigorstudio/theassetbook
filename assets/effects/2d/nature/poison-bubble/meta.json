@@ -8,7 +8,7 @@
     "bubble",
     "aoe"
   ],
-  "description": "Une flaque de poison qui bouillonne : bulles vertes qui montent et éclatent, gouttelettes et brume âcre. Le sort de zone toxique de base.",
+  "description": "Bubbling poison pool: green bubbles rise and pop, droplets, and acrid mist. The basic toxic AOE spell.",
   "duration": 1.05,
   "blend": "lighter",
   "order": 1,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "nature"
+  "sfx": "nature",
+  "description_fr": "Une flaque de poison qui bouillonne : bulles vertes qui montent et éclatent, gouttelettes et brume âcre. Le sort de zone toxique de base."
 }

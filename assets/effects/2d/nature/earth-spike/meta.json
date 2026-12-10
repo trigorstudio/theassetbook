@@ -8,7 +8,7 @@
     "spike",
     "aoe"
   ],
-  "description": "Des pointes de pierre jaillissent du sol en trois temps, avec poussière et éclats de roche.",
+  "description": "Stone spikes erupt from the ground in three stages, with dust and rock shards.",
   "duration": 0.95,
   "blend": "lighter",
   "order": 7,
@@ -37,5 +37,6 @@
     "count": 3,
     "spread": 20
   },
-  "sfx": "nature"
+  "sfx": "nature",
+  "description_fr": "Des pointes de pierre jaillissent du sol en trois temps, avec poussière et éclats de roche."
 }

@@ -173,6 +173,12 @@ function loop() {
   if (playing) { time += dt; draw(); }
 }
 
+function step(dir) {
+  const idx = TYPES.indexOf(active);
+  if (idx < 0) return;
+  open(TYPES[(idx + dir + TYPES.length) % TYPES.length]);
+}
+
 function close() {
   if (!drawer) return;
   drawer.classList.remove('is-open');
@@ -190,6 +196,13 @@ function wire() {
   if (!drawer || !canvas) return;
 
   el('s-close').addEventListener('click', close);
+  el('s-prev').addEventListener('click', () => step(-1));
+  el('s-next').addEventListener('click', () => step(1));
+  document.addEventListener('keydown', (e) => {
+    if (!drawer.classList.contains('is-open')) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+  });
   el('sscrim').addEventListener('click', close);
 
   el('s-play').addEventListener('click', function () {

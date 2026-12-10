@@ -7,7 +7,7 @@
     "storm",
     "aoe"
   ],
-  "description": "Une tornade tournoie sur elle-même : filets de vent, poussières et colonne qui s'effile vers le sol.",
+  "description": "Tornado spins on itself: wind streams, dust, and a tapering column to the ground.",
   "duration": 1.8,
   "blend": "lighter",
   "order": 6,
@@ -20,5 +20,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "nature"
+  "sfx": "nature",
+  "description_fr": "Une tornade tournoie sur elle-même : filets de vent, poussières et colonne qui s'effile vers le sol."
 }

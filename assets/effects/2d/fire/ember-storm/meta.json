@@ -8,7 +8,7 @@
     "embers",
     "loop"
   ],
-  "description": "Pluie de braises montantes, en boucle continue. Un fond d'ambiance pour une zone en feu, une forge ou un décor volcanique — sans flash ni impact.",
+  "description": "Upward ember rain, continuous loop. Ambient background for a fiery zone, forge, or volcanic setting – no flash or impact.",
   "duration": 2.4,
   "blend": "lighter",
   "order": 5,
@@ -21,5 +21,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "ambient"
+  "sfx": "ambient",
+  "description_fr": "Pluie de braises montantes, en boucle continue. Un fond d'ambiance pour une zone en feu, une forge ou un décor volcanique — sans flash ni impact."
 }

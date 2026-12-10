@@ -8,7 +8,7 @@
     "explosion",
     "spell"
   ],
-  "description": "Une boule de feu qui percute sa cible : flash blanc, cœur orange, langues de flammes, braises et fumée tiède. L'impact d'attaque feu de base.",
+  "description": "Fireball impacts target: white flash, orange core, flame tongues, embers, and warm smoke. The basic fire attack impact.",
   "duration": 0.75,
   "blend": "lighter",
   "order": 1,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "fire"
+  "sfx": "fire",
+  "description_fr": "Une boule de feu qui percute sa cible : flash blanc, cœur orange, langues de flammes, braises et fumée tiède. L'impact d'attaque feu de base."
 }

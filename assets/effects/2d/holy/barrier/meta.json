@@ -8,7 +8,7 @@
     "magic",
     "defence"
   ],
-  "description": "Un dôme de protection translucide se déploie autour de la cible, scintillant de runes.",
+  "description": "Translucent protective dome deploys around target, shimmering with runes.",
   "duration": 1.5,
   "blend": "lighter",
   "order": 5,
@@ -27,5 +27,6 @@
     "count": 1,
     "spread": 0
   },
-  "sfx": "holy"
+  "sfx": "holy",
+  "description_fr": "Un dôme de protection translucide se déploie autour de la cible, scintillant de runes."
 }
