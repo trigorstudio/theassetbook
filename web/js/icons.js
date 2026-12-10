@@ -5,7 +5,8 @@
   var CATS = [
     { key: 'attack', label: 'Attack', color: '#e0715c' },
     { key: 'elemental', label: 'Elemental', color: '#e8a54b' },
-    { key: 'support', label: 'Support', color: '#7fc98a' }
+    { key: 'support', label: 'Support', color: '#7fc98a' },
+    { key: 'item', label: 'Items', color: '#d5b66f' }
   ];
 
   var el = function (id) { return document.getElementById(id); };

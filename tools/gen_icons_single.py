@@ -226,8 +226,18 @@ def main():
         m["description"] = m.pop("desc")
         m["file"] = "assets/icons/%s.png" % m["id"]
 
-    ICONS_JSON.write_text(json.dumps({"icons": metas}, indent=2), encoding="utf-8")
-    print("wrote", ICONS_JSON, "(%d icons)  total $%.2f" % (len(metas), total))
+    existing = []
+    if ICONS_JSON.exists():
+        try:
+            existing = json.loads(ICONS_JSON.read_text(encoding="utf-8")).get("icons", [])
+        except Exception:
+            existing = []
+    skill_ids = {icon["id"] for icon in ICONS}
+    extras = [m for m in existing if m.get("id") not in skill_ids]
+    merged = metas + extras
+
+    ICONS_JSON.write_text(json.dumps({"icons": merged}, indent=2), encoding="utf-8")
+    print("wrote", ICONS_JSON, "(%d icons)  total $%.2f" % (len(merged), total))
 
 
 if __name__ == "__main__":
