@@ -34,6 +34,21 @@
 
 `npm run build` (validation + manifest + catalogue), `npm start` (http://localhost:5173).
 
+## Transitions d'écran
+
+Onglet `#/transitions`. Bibliothèque autonome : `web/js/transitions/transitions.js`
+(`window.TransitionLab`), UI : `web/js/transitions/ui.js`.
+
+- 4 swooshes noirs directionnels : `swoosh-left-right`, `swoosh-right-left`,
+  `swoosh-top-bottom`, `swoosh-bottom-top`.
+- 10 wipes pixelisés : `pixel-dissolve`, `pixel-checkerboard`, `pixel-diamonds`, `pixel-spiral`,
+  `pixel-blinds`, `pixel-iris`, `pixel-stripes`, `pixel-diagonal`, `pixel-curtains`, `pixel-cascade`.
+- 4 mosaïques de formes : `shape-circles`, `shape-diamonds`, `shape-squares`, `shape-triangles`.
+- 4 effets créatifs : `fx-blur-out-in`, `fx-pixelate`, `fx-spin-wipe`, `fx-glitch-slices`.
+- Contrat : `TransitionLab.render(typeOuId, ctx, w, h, t, { color, pixel })`, avec `t` normalisé
+  0→1. L'écran est entièrement couvert à `t = 0.5` ; c'est l'instant où changer de scène.
+- Toutes les fonctions de dessin sont pures en `t`, sans état par frame.
+
 ## Props 3D (GLB)
 
 - `3d/blender/<slug>.blend` — source Blender éditable.

@@ -34,6 +34,10 @@
         <span class="nav__name"><i class="dot" style="--c:#ff6f5e"></i><span data-i18n="nav.effects">2D effects</span></span>
         <span class="nav__count" id="nav-count">0</span>
       </a>
+      <button class="nav__item" type="button" id="nav-transitions">
+        <span class="nav__name"><i class="dot" style="--c:#dfe3ec"></i><span data-i18n="nav.transitions">Transitions</span></span>
+        <span class="nav__count" id="nav-transitions-count">0</span>
+      </button>
       <button class="nav__item" type="button" id="nav-voxel">
         <span class="nav__name"><i class="dot" style="--c:#7fd7c4"></i><span data-i18n="nav.voxel">Voxels &amp; sprites</span></span>
         <span class="nav__count" id="nav-voxel-count">0</span>
@@ -135,6 +139,13 @@
       <p class="empty__text" data-i18n="empty.text">Try another keyword or clear the search.</p>
       <button class="btn" id="empty-reset" type="button" data-i18n="empty.reset">Show all</button>
     </div>
+
+    <section class="props" id="transitions-view" hidden>
+      <div class="props__bar">
+        <p class="mono dim" id="transitions-count">—</p>
+      </div>
+      <div class="transitions-themes" id="transitions-grid"></div>
+    </section>
 
     <section class="voxel" id="voxel-view" hidden>
       <div class="voxel__bar">
@@ -411,6 +422,71 @@
 </aside>
 
 
+
+<div class="scrim" id="trscrim" hidden></div>
+
+<aside class="drawer voxel-drawer transition-drawer" id="trdrawer" aria-hidden="true" aria-labelledby="tr-name" tabindex="-1">
+  <div class="drawer__top">
+    <span class="mono">TRANSITION</span>
+    <div class="drawer__nav">
+      <button class="icon-btn" id="tr-prev" type="button" aria-label="Previous transition" title="Previous (←)">←</button>
+      <button class="icon-btn" id="tr-next" type="button" aria-label="Next transition" title="Next (→)">→</button>
+      <button class="icon-btn" id="tr-close" type="button" aria-label="Close" title="Close (Esc)">✕</button>
+    </div>
+  </div>
+
+  <div class="drawer__preview">
+    <canvas id="tr-canvas" width="960" height="540" aria-label="Transition preview"></canvas>
+    <div class="drawer__hud"><span id="tr-time">0.00 s</span></div>
+    <button class="icon-btn fullbtn" id="tr-full" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button>
+  </div>
+
+  <div class="drawer__body">
+    <div class="drawer__heading"><h2 id="tr-name">—</h2></div>
+    <p class="mono dim" id="tr-id">—</p>
+    <p class="drawer__desc" id="tr-desc"></p>
+    <p class="card__tags" id="tr-tags"></p>
+
+    <label class="ctl" for="tr-scrub">
+      <span>Scrub</span>
+      <input id="tr-scrub" type="range" min="0" max="1000" step="1" value="0">
+    </label>
+    <label class="ctl" for="tr-duration">
+      <span><span>Duration</span> <b id="tr-duration-val">1.2 s</b></span>
+      <input id="tr-duration" type="range" min="6" max="30" step="1" value="12">
+    </label>
+    <div class="ctl">
+      <span>Color</span>
+      <div class="colors">
+        <label class="color-field" title="Transition color">
+          <input id="tr-color" type="color" value="#050508" aria-label="Transition color">
+          <span class="mono" id="tr-color-hex">#050508</span>
+        </label>
+      </div>
+    </div>
+    <label class="ctl" for="tr-pixel">
+      <span><span>Pixel size</span> <b id="tr-pixel-val">10 px</b></span>
+      <input id="tr-pixel" type="range" min="4" max="32" step="1" value="10">
+    </label>
+
+    <div class="drawer__actions">
+      <button class="btn btn--primary" id="tr-replay" type="button">Replay</button>
+      <button class="btn" id="tr-play" type="button" aria-pressed="true">Pause</button>
+      <button class="btn" id="tr-loop" type="button" aria-pressed="true">Loop</button>
+      <a class="btn" id="tr-open" href="#" target="_blank" rel="noopener">Open .js</a>
+      <a class="btn" id="tr-dl" href="#" download>Download</a>
+      <button class="btn" id="tr-copy-path" type="button">Copy path</button>
+    </div>
+
+    <details class="code">
+      <summary>Use it in a game</summary>
+      <pre><code id="tr-code"></code></pre>
+      <button class="btn btn--sm" id="tr-copy-code" type="button">Copy code</button>
+    </details>
+
+    <p class="drawer__path mono">web/js/transitions/transitions.js</p>
+  </div>
+</aside>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -880,6 +956,8 @@
 <script src="js/algos/wfc2d.js"></script>
 <script src="js/algos/wfc3d.js"></script>
 <script src="js/algos/ui.js"></script>
+<script src="js/transitions/transitions.js"></script>
+<script src="js/transitions/ui.js"></script>
 <script type="module" src="js/shaders3d/ui.js"></script>
 <script src="data/icons.js"></script>
 <script src="data/mobs.js?v=3"></script>

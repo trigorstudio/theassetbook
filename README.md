@@ -41,8 +41,8 @@ runs from `file://` as long as the folder layout is preserved.
   2–4 per tier). Drag cards to reorder or move them between tiers; the dice rerolls and the download
   icon exports the arrangement as `assetbook-levels.json`.
 - Live canvas previews driven by a single rAF; only visible cards animate.
-- Tabs: **2D effects**, **Voxels & sprites**, **3D props**, **Algorithms**, **Shaders**, **Icons** and
-  **Mobs** (10 enemies + 10 bosses).
+- Tabs: **2D effects**, **Transitions**, **Voxels & sprites**, **3D props**, **Algorithms**, **Shaders**,
+  **Icons** and **Mobs** (10 enemies + 10 bosses).
 - Detail drawer: speed, two-colour palette, background, loop, hit count, spread, damage text,
   SFX toggle, integration snippet, deep link `#/fx/<id>`. Status effects add a Full / Start / Loop /
   End preview picker.
@@ -169,6 +169,30 @@ stun.finish();    // waits for the current loop to end, then plays the end state
 `finish()` never cuts a loop mid-way: the state machine flips to `end` at the next loop boundary,
 then fires `onEnd`. Each effect exposes `start(ctx,t)`, `loop(ctx,t)`, `end(ctx,t)`, all pure
 functions of a 0→1 progress.
+
+## Screen transitions
+
+The **Transitions** tab ships 22 full-screen Canvas 2D wipes: four directional black swooshes
+(left→right, right→left, top→bottom, bottom→top), ten pixelated patterns (dissolve,
+checkerboard, diamond, spiral, blinds, iris, stripes, diagonal, curtains and cascade), four
+shape mosaics (circle, diamond, square and triangle cells) and four creative scene effects
+(blur, pixelate, spinning pinwheel and glitch slices).
+
+Every renderer is a pure function of normalized time `t` (`0→1`); the outgoing screen is fully
+covered at `t = 0.5`, which is the frame where the game should swap scenes.
+
+```js
+const type = TransitionLab.byId('swoosh-left-right');
+
+function drawTransition(ctx, startedAt, now) {
+  const t = Math.min(1, (now - startedAt) / 1200);
+  drawScene(ctx, t < 0.5 ? 'before' : 'after');
+  TransitionLab.render(type, ctx, canvas.width, canvas.height, t, {
+    color: '#050508',
+    pixel: 10
+  });
+}
+```
 
 ## Voxels & sprites
 
