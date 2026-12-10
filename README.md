@@ -41,6 +41,8 @@ runs from `file://` as long as the folder layout is preserved.
   2–4 per tier). Drag cards to reorder or move them between tiers; the dice rerolls and the download
   icon exports the arrangement as `assetbook-levels.json`.
 - Live canvas previews driven by a single rAF; only visible cards animate.
+- Tabs: **2D effects**, **Voxels & sprites**, **3D props**, **Algorithms**, **Shaders**, **Icons** and
+  **Mobs** (10 enemies + 10 bosses).
 - Detail drawer: speed, two-colour palette, background, loop, hit count, spread, damage text,
   SFX toggle, integration snippet, deep link `#/fx/<id>`. Status effects add a Full / Start / Loop /
   End preview picker.
@@ -307,6 +309,35 @@ Every 2D effect card also shows an icon thumbnail to the left of its name, id an
 the other 50 effects have their own generated icon in `assets/icons/effects/<id>.png`
 (`python tools/gen_effect_icons.py`, ~$0.01 per icon). `tools/build.mjs` fails if an icon path
 would be reused by two effects.
+
+## Mobs
+
+**20 enemies** for a fantasy bestiary, split into **10 mobs** and **10 bosses**:
+
+- **Mobs** — slime, goblin, werewolf (on all fours), skeleton archer, orc, imp, toxic mushroom,
+  giant spider, wraith, cave troll
+- **Bosses** — dragon, lich, demon lord, stone giant, hydra, black knight, necromancer, beholder,
+  vampire lord, treant colossus
+
+![Mob set](docs/mobs-facing.png)
+
+They share a dark-fantasy stylized look: thick black outlines, flat colours with simple cel
+shadows, teen/adult proportions for humanoids (no chibi), full body facing the viewer.
+
+Each creature is generated one at a time with Meta **Muse Image** (`meta/muse-image`,
+~$0.01 per creature), then background-removed into a **transparent PNG**. Sprites live in
+`assets/mobs/transparent/<id>.png`; the white-background sources stay out of git
+(`assets/mobs/raw/`, ignored) and can be regenerated:
+
+```bash
+python tools/gen_mobs.py                 # all 20 (~$0.20)
+python tools/gen_mobs.py dragon slime    # reroll selected creatures
+```
+
+`assets/mobs/mobs.json` is compiled into `web/data/mobs.js` by `tools/build.mjs`. The **Mobs** tab
+shows cards grouped as Mobs / Bosses on the transparent page background; clicking one opens a
+drawer with a plains backdrop, **← / →** navigation (buttons and arrow keys) and a
+**Download .png** button.
 
 ## Sounds
 
