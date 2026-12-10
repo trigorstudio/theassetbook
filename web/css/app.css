@@ -1210,7 +1210,7 @@ input[type='color']::-webkit-color-swatch { border: 1px solid rgba(255, 255, 255
 }
 .transition-card .card__stage { background: #080a10; }
 .transition-card canvas { image-rendering: pixelated; }
-.transition-drawer .drawer__preview { position: relative; }
+.transition-drawer .drawer__preview:not(.is-fullscreen) { position: relative; }
 body.view-transitions .resultbar,
 body.view-transitions #grid,
 body.view-transitions #empty,

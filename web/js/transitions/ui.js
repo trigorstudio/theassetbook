@@ -400,6 +400,9 @@
     });
     document.addEventListener('keydown', function (ev) {
       if (!drawer.classList.contains('is-open')) return;
+      var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : '';
+      var editing = tag === 'input' || tag === 'select' || tag === 'textarea' || (ev.target && ev.target.isContentEditable);
+      if (editing && ev.key !== 'Escape') return;
       if (ev.key === 'Escape') {
         var prev = drawer.querySelector('.drawer__preview');
         if (prev && prev.classList.contains('is-fullscreen')) prev.classList.remove('is-fullscreen');

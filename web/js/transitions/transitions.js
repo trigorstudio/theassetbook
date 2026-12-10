@@ -374,25 +374,48 @@
     if (t <= 0 || t >= 1) return;
     var entering = t < 0.5;
     var p = entering ? ease(t * 2) : ease((t - 0.5) * 2);
+    var cover = entering ? p : 1 - p;
+    if (cover <= 0) return;
     var cx = w / 2;
     var cy = h / 2;
-    var radius = Math.sqrt(cx * cx + cy * cy) + 8;
-    var segments = 36;
-    var rotation = t * Math.PI * 3.5;
+    var radius = Math.sqrt(cx * cx + cy * cy) + 10;
     ctx.save();
     ctx.fillStyle = color(opts);
-    for (var i = 0; i < segments; i++) {
-      var order = ((i / segments + rotation / (Math.PI * 2)) % 1 + 1) % 1;
-      var on = entering ? order <= p : order >= p;
-      if (!on) continue;
-      var a0 = rotation + i / segments * Math.PI * 2;
-      var a1 = rotation + (i + 1.25) / segments * Math.PI * 2;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.arc(cx, cy, radius, a0, a1);
-      ctx.closePath();
-      ctx.fill();
+    if (cover > 0.985) {
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+      return;
     }
+
+    var blades = 7;
+    var rings = 18;
+    var bladeArc = Math.PI * 2 / blades;
+    var rotation = t * Math.PI * 2.6;
+    var twist = bladeArc * 1.15;
+    ctx.beginPath();
+    for (var b = 0; b < blades; b++) {
+      var base = rotation + b * bladeArc;
+      for (var side = -1; side <= 1; side += 2) {
+        for (var j = side < 0 ? 0 : rings; side < 0 ? j <= rings : j >= 0; j += side < 0 ? 1 : -1) {
+          var q = j / rings;
+          var r = radius * q;
+          var width = bladeArc * cover * (1 + q * 0.22) * 1.015;
+          var angle = base + q * twist + side * width / 2;
+          var x = cx + Math.cos(angle) * r;
+          var y = cy + Math.sin(angle) * r;
+          if (side < 0 && j === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        if (side < 0) {
+          var endQ = 1;
+          var endWidth = bladeArc * cover * (1 + endQ * 0.22) * 1.015;
+          var endCenter = base + endQ * twist;
+          ctx.arc(cx, cy, radius, endCenter - endWidth / 2, endCenter + endWidth / 2);
+        }
+      }
+      ctx.closePath();
+    }
+    ctx.fill();
     ctx.restore();
   }
 
