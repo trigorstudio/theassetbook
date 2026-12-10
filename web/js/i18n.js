@@ -7,6 +7,7 @@
     en: {
       'nav.library': 'Library',
       'nav.effects': '2D effects',
+      'nav.transitions': 'Transitions',
       'nav.voxel': 'Voxels & sprites',
       'tab.fx': '2D FX',
       'tab.voxel': 'Voxel',
@@ -101,6 +102,7 @@
     fr: {
       'nav.library': 'Bibliothèque',
       'nav.effects': 'Effets 2D',
+      'nav.transitions': 'Transitions',
       'nav.voxel': 'Voxels & sprites',
       'tab.fx': 'FX 2D',
       'tab.voxel': 'Voxel',
@@ -195,6 +197,7 @@
     zh: {
       'nav.library': '资源库',
       'nav.effects': '2D 特效',
+      'nav.transitions': '转场',
       'nav.voxel': '体素与精灵',
       'tab.fx': '2D 特效',
       'tab.voxel': '体素',
@@ -289,6 +292,7 @@
     ja: {
       'nav.library': 'ライブラリ',
       'nav.effects': '2D エフェクト',
+      'nav.transitions': 'トランジション',
       'nav.voxel': 'ボクセル＆スプライト',
       'tab.fx': '2D エフェクト',
       'tab.voxel': 'ボクセル',
@@ -383,6 +387,7 @@
     es: {
       'nav.library': 'Biblioteca',
       'nav.effects': 'Efectos 2D',
+      'nav.transitions': 'Transiciones',
       'nav.voxel': 'Vóxeles y sprites',
       'tab.fx': 'FX 2D',
       'tab.voxel': 'Voxel',

@@ -1201,6 +1201,24 @@ input[type='color']::-webkit-color-swatch { border: 1px solid rgba(255, 255, 255
 }
 .props[hidden] { display: none !important; }
 
+/* Transitions tab */
+.transitions-themes { display: flex; flex-direction: column; gap: 26px; }
+.transitions-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+.transition-card .card__stage { background: #080a10; }
+.transition-card canvas { image-rendering: pixelated; }
+.transition-drawer .drawer__preview { position: relative; }
+body.view-transitions .resultbar,
+body.view-transitions #grid,
+body.view-transitions #empty,
+body.view-transitions .search,
+body.view-transitions .leveler,
+body.view-transitions #motion,
+body.view-transitions .modeswitch { display: none !important; }
+
 /* Algorithms tab */
 .algo-grid {
   display: grid;
