@@ -49,6 +49,18 @@ Onglet `#/transitions`. Bibliothèque autonome : `web/js/transitions/transitions
   0→1. L'écran est entièrement couvert à `t = 0.5` ; c'est l'instant où changer de scène.
 - Toutes les fonctions de dessin sont pures en `t`, sans état par frame.
 
+## UX / interfaces de jeu
+
+Onglet `#/ux`. Implémentation DOM + CSS : `web/js/ux/ui.js` et section « UX tab » de `web/css/app.css`.
+
+- 6 écrans titres originaux inspirés de chartes iconiques : JRPG 16-bit, dark fantasy cinématique,
+  graphic novel audacieux, sci-fi holographique, pixel cozy et tactics peint à l'encre.
+- Inventaire RPG classique avec paper doll équipé, grille d'objets et panneau de détail cliquable.
+- Inventaire spatial façon Diablo : objets à tailles rectangulaires, raretés et équipement latéral.
+- Écran de combat RPG tour par tour avec party, ennemi, menu de commandes et ordre de tour.
+- Les 3 interfaces interactives peuvent être re-habillées en `retro`, `persona`, `cyber`, `cozy`
+  ou `minimal` via les boutons `.ux-style-btn` ; aucun asset protégé n'est copié.
+
 ## Props 3D (GLB)
 
 - `3d/blender/<slug>.blend` — source Blender éditable.

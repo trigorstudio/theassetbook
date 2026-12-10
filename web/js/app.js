@@ -303,8 +303,9 @@
 
   /* ----------------------------------------------------------- views --- */
   function setView(name) {
-    state.view = name === 'voxel' ? 'voxel' : name === '3d' ? '3d' : name === 'algo' ? 'algo' : name === 'shaders' ? 'shaders' : name === 'icons' ? 'icons' : name === 'mobs' ? 'mobs' : name === 'transitions' ? 'transitions' : '2d';
+    state.view = name === 'voxel' ? 'voxel' : name === '3d' ? '3d' : name === 'algo' ? 'algo' : name === 'shaders' ? 'shaders' : name === 'icons' ? 'icons' : name === 'mobs' ? 'mobs' : name === 'ux' ? 'ux' : name === 'transitions' ? 'transitions' : '2d';
     var transitions = state.view === 'transitions';
+    var ux = state.view === 'ux';
     var voxel = state.view === 'voxel';
     var three = state.view === '3d';
     var algo = state.view === 'algo';
@@ -312,6 +313,7 @@
     var icons = state.view === 'icons';
     var mobs = state.view === 'mobs';
     document.body.classList.toggle('view-transitions', transitions);
+    document.body.classList.toggle('view-ux', ux);
     document.body.classList.toggle('view-voxel', voxel);
     document.body.classList.toggle('view-3d', three);
     document.body.classList.toggle('view-algo', algo);
@@ -321,6 +323,8 @@
 
     var transitionsView = $('#transitions-view');
     if (transitionsView) transitionsView.hidden = !transitions;
+    var uxView = $('#ux-view');
+    if (uxView) uxView.hidden = !ux;
     var voxelView = $('#voxel-view');
     if (voxelView) voxelView.hidden = !voxel;
     var propsView = $('#props-view');
@@ -342,11 +346,13 @@
     var navIcons = $('#nav-icons');
     var navMobs = $('#nav-mobs');
     var navTransitions = $('#nav-transitions');
+    var navUx = $('#nav-ux');
     if (nav2d) {
-      nav2d.classList.toggle('is-active', !transitions && !voxel && !three && !algo && !shaders && !icons && !mobs);
-      if (transitions || voxel || three || algo || shaders || icons || mobs) nav2d.removeAttribute('aria-current'); else nav2d.setAttribute('aria-current', 'page');
+      nav2d.classList.toggle('is-active', !transitions && !ux && !voxel && !three && !algo && !shaders && !icons && !mobs);
+      if (transitions || ux || voxel || three || algo || shaders || icons || mobs) nav2d.removeAttribute('aria-current'); else nav2d.setAttribute('aria-current', 'page');
     }
     if (navTransitions) navTransitions.classList.toggle('is-active', transitions);
+    if (navUx) navUx.classList.toggle('is-active', ux);
     if (navVox) navVox.classList.toggle('is-active', voxel);
     if (nav3d) nav3d.classList.toggle('is-active', three);
     if (navAlgo) navAlgo.classList.toggle('is-active', algo);
@@ -358,6 +364,20 @@
       $('#view-title').textContent = 'Transitions';
       $('#view-sub').textContent = 'Canvas 2D screen transitions — black swooshes, pixel patterns, shape mosaics and creative scene effects.';
       $('#rail-note').textContent = (window.TransitionsLabUI ? TransitionsLabUI.count() : 0) + ' transitions · Canvas 2D';
+      players.forEach(function (p) { p.pause(); });
+      if (window.VoxelLab) window.VoxelLab.setActive(false);
+      if (window.PropsLab) window.PropsLab.setActive(false);
+      if (window.AlgoLab) window.AlgoLab.setActive(false);
+      if (window.ShaderLab) window.ShaderLab.setActive(false);
+      if (window.IconsLab) window.IconsLab.setActive(false);
+      if (window.MobsLab) window.MobsLab.setActive(false);
+    } else if (ux) {
+      var uxCount = window.UXLab ? UXLab.count() : 0;
+      $('#view-title').textContent = 'UX screens';
+      $('#view-sub').textContent = 'Game interface mockups — title screens, inventories, equipment and turn-based combat in multiple iconic graphic styles.';
+      $('#rail-note').textContent = uxCount + ' UX variations · DOM + CSS';
+      var uxCountEl = $('#ux-count');
+      if (uxCountEl) uxCountEl.textContent = uxCount + ' STYLE VARIATIONS · 4 INTERFACE SECTIONS';
       players.forEach(function (p) { p.pause(); });
       if (window.VoxelLab) window.VoxelLab.setActive(false);
       if (window.PropsLab) window.PropsLab.setActive(false);
@@ -436,7 +456,8 @@
       applyStaticLang();
     }
     if (window.TransitionsLabUI) window.TransitionsLabUI.setActive(transitions);
-    var hash = transitions ? '#/transitions' : voxel ? '#/voxel' : three ? '#/3d' : algo ? '#/algo' : shaders ? '#/shaders' : icons ? '#/icons' : mobs ? '#/mobs' : '#/';
+    if (window.UXLab) window.UXLab.setActive(ux);
+    var hash = transitions ? '#/transitions' : ux ? '#/ux' : voxel ? '#/voxel' : three ? '#/3d' : algo ? '#/algo' : shaders ? '#/shaders' : icons ? '#/icons' : mobs ? '#/mobs' : '#/';
     if (location.hash !== hash) history.replaceState(null, '', hash);
   }
 
@@ -1051,6 +1072,8 @@
   var navVox = $('#nav-voxel');
   var navTransitionsBtn = $('#nav-transitions');
   if (navTransitionsBtn) navTransitionsBtn.addEventListener('click', function () { setView('transitions'); });
+  var navUxBtn = $('#nav-ux');
+  if (navUxBtn) navUxBtn.addEventListener('click', function () { setView('ux'); });
   var nav3dBtn = $('#nav-3d');
   if (nav3dBtn) nav3dBtn.addEventListener('click', function () { setView('3d'); });
   if (navVox) navVox.addEventListener('click', function () { setView('voxel'); });
@@ -1238,6 +1261,8 @@
 
     var trcount = $('#nav-transitions-count');
     if (trcount && window.TransitionsLabUI) trcount.textContent = String(TransitionsLabUI.count());
+    var uxcount = $('#nav-ux-count');
+    if (uxcount && window.UXLab) uxcount.textContent = String(UXLab.count());
     var vcount = $('#nav-voxel-count');
     if (vcount && window.VOXEL_MANIFEST && VOXEL_MANIFEST.blocks) vcount.textContent = VOXEL_MANIFEST.blocks.length;
     var acount = $('#nav-algo-count');
@@ -1252,6 +1277,7 @@
     if (mcount && window.MobsLab) mcount.textContent = String(MobsLab.count());
     updateHashFromURL();
     if (location.hash === '#/3d') setView('3d');
+    else if (location.hash === '#/ux') setView('ux');
     else if (location.hash === '#/transitions') setView('transitions');
     else if (location.hash === '#/voxel') setView('voxel');
     else if (location.hash === '#/algo') setView('algo');

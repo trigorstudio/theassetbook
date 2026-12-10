@@ -38,6 +38,10 @@
         <span class="nav__name"><i class="dot" style="--c:#dfe3ec"></i><span data-i18n="nav.transitions">Transitions</span></span>
         <span class="nav__count" id="nav-transitions-count">0</span>
       </button>
+      <button class="nav__item" type="button" id="nav-ux">
+        <span class="nav__name"><i class="dot" style="--c:#ff6f9f"></i><span data-i18n="nav.ux">UX</span></span>
+        <span class="nav__count" id="nav-ux-count">0</span>
+      </button>
       <button class="nav__item" type="button" id="nav-voxel">
         <span class="nav__name"><i class="dot" style="--c:#7fd7c4"></i><span data-i18n="nav.voxel">Voxels &amp; sprites</span></span>
         <span class="nav__count" id="nav-voxel-count">0</span>
@@ -145,6 +149,13 @@
         <p class="mono dim" id="transitions-count">—</p>
       </div>
       <div class="transitions-themes" id="transitions-grid"></div>
+    </section>
+
+    <section class="props" id="ux-view" hidden>
+      <div class="props__bar">
+        <p class="mono dim" id="ux-count">—</p>
+      </div>
+      <div class="ux-sections" id="ux-grid"></div>
     </section>
 
     <section class="voxel" id="voxel-view" hidden>
@@ -958,6 +969,7 @@
 <script src="js/algos/ui.js"></script>
 <script src="js/transitions/transitions.js"></script>
 <script src="js/transitions/ui.js"></script>
+<script src="js/ux/ui.js"></script>
 <script type="module" src="js/shaders3d/ui.js"></script>
 <script src="data/icons.js"></script>
 <script src="data/mobs.js?v=3"></script>

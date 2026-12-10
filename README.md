@@ -41,7 +41,7 @@ runs from `file://` as long as the folder layout is preserved.
   2–4 per tier). Drag cards to reorder or move them between tiers; the dice rerolls and the download
   icon exports the arrangement as `assetbook-levels.json`.
 - Live canvas previews driven by a single rAF; only visible cards animate.
-- Tabs: **2D effects**, **Transitions**, **Voxels & sprites**, **3D props**, **Algorithms**, **Shaders**,
+- Tabs: **2D effects**, **Transitions**, **UX**, **Voxels & sprites**, **3D props**, **Algorithms**, **Shaders**,
   **Icons** and **Mobs** (10 enemies + 10 bosses).
 - Detail drawer: speed, two-colour palette, background, loop, hit count, spread, damage text,
   SFX toggle, integration snippet, deep link `#/fx/<id>`. Status effects add a Full / Start / Loop /
@@ -59,6 +59,7 @@ assets/effects/2d/
     meta.json              # card + parameters
     <slug>.js              # implementation
 web/js/algos/              # algorithm playground (noise, maze, dungeon, WFC)
+web/js/ux/                 # DOM/CSS game-interface mockups (titles, inventory, combat)
 web/                       # the gallery (static, no framework)
   js/core.js               # stage, palette, player, impact schedule
   js/app.js                # UI
@@ -193,6 +194,18 @@ function drawTransition(ctx, startedAt, now) {
   });
 }
 ```
+
+## UX screens
+
+The **UX** tab (`#/ux`) is a gallery of game-interface directions built entirely in DOM and CSS,
+without copied game assets. It currently includes six title-screen layouts (16-bit JRPG, cinematic
+dark fantasy, bold graphic novel, holographic sci-fi, cozy pixel adventure and hand-painted tactics),
+a classic inventory with an equipped character paper doll, a denser Diablo-like spatial loot grid,
+and a side-view turn-based RPG combat screen.
+
+The inventory, loot grid and combat mockups can each be re-skinned live between five graphic
+charters: **FF retro**, **Persona-like**, **Cyberpunk**, **Cozy fantasy** and **Modern minimal**.
+Items are clickable in both inventories and update the detail panel.
 
 ## Voxels & sprites
 
