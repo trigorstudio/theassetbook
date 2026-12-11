@@ -11,6 +11,7 @@
   var params = null;
   var cardGame = null;
   var activeGame = null;
+  var play = null;
   var openState = false;
   var timer = null;
 
@@ -31,6 +32,161 @@
     ctx.imageSmoothingEnabled = false;
     window.FullGameLab.renderGame(ctx, w, h, game);
   }
+  function solidTile(type) {
+    return type === 'water' || type === 'vegetation' || type === 'stone' || type === 'dungeonWall' || type === 'houseWall' || type === 'houseRoof';
+  }
+  function collides(world, x, y) {
+    var r = 0.22;
+    var points = [
+      [x - r, y - r], [x + r, y - r],
+      [x - r, y + r], [x + r, y + r]
+    ];
+    for (var i = 0; i < points.length; i++) {
+      var tx = Math.floor(points[i][0]);
+      var ty = Math.floor(points[i][1]);
+      if (tx < 0 || ty < 0 || tx >= world.width || ty >= world.height) return true;
+      if (solidTile(world.terrain[ty * world.width + tx])) return true;
+    }
+    return false;
+  }
+  function resetPlay(game) {
+    if (!game) return;
+    var start = game.placements.playerStart;
+    play = play || { keys: {}, tilePx: 22, outfit: '#f2cf73' };
+    play.active = !!(play && play.active);
+    play.x = start.x + 0.5;
+    play.y = start.y + 0.5;
+    play.dirX = 0;
+    play.dirY = 1;
+    play.walkTime = 0;
+    play.camX = null;
+    play.camY = null;
+    play.last = 0;
+  }
+  function renderFrame() {
+    if (!activeGame || !canvas) return;
+    if (play && play.active) window.FullGameLab.renderPlay(canvas.getContext('2d'), canvas.width, canvas.height, activeGame, play);
+    else renderGameTo(canvas, activeGame, canvas.width, canvas.height);
+  }
+  function placementObjective(pos) {
+    if (!activeGame) return null;
+    if (pos.quest === 'main') return activeGame.story.mainQuest.steps[pos.index - 1];
+    var quest = activeGame.story.sideQuests.filter(function (q) { return q.id === pos.quest; })[0];
+    return quest ? quest.steps[pos.index - 1] : null;
+  }
+  function updateObjective() {
+    var box = el('fg-play-objective');
+    if (!box) return;
+    if (!play || !play.active || !activeGame) {
+      box.hidden = true;
+      return;
+    }
+    var best = null;
+    var bestDist = Infinity;
+    function consider(pos) {
+      var dx = pos.x + 0.5 - play.x;
+      var dy = pos.y + 0.5 - play.y;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d < bestDist) {
+        bestDist = d;
+        best = pos;
+      }
+    }
+    activeGame.placements.main.forEach(consider);
+    activeGame.placements.sides.forEach(function (side) { side.steps.forEach(consider); });
+    if (!best || bestDist > 1.6) {
+      box.hidden = true;
+      return;
+    }
+    var step = placementObjective(best);
+    if (!step) {
+      box.hidden = true;
+      return;
+    }
+    box.innerHTML = '<b>' + esc((best.letter ? best.letter + best.index + ' · ' : best.index + ' · ') + step.title) + '</b>' + esc(step.objective);
+    box.hidden = false;
+  }
+  function playTick(now) {
+    if (!play || !play.active || !activeGame || !openState) {
+      if (play) play.raf = null;
+      return;
+    }
+    if (!play.last) play.last = now;
+    var dt = Math.min(0.05, (now - play.last) / 1000);
+    play.last = now;
+    var k = play.keys;
+    var ix = (k.arrowright || k.d ? 1 : 0) - (k.arrowleft || k.a ? 1 : 0);
+    var iy = (k.arrowdown || k.s ? 1 : 0) - (k.arrowup || k.w ? 1 : 0);
+    if (play.touchX || play.touchY) {
+      ix = play.touchX || 0;
+      iy = play.touchY || 0;
+    }
+    var len = Math.sqrt(ix * ix + iy * iy);
+    if (len) {
+      ix /= len;
+      iy /= len;
+      play.dirX = ix;
+      play.dirY = iy;
+      var speed = 5.4;
+      var nx = play.x + ix * speed * dt;
+      var ny = play.y + iy * speed * dt;
+      if (!collides(activeGame.world, nx, play.y)) play.x = nx;
+      if (!collides(activeGame.world, play.x, ny)) play.y = ny;
+      play.walkTime += dt;
+    }
+    var tilePx = play.tilePx || 22;
+    var viewW = canvas.width / tilePx;
+    var viewH = canvas.height / tilePx;
+    var targetX = Math.max(0, Math.min(activeGame.world.width - viewW, play.x - viewW / 2));
+    var targetY = Math.max(0, Math.min(activeGame.world.height - viewH, play.y - viewH / 2));
+    if (play.camX == null) {
+      play.camX = targetX;
+      play.camY = targetY;
+    } else {
+      var follow = Math.min(1, dt * 7);
+      play.camX += (targetX - play.camX) * follow;
+      play.camY += (targetY - play.camY) * follow;
+    }
+    renderFrame();
+    updateObjective();
+    play.raf = requestAnimationFrame(playTick);
+  }
+  function startPlay() {
+    if (!activeGame) return;
+    resetPlay(activeGame);
+    play.active = true;
+    play.outfit = activeGame.story.genre === 'dark-fantasy' ? '#b989ff' : activeGame.story.genre === 'sci-fi' ? '#74d7ff' : activeGame.story.genre === 'polar' ? '#f0ead8' : '#ef5b51';
+    var btn = el('fg-play');
+    if (btn) {
+      btn.classList.add('is-on');
+      btn.textContent = 'Stop playtest';
+    }
+    if (canvas) canvas.focus();
+    if (!play.raf) play.raf = requestAnimationFrame(playTick);
+  }
+  function stopPlay() {
+    if (!play) return;
+    play.active = false;
+    if (play.raf) cancelAnimationFrame(play.raf);
+    play.raf = null;
+    play.keys = {};
+    play.touchX = 0;
+    play.touchY = 0;
+    play.pointerId = null;
+    var btn = el('fg-play');
+    if (btn) {
+      btn.classList.remove('is-on');
+      btn.textContent = 'Playtest';
+    }
+    var box = el('fg-play-objective');
+    if (box) box.hidden = true;
+    renderFrame();
+  }
+  function togglePlay() {
+    if (play && play.active) stopPlay();
+    else startPlay();
+  }
+
   function generate() {
     if (!window.FullGameLab || !window.WorldLab || !window.BiomeLab || !window.DungeonLab || !(window.ALGO && window.ALGO.util)) {
       setTimeout(generate, 80);
@@ -42,7 +198,10 @@
     updateCardMeta(game);
     if (openState && canvas) {
       activeGame = game;
-      renderGameTo(canvas, game, 800, 450);
+      if (play && play.active) resetPlay(game);
+      canvas.width = 800;
+      canvas.height = 450;
+      renderFrame();
       updateDrawerMeta();
       updateStory();
       updateJSON();
@@ -221,18 +380,22 @@
     if (!activeGame) return;
     el('fg-seed-input').value = seed;
     el('fg-code').textContent = snippet();
+    resetPlay(activeGame);
     buildParams();
     drawer.classList.add('is-open');
     drawer.setAttribute('aria-hidden', 'false');
     el('fgscrim').hidden = false;
     document.body.classList.add('no-scroll');
-    renderGameTo(canvas, activeGame, 800, 450);
+    canvas.width = 800;
+    canvas.height = 450;
+    renderFrame();
     updateDrawerMeta();
     updateStory();
     updateJSON();
   }
   function close() {
     if (!drawer) return;
+    stopPlay();
     openState = false;
     drawer.classList.remove('is-open');
     drawer.setAttribute('aria-hidden', 'true');
@@ -270,9 +433,60 @@
       ev.target.value = seed;
       generate();
     });
+    el('fg-play').addEventListener('click', togglePlay);
+    canvas.addEventListener('pointerdown', function (ev) {
+      if (!play || !play.active) return;
+      play.pointerId = ev.pointerId;
+      play.pointerStartX = ev.clientX;
+      play.pointerStartY = ev.clientY;
+      play.touchX = 0;
+      play.touchY = 0;
+      canvas.setPointerCapture(ev.pointerId);
+      ev.preventDefault();
+    });
+    canvas.addEventListener('pointermove', function (ev) {
+      if (!play || !play.active || play.pointerId !== ev.pointerId) return;
+      var dx = ev.clientX - play.pointerStartX;
+      var dy = ev.clientY - play.pointerStartY;
+      var len = Math.sqrt(dx * dx + dy * dy);
+      if (len < 8) {
+        play.touchX = 0;
+        play.touchY = 0;
+      } else {
+        play.touchX = dx / len;
+        play.touchY = dy / len;
+      }
+      ev.preventDefault();
+    });
+    function endPointer(ev) {
+      if (!play || play.pointerId !== ev.pointerId) return;
+      play.pointerId = null;
+      play.touchX = 0;
+      play.touchY = 0;
+    }
+    canvas.addEventListener('pointerup', endPointer);
+    canvas.addEventListener('pointercancel', endPointer);
+    document.addEventListener('keydown', function (ev) {
+      if (!play || !play.active) return;
+      var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+      var key = ev.key.toLowerCase();
+      if (key === 'arrowup' || key === 'arrowdown' || key === 'arrowleft' || key === 'arrowright' || key === 'w' || key === 'a' || key === 's' || key === 'd') {
+        play.keys[key] = true;
+        ev.preventDefault();
+      }
+    });
+    document.addEventListener('keyup', function (ev) {
+      if (!play || !play.active) return;
+      var key = ev.key.toLowerCase();
+      if (key in play.keys) {
+        play.keys[key] = false;
+        ev.preventDefault();
+      }
+    });
     el('fg-full').addEventListener('click', function () {
       drawer.querySelector('.drawer__preview').classList.toggle('is-fullscreen');
-      if (activeGame) renderGameTo(canvas, activeGame, 800, 450);
+      renderFrame();
     });
     document.addEventListener('keydown', function (ev) {
       if (openState && ev.key === 'Escape') close();
@@ -294,6 +508,7 @@
     mount: mount,
     setActive: setActive,
     regenerate: regen,
+    playState: function () { return play; },
     count: function () { return 1; }
   };
 })();

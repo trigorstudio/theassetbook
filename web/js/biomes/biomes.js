@@ -862,6 +862,7 @@
     compose: compose,
     render: render,
     renderMap: renderMap,
+    textureFor: textureFor,
     serialize: serialize,
     legend: LEGEND,
     version: '1.0'

@@ -155,8 +155,11 @@ Onglet `#/full-game`. Moteur : `web/js/fullgame/fullgame.js` (`window.FullGameLa
   `story.mainQuest.steps` contient `{ index, type, title, objective }` ; `story.sideQuests[]`
   contient lettre, résumé, récompense et étapes. `placements.playerStart`, `placements.endGame`,
   `placements.main[]` et `placements.sides[]` exposent `x`, `y` et `poi` pour poser le contenu.
-- `FullGameLab.renderGame(ctx, w, h, game)` dessine la map + routes de quêtes ; `FullGameLab.serialize(game)`
-  exporte le JSON complet pour agents.
+- `FullGameLab.renderGame(ctx, w, h, game)` dessine la map complète + routes de quêtes ;
+  `FullGameLab.renderPlay(ctx, w, h, game, state)` dessine la caméra playtest zoomée suivant
+  `state.x/y/camX/camY` ; `FullGameLab.serialize(game)` exporte le JSON complet pour agents.
+- Playtest UI : WASD/flèches ou drag tactile maintenu pour déplacer le petit personnage ; collisions
+  de base contre eau, végétation, pierre, murs et toits.
 
 ## Props 3D (GLB)
 

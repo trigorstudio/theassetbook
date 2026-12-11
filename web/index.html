@@ -743,13 +743,15 @@
   </div>
 
   <div class="drawer__preview">
-    <canvas id="fg-canvas" width="960" height="540" aria-label="Full game map preview"></canvas>
+    <canvas id="fg-canvas" width="960" height="540" tabindex="0" aria-label="Full game map preview"></canvas>
     <div class="drawer__hud"><span id="fg-stats">seed —</span></div>
+    <div class="fullgame-objective" id="fg-play-objective" hidden></div>
     <button class="icon-btn fullbtn" id="fg-full" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button>
   </div>
   <div class="drawer-quick-actions">
     <button class="btn btn--sm" id="fg-quick-regen" type="button">Generate</button>
     <button class="btn btn--primary btn--sm" id="fg-quick-reseed" type="button">Generate + seed</button>
+    <button class="btn btn--sm fullgame-playbtn" id="fg-play" type="button">Playtest</button>
   </div>
 
   <div class="drawer__body">

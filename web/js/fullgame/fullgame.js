@@ -516,6 +516,137 @@
     });
   }
 
+
+  function screenPosForCamera(pos, camX, camY, tilePx) {
+    return { x: (pos.x - camX) * tilePx, y: (pos.y - camY) * tilePx };
+  }
+  function worldMarker(ctx, x, y, tilePx, color, label) {
+    var r = Math.max(6, tilePx * 0.34);
+    ctx.save();
+    ctx.fillStyle = 'rgba(3,5,9,.88)';
+    ctx.beginPath();
+    ctx.arc(x + 1, y + 1, r + 1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = color;
+    ctx.strokeStyle = 'rgba(255,255,255,.92)';
+    ctx.lineWidth = Math.max(1, tilePx * 0.055);
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#061018';
+    ctx.font = 'bold ' + Math.max(6, tilePx * (label.length > 1 ? 0.24 : 0.34)) + 'px monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, x, y + 0.5);
+    ctx.restore();
+  }
+  function rgba(rgb, alpha) {
+    return 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + alpha + ')';
+  }
+
+  function renderPlay(ctx, W, H, game, state) {
+    var world = game.world;
+    var tilePx = state.tilePx || 22;
+    var viewW = W / tilePx;
+    var viewH = H / tilePx;
+    var camX = clamp(state.camX == null ? state.x - viewW / 2 : state.camX, 0, Math.max(0, world.width - viewW));
+    var camY = clamp(state.camY == null ? state.y - viewH / 2 : state.camY, 0, Math.max(0, world.height - viewH));
+    state.camX = camX;
+    state.camY = camY;
+    var x0 = Math.max(0, Math.floor(camX) - 1);
+    var y0 = Math.max(0, Math.floor(camY) - 1);
+    var x1 = Math.min(world.width - 1, Math.ceil(camX + viewW) + 1);
+    var y1 = Math.min(world.height - 1, Math.ceil(camY + viewH) + 1);
+    var tints = GENRE_BIOME_TINTS[game.story.genre] || GENRE_BIOME_TINTS.fantasy;
+    var biomeKeys = global.WorldLab ? global.WorldLab.biomes.map(function (b) { return b.key; }) : [];
+
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = '#05070c';
+    ctx.fillRect(0, 0, W, H);
+    for (var y = y0; y <= y1; y++) {
+      for (var x = x0; x <= x1; x++) {
+        var idx = y * world.width + x;
+        var sx = Math.floor((x - camX) * tilePx);
+        var sy = Math.floor((y - camY) * tilePx);
+        var tex = global.BiomeLab.textureFor(world, world.terrain[idx], x, y);
+        ctx.drawImage(tex, sx, sy, Math.ceil(tilePx) + 1, Math.ceil(tilePx) + 1);
+        var key = biomeKeys[world.regions[idx]];
+        var tint = tints[key];
+        if (tint) {
+          ctx.fillStyle = rgba(tint, tint[3] * 0.72);
+          ctx.fillRect(sx, sy, Math.ceil(tilePx) + 1, Math.ceil(tilePx) + 1);
+        }
+      }
+    }
+    var wash = game.story.genre === 'dark-fantasy' ? 'rgba(30,16,54,.16)' :
+      game.story.genre === 'sci-fi' ? 'rgba(0,120,170,.09)' :
+      game.story.genre === 'polar' ? 'rgba(125,75,22,.1)' : 'rgba(70,190,80,.045)';
+    ctx.fillStyle = wash;
+    ctx.fillRect(0, 0, W, H);
+
+    function spos(pos) { return screenPosForCamera(pos, camX, camY, tilePx); }
+    var mainPts = game.placements.main.map(spos);
+    line(ctx, mainPts, '#f2cf73', false);
+    game.placements.sides.forEach(function (side) {
+      var pts = side.steps.map(spos);
+      line(ctx, pts, side.letter === 'A' ? '#74d7ff' : side.letter === 'B' ? '#ff83c7' : side.letter === 'C' ? '#8fe3a7' : '#ef8f6b', true);
+    });
+    game.placements.main.forEach(function (pos, i) {
+      var q = spos(pos);
+      if (q.x < -tilePx || q.y < -tilePx || q.x > W + tilePx || q.y > H + tilePx) return;
+      var isStart = i === 0;
+      var isEnd = i === game.placements.main.length - 1;
+      worldMarker(ctx, q.x, q.y, tilePx, isStart ? '#71dc91' : isEnd ? '#ef5b51' : '#f2cf73', isStart ? 'S' : isEnd ? 'F' : String(pos.index));
+    });
+    game.placements.sides.forEach(function (side) {
+      var color = side.letter === 'A' ? '#74d7ff' : side.letter === 'B' ? '#ff83c7' : side.letter === 'C' ? '#8fe3a7' : '#ef8f6b';
+      side.steps.forEach(function (pos) {
+        var q = spos(pos);
+        if (q.x < -tilePx || q.y < -tilePx || q.x > W + tilePx || q.y > H + tilePx) return;
+        worldMarker(ctx, q.x, q.y, tilePx, color, side.letter + pos.index);
+      });
+    });
+
+    var px = (state.x - camX) * tilePx;
+    var py = (state.y - camY) * tilePx;
+    var bob = Math.sin((state.walkTime || 0) * 12) * tilePx * 0.035;
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,.34)';
+    ctx.beginPath();
+    ctx.ellipse(px, py + tilePx * 0.27, tilePx * 0.24, tilePx * 0.09, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.translate(px, py + bob);
+    ctx.fillStyle = state.outfit || '#f2cf73';
+    ctx.strokeStyle = '#071018';
+    ctx.lineWidth = Math.max(1, tilePx * 0.055);
+    ctx.beginPath();
+    ctx.roundRect(-tilePx * 0.2, -tilePx * 0.12, tilePx * 0.4, tilePx * 0.42, tilePx * 0.08);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#f2c99d';
+    ctx.beginPath();
+    ctx.arc(0, -tilePx * 0.27, tilePx * 0.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#151820';
+    var eyeX = state.dirX ? state.dirX * tilePx * 0.055 : 0;
+    var eyeY = state.dirY > 0 ? tilePx * 0.025 : 0;
+    ctx.fillRect(-tilePx * 0.075 + eyeX, -tilePx * 0.3 + eyeY, tilePx * 0.04, tilePx * 0.04);
+    ctx.fillRect(tilePx * 0.04 + eyeX, -tilePx * 0.3 + eyeY, tilePx * 0.04, tilePx * 0.04);
+    ctx.restore();
+
+    ctx.fillStyle = 'rgba(4,7,12,.68)';
+    ctx.fillRect(10, 10, 232, 27);
+    ctx.fillStyle = '#f2cf73';
+    ctx.font = '11px monospace';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('PLAYTEST · WASD / arrows / drag · ' + Math.round(state.x) + ',' + Math.round(state.y), 18, 24);
+    ctx.restore();
+  }
+
   function serialize(game) {
     return {
       version: game.version,
@@ -537,6 +668,7 @@
     biomeTints: GENRE_BIOME_TINTS,
     gradeCanvas: gradeCanvas,
     renderGame: renderGame,
+    renderPlay: renderPlay,
     serialize: serialize,
     version: '1.0'
   };
