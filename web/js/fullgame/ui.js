@@ -32,9 +32,6 @@
     ctx.imageSmoothingEnabled = false;
     window.FullGameLab.renderGame(ctx, w, h, game);
   }
-  function solidTile(type) {
-    return type === 'water' || type === 'vegetation' || type === 'stone' || type === 'dungeonWall' || type === 'houseWall' || type === 'houseRoof';
-  }
   function collides(world, x, y) {
     var r = 0.22;
     var points = [
@@ -45,7 +42,6 @@
       var tx = Math.floor(points[i][0]);
       var ty = Math.floor(points[i][1]);
       if (tx < 0 || ty < 0 || tx >= world.width || ty >= world.height) return true;
-      if (solidTile(world.terrain[ty * world.width + tx])) return true;
     }
     return false;
   }

@@ -421,8 +421,7 @@ game.world;                      // generated WorldLab map
 The drawer edits the genre, world size, number of main/side steps and dungeon/village integration
 mode, then exports the complete serializable JSON for agents. **Playtest** switches the preview to
 a zoomed player-scale camera: hold WASD/arrow keys or drag/hold a direction on touch to walk the
-small character through the much larger tilemap, with basic collision against water, trees, rocks,
-walls and roofs. Nearby quest markers reveal their objective in-game. Data dependencies are the
+small character through the much larger tilemap, with no terrain collision: every block can be crossed for fast testing. Nearby quest markers reveal their objective in-game. Data dependencies are the
 WorldLab dependency chain plus `web/js/fullgame/fullgame.js`.
 
 ## Noise
