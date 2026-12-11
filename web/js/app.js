@@ -303,10 +303,10 @@
 
   /* ----------------------------------------------------------- views --- */
   function setView(name) {
-    state.view = name === 'voxel' ? 'voxel' : name === '3d' ? '3d' : name === 'algo' ? 'algo' : name === 'shaders' ? 'shaders' : name === 'icons' ? 'icons' : name === 'mobs' ? 'mobs' : name === 'dungeons' ? 'dungeons' : name === 'particles' ? 'particles' : name === 'transitions' ? 'transitions' : '2d';
+    state.view = name === 'leveldesign' ? 'leveldesign' : name === 'dungeons' ? 'leveldesign' : name === 'voxel' ? 'voxel' : name === '3d' ? '3d' : name === 'algo' ? 'algo' : name === 'shaders' ? 'shaders' : name === 'icons' ? 'icons' : name === 'mobs' ? 'mobs' : name === 'particles' ? 'particles' : name === 'transitions' ? 'transitions' : '2d';
     var transitions = state.view === 'transitions';
     var particles = state.view === 'particles';
-    var dungeons = state.view === 'dungeons';
+    var leveldesign = state.view === 'leveldesign';
     var voxel = state.view === 'voxel';
     var three = state.view === '3d';
     var algo = state.view === 'algo';
@@ -315,7 +315,7 @@
     var mobs = state.view === 'mobs';
     document.body.classList.toggle('view-transitions', transitions);
     document.body.classList.toggle('view-particles', particles);
-    document.body.classList.toggle('view-dungeons', dungeons);
+    document.body.classList.toggle('view-leveldesign', leveldesign);
     document.body.classList.toggle('view-voxel', voxel);
     document.body.classList.toggle('view-3d', three);
     document.body.classList.toggle('view-algo', algo);
@@ -328,7 +328,7 @@
     var particlesView = $('#particles-view');
     if (particlesView) particlesView.hidden = !particles;
     var dungeonsView = $('#dungeons-view');
-    if (dungeonsView) dungeonsView.hidden = !dungeons;
+    if (dungeonsView) dungeonsView.hidden = !leveldesign;
     var voxelView = $('#voxel-view');
     if (voxelView) voxelView.hidden = !voxel;
     var propsView = $('#props-view');
@@ -353,12 +353,12 @@
     var navParticles = $('#nav-particles');
     var navDungeons = $('#nav-dungeons');
     if (nav2d) {
-      nav2d.classList.toggle('is-active', !transitions && !particles && !dungeons && !voxel && !three && !algo && !shaders && !icons && !mobs);
-      if (transitions || particles || dungeons || voxel || three || algo || shaders || icons || mobs) nav2d.removeAttribute('aria-current'); else nav2d.setAttribute('aria-current', 'page');
+      nav2d.classList.toggle('is-active', !transitions && !particles && !leveldesign && !voxel && !three && !algo && !shaders && !icons && !mobs);
+      if (transitions || particles || leveldesign || voxel || three || algo || shaders || icons || mobs) nav2d.removeAttribute('aria-current'); else nav2d.setAttribute('aria-current', 'page');
     }
     if (navTransitions) navTransitions.classList.toggle('is-active', transitions);
     if (navParticles) navParticles.classList.toggle('is-active', particles);
-    if (navDungeons) navDungeons.classList.toggle('is-active', dungeons);
+    if (navDungeons) navDungeons.classList.toggle('is-active', leveldesign);
     if (navVox) navVox.classList.toggle('is-active', voxel);
     if (nav3d) nav3d.classList.toggle('is-active', three);
     if (navAlgo) navAlgo.classList.toggle('is-active', algo);
@@ -366,10 +366,10 @@
     if (navIcons) navIcons.classList.toggle('is-active', icons);
     if (navMobs) navMobs.classList.toggle('is-active', mobs);
 
-    if (dungeons) {
-      $('#view-title').textContent = 'Dungeons';
-      $('#view-sub').textContent = 'Seeded 2D dungeon tilemaps using the square voxel sprites — ice, lava, forest, desert, crypt and swamp themes.';
-      $('#rail-note').textContent = (window.DungeonsLabUI ? DungeonsLabUI.count() : 0) + ' themes · Donjon 2D · tilemaps';
+    if (leveldesign) {
+      $('#view-title').textContent = 'Level design';
+      $('#view-sub').textContent = 'Seeded 2D level tilemaps — dungeon layouts and full-map biomes using the square voxel sprites.';
+      $('#rail-note').textContent = (window.LevelDesignUI ? LevelDesignUI.count() : 0) + ' maps · Donjon 2D + biomes';
       players.forEach(function (p) { p.pause(); });
       if (window.VoxelLab) window.VoxelLab.setActive(false);
       if (window.PropsLab) window.PropsLab.setActive(false);
@@ -471,8 +471,8 @@
     }
     if (window.TransitionsLabUI) window.TransitionsLabUI.setActive(transitions);
     if (window.ParticlesLabUI) window.ParticlesLabUI.setActive(particles);
-    if (window.DungeonsLabUI) window.DungeonsLabUI.setActive(dungeons);
-    var hash = dungeons ? '#/dungeons' : particles ? '#/particles' : transitions ? '#/transitions' : voxel ? '#/voxel' : three ? '#/3d' : algo ? '#/algo' : shaders ? '#/shaders' : icons ? '#/icons' : mobs ? '#/mobs' : '#/';
+    if (window.LevelDesignUI) window.LevelDesignUI.setActive(leveldesign);
+    var hash = leveldesign ? '#/level-design' : particles ? '#/particles' : transitions ? '#/transitions' : voxel ? '#/voxel' : three ? '#/3d' : algo ? '#/algo' : shaders ? '#/shaders' : icons ? '#/icons' : mobs ? '#/mobs' : '#/';
     if (location.hash !== hash) history.replaceState(null, '', hash);
   }
 
@@ -1090,7 +1090,7 @@
   var navParticlesBtn = $('#nav-particles');
   if (navParticlesBtn) navParticlesBtn.addEventListener('click', function () { setView('particles'); });
   var navDungeonsBtn = $('#nav-dungeons');
-  if (navDungeonsBtn) navDungeonsBtn.addEventListener('click', function () { setView('dungeons'); });
+  if (navDungeonsBtn) navDungeonsBtn.addEventListener('click', function () { setView('leveldesign'); });
   var nav3dBtn = $('#nav-3d');
   if (nav3dBtn) nav3dBtn.addEventListener('click', function () { setView('3d'); });
   if (navVox) navVox.addEventListener('click', function () { setView('voxel'); });
@@ -1281,7 +1281,7 @@
     var ptcount = $('#nav-particles-count');
     if (ptcount && window.ParticlesLabUI) ptcount.textContent = String(ParticlesLabUI.count());
     var dgcount = $('#nav-dungeons-count');
-    if (dgcount && window.DungeonsLabUI) dgcount.textContent = String(DungeonsLabUI.count());
+    if (dgcount && window.LevelDesignUI) dgcount.textContent = String(LevelDesignUI.count());
     var vcount = $('#nav-voxel-count');
     if (vcount && window.VOXEL_MANIFEST && VOXEL_MANIFEST.blocks) vcount.textContent = VOXEL_MANIFEST.blocks.length;
     var acount = $('#nav-algo-count');
@@ -1296,7 +1296,8 @@
     if (mcount && window.MobsLab) mcount.textContent = String(MobsLab.count());
     updateHashFromURL();
     if (location.hash === '#/3d') setView('3d');
-    else if (location.hash === '#/dungeons') setView('dungeons');
+    else if (location.hash === '#/level-design') setView('leveldesign');
+    else if (location.hash === '#/dungeons') setView('leveldesign');
     else if (location.hash === '#/particles') setView('particles');
     else if (location.hash === '#/transitions') setView('transitions');
     else if (location.hash === '#/voxel') setView('voxel');

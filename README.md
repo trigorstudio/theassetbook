@@ -41,7 +41,7 @@ runs from `file://` as long as the folder layout is preserved.
   2–4 per tier). Drag cards to reorder or move them between tiers; the dice rerolls and the download
   icon exports the arrangement as `assetbook-levels.json`.
 - Live canvas previews driven by a single rAF; only visible cards animate.
-- Tabs: **2D effects**, **Transitions**, **Particles**, **Dungeons**, **Voxels & sprites**, **3D props**,
+- Tabs: **2D effects**, **Transitions**, **Particles**, **Level design**, **Voxels & sprites**, **3D props**,
   **Algorithms**, **Shaders**, **Icons** and **Mobs** (10 enemies + 10 bosses).
 - Detail drawer: speed, two-colour palette, background, loop, hit count, spread, damage text,
   SFX toggle, integration snippet, deep link `#/fx/<id>`. Status effects add a Full / Start / Loop /
@@ -60,6 +60,7 @@ assets/effects/2d/
     <slug>.js              # implementation
 web/js/particles/           # JSON-driven particle engine, procedural sprites and UI
 web/js/dungeons/            # themed 2D dungeon tilemaps, built on the dungeon graph algorithm
+web/js/biomes/              # full-map biome generation: Perlin terrain, Voronoi zones, connected POIs
 web/js/algos/              # algorithm playground (noise, maze, dungeon, WFC)
 web/                       # the gallery (static, no framework)
   js/core.js               # stage, palette, player, impact schedule
@@ -227,18 +228,14 @@ so a preset scales from a small card to a full game scene. Copy
 `update`/`draw` once per frame. The drawer also exposes copyable JSON config and an integration
 snippet, plus controls for sprite, colours, curves, motion and emission.
 
-## Dungeons
+## Level design
 
-The **Dungeons** tab (`#/dungeons`) starts with the **Donjon 2D** category: six seeded
-tilemap themes rendered with the square voxel sprites already present in the library —
-**Ice Dungeon**, **Lava Dungeon**, **Forest Dungeon**, **Desert Dungeon**, **Ancient Crypt**
-and **Swamp Dungeon**.
-
-Every map reuses the graph-based dungeon algorithm from the Algorithms tab and always
-contains exactly one **entrance**, one **boss room** and one **treasure room**. The entrance
-door carries a green arrow icon, the boss room a skull and the treasure room a chest. Cards
-open a drawer with room count, corridor width, seed/reroll, fullscreen, copyable tilemap JSON
-and an integration snippet.
+The **Level design** tab (`#/level-design`, legacy `#/dungeons`) groups seeded square-tile
+maps for game levels. **Donjon 2D** contains six dungeon themes rendered with the voxel
+sprites already present in the library — **Ice Dungeon**, **Lava Dungeon**, **Forest Dungeon**,
+**Desert Dungeon**, **Ancient Crypt** and **Swamp Dungeon**. Every dungeon reuses the
+graph-based dungeon algorithm and always contains exactly one entrance, one boss room and
+one treasure room, each marked with an icon.
 
 ```js
 const dungeon = DungeonLab.generate('lava-dungeon', 4202, {
@@ -246,15 +243,36 @@ const dungeon = DungeonLab.generate('lava-dungeon', 4202, {
   corridor: 1
 });
 
-// dungeon.tiles[y][x], interpreted with dungeon.legend:
+// dungeon.tiles[y][x]:
 // 0 void · 1 floor · 2 corridor · 3 door · 4 entrance · 5 boss · 6 treasure · 7 wall
 ```
 
-`DungeonLab.serialize(dungeon)` returns a compact JSON object with `width`, `height`,
-`tiles`, room rectangles/types and door coordinates. Coordinates are grid cells, so agents
-can pathfind, spawn encounters or convert the map to another engine without inspecting the
-rendering code. `web/js/dungeons/dungeons.js` owns themes, rendering and serialization;
-`web/js/algos/dungeon.js` owns the underlying room/corridor graph.
+`DungeonLab.serialize(dungeon)` returns `width`, `height`, `tiles`, room rectangles/types
+and door coordinates. `web/js/dungeons/dungeons.js` owns dungeon themes, rendering and
+serialization; `web/js/algos/dungeon.js` owns the underlying room/corridor graph.
+
+The **Biomes** category contains five complete 256×256 default maps — **Plains Biome**,
+**Desert Biome**, **Forest Biome**, **Snow Biome** and **Swamp Biome**. Terrain elevation
+and moisture come from Perlin/FBM noise; points of interest define Voronoi zones and are
+connected by cost-based paths. Local POI stamps create groves, ruins, camps, villages,
+stone circles and desert oases. Size, POI count, path width and seed are adjustable.
+
+```js
+const biome = BiomeLab.generate('plains-biome', 7101, {
+  size: 256,
+  poi: 7,
+  pathWidth: 2
+});
+
+// biome.tiles[y * biome.width + x]:
+// 0 water · 1 grass · 2 dirt · 3 path · 4 vegetation · 5 stone
+// 6 sand · 7 snow · 8 mud · 9 poi · 10 ice · 11 clay
+// biome.zones uses the same indexing for the nearest-POI Voronoi zone.
+```
+
+`BiomeLab.serialize(biome)` returns the flat tile grid, terrain labels, POI positions/types,
+graph edges, path cells and Voronoi zone indices. `web/js/biomes/biomes.js` owns biome themes,
+generation, rendering and serialization.
 
 ## Voxels & sprites
 

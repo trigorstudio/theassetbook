@@ -69,21 +69,38 @@ UI : `web/js/particles/ui.js`.
   `speed`, `size`) pour scaler avec le canvas. `ParticleLab.serializeConfig(config)` nettoie
   les paramètres copiables.
 
-## Donjons
+## Level design
 
-Onglet `#/dungeons`, catégorie actuelle **Donjon 2D**. Moteur :
-`web/js/dungeons/dungeons.js` (`window.DungeonLab`), UI : `web/js/dungeons/ui.js`.
+Onglet `#/level-design` (alias legacy `#/dungeons`). UI commune : `web/js/dungeons/ui.js`
+(`window.LevelDesignUI`).
+
+### Donjon 2D
+
+Moteur : `web/js/dungeons/dungeons.js` (`window.DungeonLab`).
 
 - 6 thèmes : `ice-dungeon`, `lava-dungeon`, `forest-dungeon`, `desert-dungeon`,
   `crypt-dungeon`, `swamp-dungeon`.
 - Chaque carte réutilise `window.ALGO.dungeonGenerate` (`web/js/algos/dungeon.js`) et garantit
   exactement une salle `entrance`, une salle `boss` et une salle `treasure`.
-- L’entrée est marquée par une icône flèche verte sur sa porte, le boss par un crâne,
-  le trésor par un coffre.
 - Contrat : `DungeonLab.generate(themeId, seed, { rooms, corridor })` puis
   `DungeonLab.serialize(map)`.
 - `tiles[y][x]` : `0 void`, `1 floor`, `2 corridor`, `3 door`, `4 entrance`, `5 boss`,
   `6 treasure`, `7 wall`. Les coordonnées sont des cases de grille.
+
+### Biomes
+
+Moteur : `web/js/biomes/biomes.js` (`window.BiomeLab`).
+
+- 5 cartes complètes : `plains-biome`, `desert-biome`, `forest-biome`, `snow-biome`,
+  `swamp-biome`.
+- Terrain par Perlin/FBM noise, zones de Voronoi par point d’intérêt le plus proche, chemins
+  A* reliant les POI, ponts automatiques sur l’eau/glace.
+- Contrat : `BiomeLab.generate(themeId, seed, { size, poi, pathWidth })` puis
+  `BiomeLab.serialize(map)`. Taille par défaut 256×256, paramétrable.
+- `tiles[y * width + x]` : `0 water`, `1 grass`, `2 dirt`, `3 path`, `4 vegetation`,
+  `5 stone`, `6 sand`, `7 snow`, `8 mud`, `9 poi`, `10 ice`, `11 clay`.
+- `zones` utilise le même indexage plat pour la zone de Voronoi ; `pois`, `edges` et
+  `pathCells` décrivent le réseau de points d’intérêt.
 
 ## Props 3D (GLB)
 

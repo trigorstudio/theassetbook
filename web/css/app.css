@@ -1454,13 +1454,13 @@ body.view-particles .modeswitch { display: none !important; }
 .dungeon-card .card__stage { background: #070a10; }
 .dungeon-card canvas { width: 100%; height: auto; display: block; image-rendering: pixelated; }
 .dungeon-drawer canvas { image-rendering: pixelated; }
-body.view-dungeons .resultbar,
-body.view-dungeons #grid,
-body.view-dungeons #empty,
-body.view-dungeons .search,
-body.view-dungeons .leveler,
-body.view-dungeons #motion,
-body.view-dungeons .modeswitch { display: none !important; }
+body.view-leveldesign .resultbar,
+body.view-leveldesign #grid,
+body.view-leveldesign #empty,
+body.view-leveldesign .search,
+body.view-leveldesign .leveler,
+body.view-leveldesign #motion,
+body.view-leveldesign .modeswitch { display: none !important; }
 .dungeon-controls {
   display: grid;
   grid-template-columns: 1fr 1fr;
