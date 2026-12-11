@@ -173,19 +173,45 @@
       mainSteps: 6,
       sideQuests: 3,
       sideSteps: 2,
-      dungeonMode: 'entrances'
+      dungeonMode: 'entrances',
+      regionScale: 3.2,
+      noiseA: 'fbm-noise',
+      noiseB: 'voronoi-cells',
+      noiseMix: 24,
+      poi: 12,
+      pathWidth: 2,
+      enclosure: 65,
+      water: 45,
+      dungeonCount: 3,
+      villageCount: 2,
+      weights: { plains: 32, desert: 18, forest: 25, snow: 12, swamp: 13 }
     };
   }
   function paramsIn(params) {
     var d = defaults();
     var p = params || {};
+    var weights = {};
+    Object.keys(d.weights).forEach(function (key) {
+      weights[key] = clamp(Math.round(p.weights && p.weights[key] != null ? p.weights[key] : d.weights[key]), 0, 100);
+    });
     return {
       genre: GENRES.some(function (g) { return g.id === p.genre; }) ? p.genre : d.genre,
-      worldSize: clamp(Math.round(p.worldSize || d.worldSize), 128, 224),
+      worldSize: clamp(Math.round(p.worldSize || d.worldSize), 128, 256),
       mainSteps: clamp(Math.round(p.mainSteps || d.mainSteps), 4, 8),
       sideQuests: clamp(Math.round(p.sideQuests == null ? d.sideQuests : p.sideQuests), 1, 4),
       sideSteps: clamp(Math.round(p.sideSteps || d.sideSteps), 2, 3),
-      dungeonMode: p.dungeonMode === 'integrated' ? 'integrated' : 'entrances'
+      dungeonMode: p.dungeonMode === 'integrated' ? 'integrated' : 'entrances',
+      regionScale: clamp(Number(p.regionScale || d.regionScale), 1.5, 7),
+      noiseA: p.noiseA || d.noiseA,
+      noiseB: p.noiseB || d.noiseB,
+      noiseMix: clamp(Math.round(p.noiseMix == null ? d.noiseMix : p.noiseMix), 0, 100),
+      poi: clamp(Math.round(p.poi || d.poi), 4, 12),
+      pathWidth: clamp(Math.round(p.pathWidth || d.pathWidth), 1, 3),
+      enclosure: clamp(Math.round(p.enclosure == null ? d.enclosure : p.enclosure), 0, 100),
+      water: clamp(Math.round(p.water == null ? d.water : p.water), 0, 100),
+      dungeonCount: clamp(Math.round(p.dungeonCount || d.dungeonCount), 1, 4),
+      villageCount: clamp(Math.round(p.villageCount == null ? d.villageCount : p.villageCount), 1, 3),
+      weights: weights
     };
   }
   function genreById(id) {
@@ -360,9 +386,17 @@
     var actualSeed = seed == null ? 42001 : seed;
     var worldParams = global.WorldLab.defaults();
     worldParams.size = p.worldSize;
-    worldParams.poi = 12;
-    worldParams.dungeonCount = 3;
-    worldParams.villageCount = 2;
+    worldParams.poi = p.poi;
+    worldParams.pathWidth = p.pathWidth;
+    worldParams.enclosure = p.enclosure;
+    worldParams.water = p.water;
+    worldParams.regionScale = p.regionScale;
+    worldParams.noiseA = p.noiseA;
+    worldParams.noiseB = p.noiseB;
+    worldParams.noiseMix = p.noiseMix;
+    worldParams.weights = p.weights;
+    worldParams.dungeonCount = p.dungeonCount;
+    worldParams.villageCount = p.villageCount;
     worldParams.dungeonMode = p.dungeonMode;
     var world = global.WorldLab.generate(actualSeed + 17, worldParams);
     var story = generateStory(actualSeed, p);
@@ -496,6 +530,36 @@
     for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
     ctx.stroke();
     ctx.restore();
+  }
+
+  function cohesionCanvas(ctx, W, H, world, strength) {
+    if (!world || !world.regions) return;
+    var scale = Math.min((W - 16) / world.width, (H - 16) / world.height);
+    var ox = (W - world.width * scale) / 2;
+    var oy = (H - world.height * scale) / 2;
+    var biomeKeys = global.WorldLab ? global.WorldLab.biomes.map(function (b) { return b.key; }) : [];
+    var img = ctx.getImageData(0, 0, W, H);
+    var d = img.data;
+    for (var i = 0; i < d.length; i += 4) {
+      var px = (i / 4) % W;
+      var py = Math.floor((i / 4) / W);
+      var tx = Math.floor((px - ox) / scale);
+      var ty = Math.floor((py - oy) / scale);
+      if (tx < 0 || ty < 0 || tx >= world.width || ty >= world.height) continue;
+      var key = biomeKeys[world.regions[ty * world.width + tx]];
+      if (!key) continue;
+      var base = biomeColor(key);
+      d[i] = d[i] * (1 - strength) + base[0] * strength;
+      d[i + 1] = d[i + 1] * (1 - strength) + base[1] * strength;
+      d[i + 2] = d[i + 2] * (1 - strength) + base[2] * strength;
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  function renderWorld(ctx, W, H, game) {
+    global.WorldLab.renderMap(ctx, W, H, game.world);
+    cohesionCanvas(ctx, W, H, game.world, 0.24);
+    drawBiomeEdges(ctx, W, H, game.world, null);
   }
 
   function renderGame(ctx, W, H, game) {
@@ -634,7 +698,8 @@
     var y0 = Math.max(0, Math.floor(camY) - 1);
     var x1 = Math.min(world.width - 1, Math.ceil(camX + viewW) + 1);
     var y1 = Math.min(world.height - 1, Math.ceil(camY + viewH) + 1);
-    var tints = GENRE_BIOME_TINTS[game.story.genre] || GENRE_BIOME_TINTS.fantasy;
+    var rawWorld = !!(state && state.hideQuests);
+    var tints = rawWorld ? {} : GENRE_BIOME_TINTS[game.story.genre] || GENRE_BIOME_TINTS.fantasy;
     var biomeKeys = global.WorldLab ? global.WorldLab.biomes.map(function (b) { return b.key; }) : [];
 
     ctx.save();
@@ -663,32 +728,36 @@
     var wash = game.story.genre === 'dark-fantasy' ? 'rgba(30,16,54,.16)' :
       game.story.genre === 'sci-fi' ? 'rgba(0,120,170,.09)' :
       game.story.genre === 'polar' ? 'rgba(125,75,22,.1)' : 'rgba(70,190,80,.045)';
-    ctx.fillStyle = wash;
-    ctx.fillRect(0, 0, W, H);
+    if (!rawWorld) {
+      ctx.fillStyle = wash;
+      ctx.fillRect(0, 0, W, H);
+    }
     drawBiomeEdges(ctx, W, H, world, { camX: camX, camY: camY, tilePx: tilePx });
 
     function spos(pos) { return screenPosForCamera(pos, camX, camY, tilePx); }
-    var mainPts = game.placements.main.map(spos);
-    line(ctx, mainPts, '#f2cf73', false);
-    game.placements.sides.forEach(function (side) {
-      var pts = side.steps.map(spos);
-      line(ctx, pts, side.letter === 'A' ? '#74d7ff' : side.letter === 'B' ? '#ff83c7' : side.letter === 'C' ? '#8fe3a7' : '#ef8f6b', true);
-    });
-    game.placements.main.forEach(function (pos, i) {
-      var q = spos(pos);
-      if (q.x < -tilePx || q.y < -tilePx || q.x > W + tilePx || q.y > H + tilePx) return;
-      var isStart = i === 0;
-      var isEnd = i === game.placements.main.length - 1;
-      worldMarker(ctx, q.x, q.y, tilePx, isStart ? '#71dc91' : isEnd ? '#ef5b51' : '#f2cf73', isStart ? 'S' : isEnd ? 'F' : String(pos.index));
-    });
-    game.placements.sides.forEach(function (side) {
-      var color = side.letter === 'A' ? '#74d7ff' : side.letter === 'B' ? '#ff83c7' : side.letter === 'C' ? '#8fe3a7' : '#ef8f6b';
-      side.steps.forEach(function (pos) {
+    if (!rawWorld) {
+      var mainPts = game.placements.main.map(spos);
+      line(ctx, mainPts, '#f2cf73', false);
+      game.placements.sides.forEach(function (side) {
+        var pts = side.steps.map(spos);
+        line(ctx, pts, side.letter === 'A' ? '#74d7ff' : side.letter === 'B' ? '#ff83c7' : side.letter === 'C' ? '#8fe3a7' : '#ef8f6b', true);
+      });
+      game.placements.main.forEach(function (pos, i) {
         var q = spos(pos);
         if (q.x < -tilePx || q.y < -tilePx || q.x > W + tilePx || q.y > H + tilePx) return;
-        worldMarker(ctx, q.x, q.y, tilePx, color, side.letter + pos.index);
+        var isStart = i === 0;
+        var isEnd = i === game.placements.main.length - 1;
+        worldMarker(ctx, q.x, q.y, tilePx, isStart ? '#71dc91' : isEnd ? '#ef5b51' : '#f2cf73', isStart ? 'S' : isEnd ? 'F' : String(pos.index));
       });
-    });
+      game.placements.sides.forEach(function (side) {
+        var color = side.letter === 'A' ? '#74d7ff' : side.letter === 'B' ? '#ff83c7' : side.letter === 'C' ? '#8fe3a7' : '#ef8f6b';
+        side.steps.forEach(function (pos) {
+          var q = spos(pos);
+          if (q.x < -tilePx || q.y < -tilePx || q.x > W + tilePx || q.y > H + tilePx) return;
+          worldMarker(ctx, q.x, q.y, tilePx, color, side.letter + pos.index);
+        });
+      });
+    }
 
     var px = (state.x - camX) * tilePx;
     var py = (state.y - camY) * tilePx;
@@ -750,6 +819,8 @@
     biomeColor: biomeColor,
     drawBiomeEdges: drawBiomeEdges,
     gradeCanvas: gradeCanvas,
+    cohesionCanvas: cohesionCanvas,
+    renderWorld: renderWorld,
     renderGame: renderGame,
     renderPlay: renderPlay,
     serialize: serialize,

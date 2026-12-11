@@ -42,7 +42,7 @@ runs from `file://` as long as the folder layout is preserved.
   icon exports the arrangement as `assetbook-levels.json`.
 - Live canvas previews driven by a single rAF; only visible cards animate.
 - Tabs: **2D effects**, **Transitions**, **Particles**, **Level design**, **Voxels & sprites**, **3D props**,
-  **Algorithms**, **Noise**, **World**, **Full Game**, **Shaders**, **Icons** and **Mobs** (10 enemies + 10 bosses).
+  **Algorithms**, **Noise**, **Full World**, **Shaders**, **Icons** and **Mobs** (10 enemies + 10 bosses).
 - Detail drawer: speed, two-colour palette, background, loop, hit count, spread, damage text,
   SFX toggle, integration snippet, deep link `#/fx/<id>`. Status effects add a Full / Start / Loop /
   End preview picker.
@@ -357,15 +357,19 @@ perspective-correct, texture-mapped, z-buffered software rasterizer on Canvas 2D
 no three.js, no dependency. Cards show a three-quarter render; the drawer adds orbit, zoom, turntable and fullscreen,
 plus a **Download .glb** button (built from the embedded GLB, so it also works offline).
 
-## World
+## Full World
 
-The **World** tab (`#/world`) is a single large procedural world card. It paints a global
-multi-biome region mask algorithmically — like the Composer, but driven by climate noise — then
-fills each region with the matching biome terrain, POIs and paths. Two actions sit on the card:
-**Regen** keeps the current seed, while **Regen + seed** rolls a new one.
+The **Full World** tab (`#/full-world`) is a single large procedural world card with two display
+modes. **World** shows the raw multi-biome tilemap; **Lore** overlays a seeded story with a
+randomized multi-step main quest, shorter side quests, player start, endgame location and every
+quest-step position. **Generate** keeps the current seed, while **Generate + seed** rolls a new one.
+
+The world region mask is painted algorithmically by climate noise, then filled with matching biome
+terrain, POIs, paths, dungeons and villages. Biome presence sliders are percentages and are
+renormalized so the total stays 100%.
 
 ```js
-const params = WorldLab.defaults();
+const params = FullGameLab.defaults();
 params.weights = { plains: 32, desert: 18, forest: 25, snow: 12, swamp: 13 }; // always 100%
 params.noiseA = 'fbm-noise';
 params.noiseB = 'voronoi-cells';
@@ -373,42 +377,25 @@ params.noiseMix = 24; // 0 = noiseA only, 100 = noiseB only, between = combo
 params.dungeonMode = 'entrances'; // or 'integrated'
 params.dungeonCount = 3;
 params.villageCount = 2;
+params.genre = 'sci-fi';
+params.mainSteps = 6;
+params.sideQuests = 3;
+params.sideSteps = 2;
 
-const world = WorldLab.generate(9201, params);
+const game = FullGameLab.generate(42001, params);
 ```
 
-`world.regions` is the generated biome-region mask, `world.world.coverage` the effective biome
-percentages, `world.world.dungeons` the dungeon placements and `world.world.villages` the village
-placements. In `entrances` mode each placement is a small portal structure whose `target` points to
-a separate seeded dungeon or village map, like classic Diablo teleport entrances. In `integrated`
+`game.world.regions` is the biome-region mask and `game.world.world.coverage` the effective biome
+percentages. In `entrances` mode dungeon/village placements are small portal structures whose
+`target` points to separate seeded maps, like classic Diablo teleport entrances. In `integrated`
 mode compact dungeon layouts and generated villages are stamped directly into the open-world
-tilemap; dungeons export entrance/boss/treasure markers and villages export building counts/plots.
+tilemap.
 
-Dependencies for data generation: `web/js/algos/core.js`, `web/js/algos/dungeon.js`,
-`web/js/dungeons/dungeons.js`, `web/js/biomes/biomes.js`, `web/js/noise/noise.js`,
-`web/js/villages/villages.js` and `web/js/world/world.js`.
-
-## Full Game
-
-The **Full Game** tab (`#/full-game`) is a first-pass game scenario generator projected onto the
-World tilemap. It creates a seeded story with a randomized multi-step main quest, shorter side
-quests, a player start, an endgame location, and the position of every quest step. The main route
-is drawn as a gold line; side quests use dashed coloured lines and lettered markers (`A1`, `B2`…).
-
-Supported scenario types are **Fantasy**, **Dark Fantasy**, **Science Fiction** and **Polar / Noir**.
-Each genre has its own quest grammar and world colour grade — fantasy is brighter and more saturated, dark fantasy darker and desaturated, sci-fi cooler, polar/noir warmer and more contrasted. — legendary creatures and magic crystals in fantasy, hunts,
-cursed altars and imprisoned witnesses in dark fantasy, hacking/terraforming/first contact in
-science fiction, investigations and witness protection in polar/noir.
+Lore mode supports **Fantasy**, **Dark Fantasy**, **Science Fiction** and **Polar / Noir**, each
+with its own quest grammar and world colour grade. The main route is gold; side quests use dashed
+coloured lines and lettered markers (`A1`, `B2`…).
 
 ```js
-const game = FullGameLab.generate(42001, {
-  genre: 'sci-fi',
-  mainSteps: 6,
-  sideQuests: 3,
-  sideSteps: 2,
-  dungeonMode: 'entrances'
-});
-
 game.story.mainQuest.steps;      // titles, objectives, step types
 game.story.sideQuests;           // shorter jobs with rewards
 game.placements.playerStart;     // x/y + nearest POI id
@@ -418,11 +405,13 @@ game.placements.sides;           // giver + objective positions
 game.world;                      // generated WorldLab map
 ```
 
-The drawer edits the genre, world size, number of main/side steps and dungeon/village integration
-mode, then exports the complete serializable JSON for agents. **Playtest** switches the preview to
-a zoomed player-scale camera: hold WASD/arrow keys or drag/hold a direction on touch to walk the
-small character through the much larger tilemap, with no terrain collision: every block can be crossed for fast testing. Nearby quest markers reveal their objective in-game. Data dependencies are the
-WorldLab dependency chain plus `web/js/fullgame/fullgame.js`.
+**Playtest** switches the preview to a zoomed player-scale camera in either mode: hold WASD/arrow
+keys or drag/hold a direction on touch to walk the small character through the much larger tilemap,
+with no terrain collision. Nearby quest markers reveal their objective in Lore mode.
+
+Dependencies for data generation: `web/js/algos/core.js`, `web/js/algos/dungeon.js`,
+`web/js/dungeons/dungeons.js`, `web/js/biomes/biomes.js`, `web/js/noise/noise.js`,
+`web/js/villages/villages.js`, `web/js/world/world.js` and `web/js/fullgame/fullgame.js`.
 
 ## Noise
 

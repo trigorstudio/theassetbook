@@ -46,12 +46,8 @@
         <span class="nav__name"><i class="dot" style="--c:#c99bff"></i><span data-i18n="nav.leveldesign">Level design</span></span>
         <span class="nav__count" id="nav-dungeons-count">0</span>
       </button>
-      <button class="nav__item" type="button" id="nav-world">
-        <span class="nav__name"><i class="dot" style="--c:#f2cf73"></i><span data-i18n="nav.world">World</span></span>
-        <span class="nav__count" id="nav-world-count">0</span>
-      </button>
       <button class="nav__item" type="button" id="nav-fullgame">
-        <span class="nav__name"><i class="dot" style="--c:#ef8f6b"></i><span data-i18n="nav.fullgame">Full Game</span></span>
+        <span class="nav__name"><i class="dot" style="--c:#ef8f6b"></i><span data-i18n="nav.fullgame">Full World</span></span>
         <span class="nav__count" id="nav-fullgame-count">0</span>
       </button>
       <button class="nav__item" type="button" id="nav-voxel">
@@ -186,13 +182,6 @@
         </div>
       </div>
       <div class="dungeons-themes" id="dungeons-grid"></div>
-    </section>
-
-    <section class="props" id="world-view" hidden>
-      <div class="props__bar">
-        <p class="mono dim" id="world-count">—</p>
-      </div>
-      <div class="world-grid" id="world-grid"></div>
     </section>
 
     <section class="props" id="fullgame-view" hidden>
@@ -676,74 +665,18 @@
   </div>
 </aside>
 
-<div class="scrim" id="wscrim" hidden></div>
-
-<aside class="drawer voxel-drawer world-drawer" id="worlddrawer" aria-hidden="true" aria-labelledby="w-name" tabindex="-1">
-  <div class="drawer__top">
-    <span class="mono">WORLD MAP</span>
-    <div class="drawer__nav">
-      <button class="icon-btn" id="w-close" type="button" aria-label="Close" title="Close (Esc)">✕</button>
-    </div>
-  </div>
-
-  <div class="drawer__preview">
-    <canvas id="w-canvas" width="960" height="540" aria-label="World map preview"></canvas>
-    <div class="drawer__hud"><span id="w-stats">seed —</span></div>
-    <button class="icon-btn fullbtn" id="w-full" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button>
-  </div>
-  <div class="drawer-quick-actions">
-    <button class="btn btn--sm" id="w-quick-regen" type="button">Regen</button>
-    <button class="btn btn--primary btn--sm" id="w-quick-reseed" type="button">Regen + seed</button>
-  </div>
-
-  <div class="drawer__body">
-    <div class="drawer__heading"><h2 id="w-name">World Map</h2></div>
-    <p class="mono dim">world-map</p>
-    <p class="drawer__desc">A global multi-biome map painted by noise-driven climate regions, then filled with biome terrain, dungeon sites and village systems.</p>
-    <p class="card__tags"><span>multi-biome</span><span>noise regions</span><span>100% weights</span></p>
-
-    <div id="w-params"></div>
-    <div class="world-legend" id="w-legend"></div>
-
-    <div class="ctl">
-      <span>Seed</span>
-      <div class="seedrow">
-        <input id="w-seed-input" type="number" value="9201" aria-label="Seed">
-      </div>
-    </div>
-
-    <div class="drawer__actions">
-      <button class="btn btn--primary" id="w-copy-json" type="button">Copy JSON</button>
-      <button class="btn" id="w-download" type="button">Download JSON</button>
-    </div>
-
-    <details class="code">
-      <summary>World JSON for agents</summary>
-      <pre><code id="w-json"></code></pre>
-    </details>
-
-    <details class="code">
-      <summary>Use it in a game</summary>
-      <pre><code id="w-code"></code></pre>
-      <button class="btn btn--sm" id="w-copy-code" type="button">Copy code</button>
-    </details>
-
-    <p class="drawer__path mono">web/js/world/world.js</p>
-  </div>
-</aside>
-
 <div class="scrim" id="fgscrim" hidden></div>
 
 <aside class="drawer voxel-drawer world-drawer fullgame-drawer" id="fullgamedrawer" aria-hidden="true" aria-labelledby="fg-name" tabindex="-1">
   <div class="drawer__top">
-    <span class="mono">FULL GAME</span>
+    <span class="mono">FULL WORLD</span>
     <div class="drawer__nav">
       <button class="icon-btn" id="fg-close" type="button" aria-label="Close" title="Close (Esc)">✕</button>
     </div>
   </div>
 
   <div class="drawer__preview">
-    <canvas id="fg-canvas" width="960" height="540" tabindex="0" aria-label="Full game map preview"></canvas>
+    <canvas id="fg-canvas" width="960" height="540" tabindex="0" aria-label="Full world map preview"></canvas>
     <div class="drawer__hud"><span id="fg-stats">seed —</span></div>
     <div class="fullgame-objective" id="fg-play-objective" hidden></div>
     <button class="icon-btn fullbtn" id="fg-full" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button>
@@ -755,9 +688,9 @@
   </div>
 
   <div class="drawer__body">
-    <div class="drawer__heading"><h2 id="fg-name">Full Game Story</h2></div>
-    <p class="mono dim">full-game</p>
-    <p class="drawer__desc" id="fg-desc">A seeded main quest and side quests projected onto a generated world map.</p>
+    <div class="drawer__heading"><h2 id="fg-name">Full World</h2></div>
+    <p class="mono dim">full-world</p>
+    <p class="drawer__desc" id="fg-desc">A seeded multi-biome world with a raw World mode and a Lore mode for quests.</p>
     <p class="card__tags"><span>quest graph</span><span>world map</span><span>agent JSON</span></p>
 
     <div id="fg-params"></div>
@@ -776,7 +709,7 @@
     </div>
 
     <details class="code">
-      <summary>Full game JSON for agents</summary>
+      <summary>Full world JSON for agents</summary>
       <pre><code id="fg-json"></code></pre>
     </details>
 
@@ -1310,7 +1243,6 @@
 <script src="js/noise/ui.js"></script>
 <script src="js/villages/villages.js"></script>
 <script src="js/world/world.js"></script>
-<script src="js/world/ui.js"></script>
 <script src="js/fullgame/fullgame.js"></script>
 <script src="js/fullgame/ui.js"></script>
 <script src="js/app.js?v=6"></script>

@@ -303,7 +303,7 @@
 
   /* ----------------------------------------------------------- views --- */
   function setView(name) {
-    state.view = name === 'leveldesign' ? 'leveldesign' : name === 'dungeons' ? 'leveldesign' : name === 'fullgame' ? 'fullgame' : name === 'world' ? 'world' : name === 'voxel' ? 'voxel' : name === '3d' ? '3d' : name === 'algo' ? 'algo' : name === 'noise' ? 'noise' : name === 'shaders' ? 'shaders' : name === 'icons' ? 'icons' : name === 'mobs' ? 'mobs' : name === 'particles' ? 'particles' : name === 'transitions' ? 'transitions' : '2d';
+    state.view = name === 'leveldesign' ? 'leveldesign' : name === 'dungeons' ? 'leveldesign' : (name === 'fullgame' || name === 'fullworld' || name === 'world') ? 'fullgame' : name === 'voxel' ? 'voxel' : name === '3d' ? '3d' : name === 'algo' ? 'algo' : name === 'noise' ? 'noise' : name === 'shaders' ? 'shaders' : name === 'icons' ? 'icons' : name === 'mobs' ? 'mobs' : name === 'particles' ? 'particles' : name === 'transitions' ? 'transitions' : '2d';
     var transitions = state.view === 'transitions';
     var particles = state.view === 'particles';
     var leveldesign = state.view === 'leveldesign';
@@ -407,9 +407,9 @@
       if (window.IconsLab) window.IconsLab.setActive(false);
       if (window.MobsLab) window.MobsLab.setActive(false);
     } else if (fullgame) {
-      $('#view-title').textContent = 'Full Game';
-      $('#view-sub').textContent = 'A seeded story game sheet — main quest, side quests and every step projected onto a generated world map.';
-      $('#rail-note').textContent = '1 story map · ' + (window.FullGameLab ? FullGameLab.genres.length : 0) + ' scenario genres';
+      $('#view-title').textContent = 'Full World';
+      $('#view-sub').textContent = 'A seeded multi-biome world with two display modes — raw World terrain or Lore with main and side quests projected onto the map.';
+      $('#rail-note').textContent = '1 world map · raw / lore · ' + (window.FullGameLab ? FullGameLab.genres.length : 0) + ' scenario genres';
       players.forEach(function (p) { p.pause(); });
       if (window.VoxelLab) window.VoxelLab.setActive(false);
       if (window.PropsLab) window.PropsLab.setActive(false);
@@ -526,7 +526,7 @@
     if (window.NoiseLabUI) window.NoiseLabUI.setActive(noise);
     if (window.WorldLabUI) window.WorldLabUI.setActive(world);
     if (window.FullGameLabUI) window.FullGameLabUI.setActive(fullgame);
-    var hash = leveldesign ? '#/level-design' : fullgame ? '#/full-game' : world ? '#/world' : particles ? '#/particles' : transitions ? '#/transitions' : voxel ? '#/voxel' : three ? '#/3d' : algo ? '#/algo' : noise ? '#/noise' : shaders ? '#/shaders' : icons ? '#/icons' : mobs ? '#/mobs' : '#/';
+    var hash = leveldesign ? '#/level-design' : fullgame ? '#/full-world' : world ? '#/full-world' : particles ? '#/particles' : transitions ? '#/transitions' : voxel ? '#/voxel' : three ? '#/3d' : algo ? '#/algo' : noise ? '#/noise' : shaders ? '#/shaders' : icons ? '#/icons' : mobs ? '#/mobs' : '#/';
     if (location.hash !== hash) history.replaceState(null, '', hash);
   }
 
@@ -1363,8 +1363,9 @@
     updateHashFromURL();
     if (location.hash === '#/3d') setView('3d');
     else if (location.hash === '#/level-design') setView('leveldesign');
-    else if (location.hash === '#/world') setView('world');
+    else if (location.hash === '#/world') setView('fullgame');
     else if (location.hash === '#/full-game') setView('fullgame');
+    else if (location.hash === '#/full-world') setView('fullgame');
     else if (location.hash === '#/dungeons') setView('leveldesign');
     else if (location.hash === '#/particles') setView('particles');
     else if (location.hash === '#/transitions') setView('transitions');

@@ -112,54 +112,37 @@ Moteur : `web/js/biomes/biomes.js` (`window.BiomeLab`).
 - `zones` utilise le même indexage plat pour la zone de Voronoi ; `pois`, `edges` et
   `pathCells` décrivent le réseau de points d’intérêt.
 
-## World
+## Full World
 
-Onglet `#/world`. Moteur : `web/js/world/world.js` (`window.WorldLab`), UI : `web/js/world/ui.js`.
+Onglet `#/full-world`. Moteur monde : `web/js/world/world.js` (`window.WorldLab`), moteur lore :
+`web/js/fullgame/fullgame.js` (`window.FullGameLab`), UI fusionnée : `web/js/fullgame/ui.js`.
 
-- Une seule grande carte de monde multi-biomes. **Regen** régénère avec la seed courante ;
-  **Regen + seed** change la seed puis régénère.
+- Une seule grande carte avec toggle **World / Lore**. `World` affiche le monde brut sans quêtes ;
+  `Lore` affiche l’histoire, les routes et les marqueurs de quêtes. Les anciens liens `#/world` et
+  `#/full-game` redirigent vers cette vue fusionnée.
+- Paramètres monde : `weights` contient `plains`, `desert`, `forest`, `snow`, `swamp` en
+  pourcentages, renormalisés à 100 % ; `noiseA`, `noiseB`, `noiseMix`, `regionScale`, `worldSize`,
+  `poi`, `pathWidth`, `enclosure`, `water`, `dungeonCount`, `villageCount`, `dungeonMode`.
 - La mask de régions est dessinée par algorithme : bruit climatique (`noiseA`), second bruit
-  (`noiseB`) et `noiseMix` (`0` = A seul, `100` = B seul, entre les deux = combo). Les types
-  disponibles viennent de `NoiseLab` (`fbm-noise`, `simplex-noise`, `perlin-noise`, `ridged-noise`,
-  `domain-warp`, `worley-noise`, `voronoi-cells`).
-- `weights` contient `plains`, `desert`, `forest`, `snow`, `swamp` en pourcentages. L’UI
-  renormalise automatiquement les autres sliders pour garder un total de 100 %. La couverture
-  réelle exportée dans `world.world.coverage` suit ces quotas.
-- Contrat : `WorldLab.generate(seed, params)` puis `WorldLab.serialize(world)`.
-  `world.regions` est la mask de biomes, `world.regionLegend` la liste des ids, `world.tiles`
-  la tilemap plate, `world.pois`/`edges`/`pathCells` le réseau de chemins.
-- `dungeonMode: 'entrances'` pose de petites structures-portails sur la carte et exporte
-  `world.world.dungeons[].target = { type:'dungeon-map', theme, seed, params }` pour téléporter
-  vers un donjon séparé, plus `world.world.villages[].target = { type:'village-map', biome, seed,
-  params }` pour entrer dans une map de village séparée. `dungeonMode: 'integrated'` incruste
-  de vrais layouts de donjons et les villages générés dans la tilemap open-world ; les donjons
-  exportent leurs bornes + marqueurs entrance/boss/treasure et les villages leurs bornes,
-  centre, biome et nombre de bâtiments.
-- Villages : `web/js/villages/villages.js` (`window.VillageLab`).
-  `VillageLab.generate(seed, { size, houses, biome })` produit routes, plaza, maisons avec portes,
-  fermes et arbres ; `VillageLab.serialize(map)` exporte `tiles`, `terrain`, `buildings`, `plaza`, `entrance`.
-- Dépendances données : `algos/core.js`, `algos/dungeon.js`, `dungeons/dungeons.js`,
-  `biomes/biomes.js`, `noise/noise.js`, `villages/villages.js`, `world/world.js`.
-
-## Full Game
-
-Onglet `#/full-game`. Moteur : `web/js/fullgame/fullgame.js` (`window.FullGameLab`), UI :
-`web/js/fullgame/ui.js`.
-
-- Génère une petite histoire seedée avec quête principale multi-étapes, quêtes secondaires plus
-  courtes, début du joueur, fin du jeu et positions de chaque étape sur une `WorldLab` map.
-- Genres : `fantasy`, `dark-fantasy`, `sci-fi`, `polar`. Chaque genre possède une grammaire de
-  quêtes différente et une colorimétrie de monde dédiée (`FullGameLab.genreGrades`) (créatures légendaires, cristaux, chasses sombres, rescues, hacking,
-  terraforming, investigations, protection de témoin…).
-- Contrat : `FullGameLab.generate(seed, params)` renvoie `{ story, placements, world }`.
-  `story.mainQuest.steps` contient `{ index, type, title, objective }` ; `story.sideQuests[]`
+  (`noiseB`) et `noiseMix` (`0` = A seul, `100` = B seul, entre les deux = combo).
+- `dungeonMode: 'entrances'` pose des portails qui exportent `target` vers des maps séparées de
+  donjon/village ; `dungeonMode: 'integrated'` incruste donjons et villages directement dans la
+  tilemap open-world.
+- Contrat unique : `FullGameLab.generate(seed, params)` renvoie `{ story, placements, world }`.
+  Pour le monde brut, utiliser `FullGameLab.renderWorld(ctx,w,h,game)` et/ou
+  `WorldLab.serialize(game.world)`. Pour le lore, utiliser `FullGameLab.renderGame(...)` et
+  `FullGameLab.serialize(game)`.
+- `story.mainQuest.steps` contient `{ index, type, title, objective }` ; `story.sideQuests[]`
   contient lettre, résumé, récompense et étapes. `placements.playerStart`, `placements.endGame`,
-  `placements.main[]` et `placements.sides[]` exposent `x`, `y` et `poi` pour poser le contenu.
-- `FullGameLab.renderGame(ctx, w, h, game)` dessine la map complète + routes de quêtes ;
-  `FullGameLab.renderPlay(ctx, w, h, game, state)` dessine la caméra playtest zoomée suivant
-  `state.x/y/camX/camY` ; `FullGameLab.serialize(game)` exporte le JSON complet pour agents.
-- Playtest UI : WASD/flèches ou drag tactile maintenu pour déplacer le petit personnage ; aucune collision
-  de terrain : tous les blocs peuvent être traversés pour tester rapidement.
+  `placements.main[]` et `placements.sides[]` exposent `x`, `y` et `poi`.
+- Genres lore : `fantasy`, `dark-fantasy`, `sci-fi`, `polar`, chacun avec grammaire et
+  colorimétrie dédiées.
+- `FullGameLab.renderPlay(ctx,w,h,game,state)` dessine la caméra playtest zoomée. Mettre
+  `state.hideQuests = true` en mode World pour masquer routes/marqueurs/objectifs. Playtest UI :
+  WASD/flèches ou drag tactile maintenu ; aucune collision de terrain.
+- Dépendances données : `algos/core.js`, `algos/dungeon.js`, `dungeons/dungeons.js`,
+  `biomes/biomes.js`, `noise/noise.js`, `villages/villages.js`, `world/world.js`,
+  `fullgame/fullgame.js`.
 
 ## Props 3D (GLB)
 
