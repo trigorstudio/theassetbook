@@ -42,7 +42,7 @@ runs from `file://` as long as the folder layout is preserved.
   icon exports the arrangement as `assetbook-levels.json`.
 - Live canvas previews driven by a single rAF; only visible cards animate.
 - Tabs: **2D effects**, **Transitions**, **Particles**, **Level design**, **Voxels & sprites**, **3D props**,
-  **Algorithms**, **Shaders**, **Icons** and **Mobs** (10 enemies + 10 bosses).
+  **Algorithms**, **Noise**, **Shaders**, **Icons** and **Mobs** (10 enemies + 10 bosses).
 - Detail drawer: speed, two-colour palette, background, loop, hit count, spread, damage text,
   SFX toggle, integration snippet, deep link `#/fx/<id>`. Status effects add a Full / Start / Loop /
   End preview picker.
@@ -62,6 +62,7 @@ web/js/particles/           # JSON-driven particle engine, procedural sprites an
 web/js/dungeons/            # themed 2D dungeon tilemaps, built on the dungeon graph algorithm
 web/js/biomes/              # full-map biome generation: Perlin terrain, Voronoi zones, connected POIs
 web/js/algos/              # algorithm playground (noise, maze, dungeon, WFC)
+web/js/noise/               # seeded noise field library: Perlin, Simplex, fBm, Voronoi and UI
 web/                       # the gallery (static, no framework)
   js/core.js               # stage, palette, player, impact schedule
   js/app.js                # UI
@@ -353,6 +354,24 @@ The site renders the props with `web/js/glb.js`: a ~350-line GLB parser plus a
 perspective-correct, texture-mapped, z-buffered software rasterizer on Canvas 2D — no WebGL,
 no three.js, no dependency. Cards show a three-quarter render; the drawer adds orbit, zoom, turntable and fullscreen,
 plus a **Download .glb** button (built from the embedded GLB, so it also works offline).
+
+## Noise
+
+The **Noise** tab (`#/noise`) exposes 11 seeded noise fields used in game development:
+Perlin, Simplex, value noise, fractal Brownian motion, billow, ridged multifractal,
+Worley F1, Voronoi cells, Voronoi F2−F1 cracks, domain-warped fBm and white noise.
+Cards render deterministic previews; the drawer edits scale, octaves, gain, lacunarity,
+contrast, posterization, palette, inversion and seed, then copies/downloads a serializable
+JSON config.
+
+Runtime contract:
+
+```js
+const value = NoiseLab.sample('fbm-noise', u, v, config.params, config.seed); // [0,1]
+NoiseLab.render(ctx, width, height, NoiseLab.byId('fbm-noise'), config.params, config.seed);
+```
+
+`web/js/noise/noise.js` is dependency-free; `web/js/noise/ui.js` only powers the gallery.
 
 ## Algorithms
 

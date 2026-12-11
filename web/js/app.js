@@ -303,13 +303,14 @@
 
   /* ----------------------------------------------------------- views --- */
   function setView(name) {
-    state.view = name === 'leveldesign' ? 'leveldesign' : name === 'dungeons' ? 'leveldesign' : name === 'voxel' ? 'voxel' : name === '3d' ? '3d' : name === 'algo' ? 'algo' : name === 'shaders' ? 'shaders' : name === 'icons' ? 'icons' : name === 'mobs' ? 'mobs' : name === 'particles' ? 'particles' : name === 'transitions' ? 'transitions' : '2d';
+    state.view = name === 'leveldesign' ? 'leveldesign' : name === 'dungeons' ? 'leveldesign' : name === 'voxel' ? 'voxel' : name === '3d' ? '3d' : name === 'algo' ? 'algo' : name === 'noise' ? 'noise' : name === 'shaders' ? 'shaders' : name === 'icons' ? 'icons' : name === 'mobs' ? 'mobs' : name === 'particles' ? 'particles' : name === 'transitions' ? 'transitions' : '2d';
     var transitions = state.view === 'transitions';
     var particles = state.view === 'particles';
     var leveldesign = state.view === 'leveldesign';
     var voxel = state.view === 'voxel';
     var three = state.view === '3d';
     var algo = state.view === 'algo';
+    var noise = state.view === 'noise';
     var shaders = state.view === 'shaders';
     var icons = state.view === 'icons';
     var mobs = state.view === 'mobs';
@@ -319,6 +320,7 @@
     document.body.classList.toggle('view-voxel', voxel);
     document.body.classList.toggle('view-3d', three);
     document.body.classList.toggle('view-algo', algo);
+    document.body.classList.toggle('view-noise', noise);
     document.body.classList.toggle('view-shaders', shaders);
     document.body.classList.toggle('view-icons', icons);
     document.body.classList.toggle('view-mobs', mobs);
@@ -335,6 +337,8 @@
     if (propsView) propsView.hidden = !three;
     var algoView = $('#algo-view');
     if (algoView) algoView.hidden = !algo;
+    var noiseView = $('#noise-view');
+    if (noiseView) noiseView.hidden = !noise;
     var shaderView = $('#shader-view');
     if (shaderView) shaderView.hidden = !shaders;
     var iconsView = $('#icons-view');
@@ -346,6 +350,7 @@
     var navVox = $('#nav-voxel');
     var nav3d = $('#nav-3d');
     var navAlgo = $('#nav-algo');
+    var navNoise = $('#nav-noise');
     var navShaders = $('#nav-shaders');
     var navIcons = $('#nav-icons');
     var navMobs = $('#nav-mobs');
@@ -353,8 +358,8 @@
     var navParticles = $('#nav-particles');
     var navDungeons = $('#nav-dungeons');
     if (nav2d) {
-      nav2d.classList.toggle('is-active', !transitions && !particles && !leveldesign && !voxel && !three && !algo && !shaders && !icons && !mobs);
-      if (transitions || particles || leveldesign || voxel || three || algo || shaders || icons || mobs) nav2d.removeAttribute('aria-current'); else nav2d.setAttribute('aria-current', 'page');
+      nav2d.classList.toggle('is-active', !transitions && !particles && !leveldesign && !voxel && !three && !algo && !noise && !shaders && !icons && !mobs);
+      if (transitions || particles || leveldesign || voxel || three || algo || noise || shaders || icons || mobs) nav2d.removeAttribute('aria-current'); else nav2d.setAttribute('aria-current', 'page');
     }
     if (navTransitions) navTransitions.classList.toggle('is-active', transitions);
     if (navParticles) navParticles.classList.toggle('is-active', particles);
@@ -362,6 +367,7 @@
     if (navVox) navVox.classList.toggle('is-active', voxel);
     if (nav3d) nav3d.classList.toggle('is-active', three);
     if (navAlgo) navAlgo.classList.toggle('is-active', algo);
+    if (navNoise) navNoise.classList.toggle('is-active', noise);
     if (navShaders) navShaders.classList.toggle('is-active', shaders);
     if (navIcons) navIcons.classList.toggle('is-active', icons);
     if (navMobs) navMobs.classList.toggle('is-active', mobs);
@@ -428,6 +434,17 @@
       if (window.PropsLab) window.PropsLab.setActive(false);
       if (window.ShaderLab) window.ShaderLab.setActive(false);
       if (window.AlgoLab) window.AlgoLab.setActive(true);
+    } else if (noise) {
+      $('#view-title').textContent = 'Noise';
+      $('#view-sub').textContent = 'Seeded game-development noise fields — Perlin, Simplex, fBm, ridged, Voronoi, domain warp and more.';
+      $('#rail-note').textContent = (window.NoiseLabUI ? NoiseLabUI.count() : 0) + ' noise fields · seeded · JSON';
+      players.forEach(function (p) { p.pause(); });
+      if (window.VoxelLab) window.VoxelLab.setActive(false);
+      if (window.PropsLab) window.PropsLab.setActive(false);
+      if (window.AlgoLab) window.AlgoLab.setActive(false);
+      if (window.ShaderLab) window.ShaderLab.setActive(false);
+      if (window.IconsLab) window.IconsLab.setActive(false);
+      if (window.MobsLab) window.MobsLab.setActive(false);
     } else if (shaders) {
       $('#view-title').textContent = 'Shaders';
       $('#view-sub').textContent = 'Animated Canvas 2D shaders — water, clouds, terrain, toon, cel, PBR, lava and hologram.';
@@ -472,7 +489,8 @@
     if (window.TransitionsLabUI) window.TransitionsLabUI.setActive(transitions);
     if (window.ParticlesLabUI) window.ParticlesLabUI.setActive(particles);
     if (window.LevelDesignUI) window.LevelDesignUI.setActive(leveldesign);
-    var hash = leveldesign ? '#/level-design' : particles ? '#/particles' : transitions ? '#/transitions' : voxel ? '#/voxel' : three ? '#/3d' : algo ? '#/algo' : shaders ? '#/shaders' : icons ? '#/icons' : mobs ? '#/mobs' : '#/';
+    if (window.NoiseLabUI) window.NoiseLabUI.setActive(noise);
+    var hash = leveldesign ? '#/level-design' : particles ? '#/particles' : transitions ? '#/transitions' : voxel ? '#/voxel' : three ? '#/3d' : algo ? '#/algo' : noise ? '#/noise' : shaders ? '#/shaders' : icons ? '#/icons' : mobs ? '#/mobs' : '#/';
     if (location.hash !== hash) history.replaceState(null, '', hash);
   }
 
@@ -1096,6 +1114,8 @@
   if (navVox) navVox.addEventListener('click', function () { setView('voxel'); });
   var navAlgoBtn = $('#nav-algo');
   if (navAlgoBtn) navAlgoBtn.addEventListener('click', function () { setView('algo'); });
+  var navNoiseBtn = $('#nav-noise');
+  if (navNoiseBtn) navNoiseBtn.addEventListener('click', function () { setView('noise'); });
   var navShadersBtn = $('#nav-shaders');
   if (navShadersBtn) navShadersBtn.addEventListener('click', function () { setView('shaders'); });
   var navIconsBtn = $('#nav-icons');
@@ -1286,6 +1306,8 @@
     if (vcount && window.VOXEL_MANIFEST && VOXEL_MANIFEST.blocks) vcount.textContent = VOXEL_MANIFEST.blocks.length;
     var acount = $('#nav-algo-count');
     if (acount && window.ALGO) acount.textContent = String(ALGO.types.length);
+    var ncount = $('#nav-noise-count');
+    if (ncount && window.NoiseLabUI) ncount.textContent = String(NoiseLabUI.count());
     var pnav = $('#nav-3d-count');
     if (pnav && window.PROP3D_MANIFEST && PROP3D_MANIFEST.stats) pnav.textContent = String(PROP3D_MANIFEST.stats.props);
     var shcount = $('#nav-shaders-count');
@@ -1302,6 +1324,7 @@
     else if (location.hash === '#/transitions') setView('transitions');
     else if (location.hash === '#/voxel') setView('voxel');
     else if (location.hash === '#/algo') setView('algo');
+    else if (location.hash === '#/noise') setView('noise');
     else if (location.hash === '#/shaders') setView('shaders');
     else if (location.hash === '#/icons') setView('icons');
     else if (location.hash === '#/mobs') setView('mobs');

@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="dark">
 <link rel="preload" href="../assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/app.css?v=3">
+<link rel="stylesheet" href="css/app.css?v=4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0c10'/%3E%3Cpath d='M16 5l8 11-8 11-8-11z' fill='none' stroke='%23e7c37d' stroke-width='2'/%3E%3Cpath d='M16 11l4 5-4 5-4-5z' fill='%23e7c37d'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -57,6 +57,10 @@
       <button class="nav__item" type="button" id="nav-algo">
         <span class="nav__name"><i class="dot" style="--c:#9db8ff"></i><span data-i18n="nav.algo">Algorithms</span></span>
         <span class="nav__count" id="nav-algo-count">0</span>
+      </button>
+      <button class="nav__item" type="button" id="nav-noise">
+        <span class="nav__name"><i class="dot" style="--c:#8fe3a7"></i><span data-i18n="nav.noise">Noise</span></span>
+        <span class="nav__count" id="nav-noise-count">0</span>
       </button>
       <button class="nav__item" type="button" id="nav-shaders">
         <span class="nav__name"><i class="dot" style="--c:#8fd6ff"></i><span data-i18n="nav.shaders">Shaders</span></span>
@@ -218,6 +222,13 @@
         <p class="mono dim" id="algo-count">—</p>
       </div>
       <div class="algo-grid" id="algo-grid"></div>
+    </section>
+
+    <section class="props" id="noise-view" hidden>
+      <div class="props__bar">
+        <p class="mono dim" id="noise-count">—</p>
+      </div>
+      <div class="algo-grid" id="noise-grid"></div>
     </section>
 
     <section class="props" id="props-view" hidden>
@@ -636,6 +647,60 @@
     </details>
 
     <p class="drawer__path mono" id="dg-path">web/js/dungeons/dungeons.js</p>
+  </div>
+</aside>
+
+<div class="scrim" id="nscrim" hidden></div>
+
+<aside class="drawer voxel-drawer noise-drawer" id="noisedrawer" aria-hidden="true" aria-labelledby="n-name" tabindex="-1">
+  <div class="drawer__top">
+    <span class="mono">NOISE FIELD</span>
+    <div class="drawer__nav">
+      <button class="icon-btn" id="n-prev" type="button" aria-label="Previous noise" title="Previous (←)">←</button>
+      <button class="icon-btn" id="n-next" type="button" aria-label="Next noise" title="Next (→)">→</button>
+      <button class="icon-btn" id="n-close" type="button" aria-label="Close" title="Close (Esc)">✕</button>
+    </div>
+  </div>
+
+  <div class="drawer__preview">
+    <canvas id="n-canvas" width="960" height="540" aria-label="Noise preview"></canvas>
+    <div class="drawer__hud"><span id="n-stats">seed —</span></div>
+    <button class="icon-btn fullbtn" id="n-full" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button>
+  </div>
+
+  <div class="drawer__body">
+    <div class="drawer__heading"><h2 id="n-name">—</h2></div>
+    <p class="mono dim" id="n-id">—</p>
+    <p class="drawer__desc" id="n-desc"></p>
+    <p class="card__tags" id="n-tags"></p>
+
+    <div id="n-params"></div>
+
+    <div class="ctl">
+      <span>Seed</span>
+      <div class="seedrow">
+        <input id="n-seed-input" type="number" value="1337" aria-label="Seed">
+        <button class="btn btn--sm" id="n-reroll" type="button">Reroll</button>
+      </div>
+    </div>
+
+    <div class="drawer__actions">
+      <button class="btn btn--primary" id="n-copy-json" type="button">Copy JSON</button>
+      <button class="btn" id="n-download" type="button">Download JSON</button>
+    </div>
+
+    <details class="code">
+      <summary>Noise JSON for agents</summary>
+      <pre><code id="n-json"></code></pre>
+    </details>
+
+    <details class="code">
+      <summary>Use it in a game</summary>
+      <pre><code id="n-code"></code></pre>
+      <button class="btn btn--sm" id="n-copy-code" type="button">Copy code</button>
+    </details>
+
+    <p class="drawer__path mono">web/js/noise/noise.js</p>
   </div>
 </aside>
 
@@ -1095,7 +1160,9 @@
 <script src="data/manifest.js"></script>
 <script src="data/props3d.js"></script>
 <script src="data/voxels.js"></script>
-<script src="js/app.js?v=3"></script>
+<script src="js/noise/noise.js"></script>
+<script src="js/noise/ui.js"></script>
+<script src="js/app.js?v=4"></script>
 <script src="js/voxel.js"></script>
 <script type="module" src="js/voxel3d.js"></script>
 <script type="module" src="js/leveldesign3d.js"></script>

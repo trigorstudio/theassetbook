@@ -120,6 +120,22 @@ Moteur : `web/js/biomes/biomes.js` (`window.BiomeLab`).
   `town` (house, car, streetlamp, bench).
 - Régénération : `blender --background --python tools/build_props.py` puis `node tools/build.mjs`.
 
+## Noise
+
+Onglet `#/noise`. Moteur autonome : `web/js/noise/noise.js` (`window.NoiseLab`),
+UI : `web/js/noise/ui.js`.
+
+- 11 champs seedés : `perlin-noise`, `simplex-noise`, `value-noise`, `fbm-noise`,
+  `billow-noise`, `ridged-noise`, `worley-noise`, `voronoi-cells`, `voronoi-cracks`,
+  `domain-warp`, `white-noise`.
+- Paramètres communs : `scale`, `contrast`, `posterize`, `palette`, `invert`. Les fractales
+  ajoutent `octaves`, `gain`, `lacunarity` ; les variantes peuvent ajouter `sharpness`/`strength`.
+- Contrat agent : `NoiseLab.sample(typeId, u, v, params, seed)` renvoie une valeur `[0,1]`.
+  Les coordonnées `u/v` sont des coordonnées noise-space continues, pas des pixels.
+- Rendu canvas : `NoiseLab.render(ctx, w, h, NoiseLab.byId(typeId), params, seed)`.
+- Config sérialisable : `NoiseLab.serialize(type, params, seed)` ; copiable/téléchargeable
+  depuis le drawer.
+
 ## Algorithmes
 
 Onglet `#/algo`, rendu avec les textures voxel (`window.VoxelLab.face(id, side)`).

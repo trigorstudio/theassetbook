@@ -1,0 +1,349 @@
+/* ASSET BOOK · Noise Lab
+   Seeded 2D noise functions used in game development. Data-first and dependency-free. */
+(function () {
+  'use strict';
+
+  var NOISE = window.NoiseLab = window.NoiseLab || { types: [] };
+  NOISE.register = function (type) { NOISE.types.push(type); };
+  NOISE.byId = function (id) {
+    for (var i = 0; i < NOISE.types.length; i++) if (NOISE.types[i].id === id) return NOISE.types[i];
+    return null;
+  };
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function fade(t) { return t * t * t * (t * (t * 6 - 15) + 10); }
+
+  function hash2(seed, x, y) {
+    var h = (seed >>> 0) ^ Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  }
+
+  function permTable(seed) {
+    var p = [];
+    for (var i = 0; i < 256; i++) p[i] = i;
+    var s = seed >>> 0;
+    function rnd() {
+      s += 0x6D2B79F5;
+      var r = Math.imul(s ^ (s >>> 15), 1 | s);
+      r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+      return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+    }
+    for (var j = 255; j > 0; j--) {
+      var k = (rnd() * (j + 1)) | 0;
+      var tmp = p[j]; p[j] = p[k]; p[k] = tmp;
+    }
+    var out = new Uint8Array(512);
+    for (var m = 0; m < 512; m++) out[m] = p[m & 255];
+    return out;
+  }
+
+  function grad2(h, x, y) {
+    switch (h & 3) {
+      case 0: return x + y;
+      case 1: return -x + y;
+      case 2: return x - y;
+      default: return -x - y;
+    }
+  }
+
+  function makePerlin(seed) {
+    var p = permTable(seed);
+    return function perlin(x, y) {
+      var xi = Math.floor(x), yi = Math.floor(y);
+      var xf = x - xi, yf = y - yi;
+      var X = xi & 255, Y = yi & 255;
+      var u = fade(xf), v = fade(yf);
+      var aa = p[p[X] + Y], ab = p[p[X] + Y + 1];
+      var ba = p[p[X + 1] + Y], bb = p[p[X + 1] + Y + 1];
+      var x1 = lerp(grad2(aa, xf, yf), grad2(ba, xf - 1, yf), u);
+      var x2 = lerp(grad2(ab, xf, yf - 1), grad2(bb, xf - 1, yf - 1), u);
+      return lerp(x1, x2, v);
+    };
+  }
+
+  var simplexCache = {};
+  function makeSimplex(seed) {
+    seed = seed >>> 0;
+    if (simplexCache[seed]) return simplexCache[seed];
+    var perm = permTable(seed);
+    var grad = [
+      [1, 1], [-1, 1], [1, -1], [-1, -1],
+      [1, 0], [-1, 0], [0, 1], [0, -1]
+    ];
+    var F2 = 0.5 * (Math.sqrt(3) - 1);
+    var G2 = (3 - Math.sqrt(3)) / 6;
+    function simplex(xin, yin) {
+      var s = (xin + yin) * F2;
+      var i = Math.floor(xin + s), j = Math.floor(yin + s);
+      var t = (i + j) * G2;
+      var x0 = xin - (i - t), y0 = yin - (j - t);
+      var i1 = x0 > y0 ? 1 : 0, j1 = x0 > y0 ? 0 : 1;
+      var x1 = x0 - i1 + G2, y1 = y0 - j1 + G2;
+      var x2 = x0 - 1 + 2 * G2, y2 = y0 - 1 + 2 * G2;
+      var ii = i & 255, jj = j & 255;
+      var n = 0;
+      var t0 = 0.5 - x0 * x0 - y0 * y0;
+      if (t0 > 0) {
+        var g0 = grad[perm[ii + perm[jj]] & 7];
+        t0 *= t0;
+        n += t0 * t0 * (g0[0] * x0 + g0[1] * y0);
+      }
+      var t1 = 0.5 - x1 * x1 - y1 * y1;
+      if (t1 > 0) {
+        var g1 = grad[perm[ii + i1 + perm[jj + j1]] & 7];
+        t1 *= t1;
+        n += t1 * t1 * (g1[0] * x1 + g1[1] * y1);
+      }
+      var t2 = 0.5 - x2 * x2 - y2 * y2;
+      if (t2 > 0) {
+        var g2 = grad[perm[ii + 1 + perm[jj + 1]] & 7];
+        t2 *= t2;
+        n += t2 * t2 * (g2[0] * x2 + g2[1] * y2);
+      }
+      return 70 * n;
+    }
+    simplexCache[seed] = simplex;
+    return simplex;
+  }
+
+  function valueNoise(seed, x, y) {
+    var xi = Math.floor(x), yi = Math.floor(y);
+    var xf = x - xi, yf = y - yi;
+    var u = fade(xf), v = fade(yf);
+    var a = hash2(seed, xi, yi), b = hash2(seed, xi + 1, yi);
+    var c = hash2(seed, xi, yi + 1), d = hash2(seed, xi + 1, yi + 1);
+    return lerp(lerp(a, b, u), lerp(c, d, u), v) * 2 - 1;
+  }
+
+  function voronoi(seed, x, y) {
+    var xi = Math.floor(x), yi = Math.floor(y);
+    var f1 = 99, f2 = 99, id = 0;
+    for (var oy = -1; oy <= 1; oy++) {
+      for (var ox = -1; ox <= 1; ox++) {
+        var cx = xi + ox, cy = yi + oy;
+        var jx = hash2(seed + 17, cx, cy);
+        var jy = hash2(seed + 71, cx, cy);
+        var px = cx + jx, py = cy + jy;
+        var dx = px - x, dy = py - y;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        if (d < f1) {
+          f2 = f1;
+          f1 = d;
+          id = hash2(seed + 131, cx, cy);
+        } else if (d < f2) {
+          f2 = d;
+        }
+      }
+    }
+    return { f1: f1, f2: f2, id: id };
+  }
+
+  function fractal(base, x, y, octaves, gain, lacunarity) {
+    var sum = 0, amp = 0.5, freq = 1, norm = 0;
+    for (var i = 0; i < octaves; i++) {
+      sum += base(x * freq, y * freq) * amp;
+      norm += amp;
+      freq *= lacunarity;
+      amp *= gain;
+    }
+    return sum / (norm || 1);
+  }
+
+  function norm(v, range) { return clamp((v / (range || 1) + 1) * 0.5, 0, 1); }
+
+  var typeNoiseCache = {};
+  function perlinFor(seed) {
+    var key = 'p' + seed;
+    if (!typeNoiseCache[key]) typeNoiseCache[key] = makePerlin(seed);
+    return typeNoiseCache[key];
+  }
+
+  function sampleType(id, x, y, p, seed) {
+    var n, v, cell;
+    if (id === 'white-noise') {
+      return hash2(seed, Math.floor(x * 97), Math.floor(y * 97));
+    }
+    if (id === 'perlin-noise') {
+      return norm(perlinFor(seed)(x, y), 1.05);
+    }
+    if (id === 'simplex-noise') {
+      return norm(makeSimplex(seed)(x, y), 1.0);
+    }
+    if (id === 'value-noise') {
+      return norm(valueNoise(seed, x, y), 1.0);
+    }
+    if (id === 'fbm-noise') {
+      n = perlinFor(seed);
+      return norm(fractal(n, x, y, p.octaves, p.gain, p.lacunarity), 0.9);
+    }
+    if (id === 'billow-noise') {
+      n = perlinFor(seed);
+      var sum = 0, amp = 0.5, freq = 1, normsum = 0;
+      for (var i = 0; i < p.octaves; i++) {
+        sum += Math.abs(n(x * freq, y * freq)) * amp;
+        normsum += amp;
+        freq *= p.lacunarity;
+        amp *= p.gain;
+      }
+      return clamp(sum / (normsum || 1) * 1.65, 0, 1);
+    }
+    if (id === 'ridged-noise') {
+      n = perlinFor(seed);
+      var rs = 0, ra = 0.55, rf = 1, rn = 0;
+      for (var r = 0; r < p.octaves; r++) {
+        var rv = 1 - Math.abs(n(x * rf, y * rf));
+        rs += rv * rv * ra;
+        rn += ra;
+        rf *= p.lacunarity;
+        ra *= p.gain;
+      }
+      return clamp(rs / (rn || 1), 0, 1);
+    }
+    if (id === 'worley-noise') {
+      cell = voronoi(seed, x, y);
+      return clamp(cell.f1 * 1.35, 0, 1);
+    }
+    if (id === 'voronoi-cells') {
+      cell = voronoi(seed, x, y);
+      v = cell.id;
+      return clamp(v * 0.78 + (1 - clamp((cell.f2 - cell.f1) * 6, 0, 1)) * 0.22, 0, 1);
+    }
+    if (id === 'voronoi-cracks') {
+      cell = voronoi(seed, x, y);
+      return clamp((cell.f2 - cell.f1) * p.sharpness, 0, 1);
+    }
+    if (id === 'domain-warp') {
+      n = perlinFor(seed);
+      var wx = fractal(n, x + 13.7, y + 5.1, 3, 0.5, 2) * p.strength;
+      var wy = fractal(n, x + 71.3, y + 41.9, 3, 0.5, 2) * p.strength;
+      return norm(fractal(n, x + wx, y + wy, p.octaves, p.gain, p.lacunarity), 0.9);
+    }
+    return 0;
+  }
+
+  var palettes = {
+    grayscale: [[8, 10, 15], [235, 240, 248]],
+    terrain: [[16, 38, 76], [31, 102, 146], [196, 172, 105], [74, 133, 66], [61, 91, 54], [226, 231, 224]],
+    magma: [[8, 5, 7], [77, 14, 24], [196, 55, 24], [255, 163, 54], [255, 239, 160]],
+    ice: [[5, 14, 31], [20, 68, 112], [63, 158, 196], [194, 238, 248], [255, 255, 255]],
+    viridis: [[28, 20, 54], [48, 73, 124], [30, 126, 118], [82, 181, 103], [220, 226, 80]]
+  };
+
+  function paletteColor(name, t) {
+    var pal = palettes[name] || palettes.grayscale;
+    var pos = clamp(t, 0, 1) * (pal.length - 1);
+    var i = Math.min(pal.length - 2, Math.floor(pos));
+    var f = pos - i;
+    return [
+      Math.round(lerp(pal[i][0], pal[i + 1][0], f)),
+      Math.round(lerp(pal[i][1], pal[i + 1][1], f)),
+      Math.round(lerp(pal[i][2], pal[i + 1][2], f))
+    ];
+  }
+
+  var commonParams = [
+    { key: 'scale', label: 'Scale', min: 2, max: 32, step: 0.5, value: 8 },
+    { key: 'contrast', label: 'Contrast', min: 0.4, max: 2.5, step: 0.05, value: 1 },
+    { key: 'posterize', label: 'Posterize', min: 0, max: 12, step: 1, value: 0 },
+    { key: 'palette', label: 'Palette', type: 'select', value: 'grayscale', options: ['grayscale', 'terrain', 'magma', 'ice', 'viridis'] },
+    { key: 'invert', label: 'Invert', type: 'checkbox', value: 0 }
+  ];
+
+  function defaults(type) {
+    var out = {};
+    (type.params || []).concat(commonParams).forEach(function (p) { out[p.key] = p.value; });
+    return out;
+  }
+
+  function render(ctx, W, H, type, params, seed) {
+    var img = ctx.createImageData(W, H);
+    var data = img.data;
+    var aspect = H / W;
+    for (var y = 0; y < H; y++) {
+      for (var x = 0; x < W; x++) {
+        var nx = x / W * params.scale;
+        var ny = y / H * params.scale * aspect;
+        var v = clamp(type.sample(nx, ny, params, seed), 0, 1);
+        v = clamp((v - 0.5) * params.contrast + 0.5, 0, 1);
+        if (params.posterize > 1) v = Math.floor(v * (params.posterize - 1)) / (params.posterize - 1);
+        if (params.invert) v = 1 - v;
+        var rgb = paletteColor(params.palette, v);
+        var idx = (y * W + x) * 4;
+        data[idx] = rgb[0];
+        data[idx + 1] = rgb[1];
+        data[idx + 2] = rgb[2];
+        data[idx + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  function serialize(type, params, seed) {
+    return {
+      type: type.id,
+      seed: seed,
+      units: 'normalized uv tile coordinates',
+      params: params,
+      sample: 'value in [0,1]'
+    };
+  }
+
+  NOISE.commonParams = commonParams;
+  NOISE.defaults = defaults;
+  NOISE.render = render;
+  NOISE.serialize = serialize;
+  NOISE.sample = function (id, x, y, params, seed) {
+    var type = NOISE.byId(id);
+    if (!type) return 0;
+    return clamp(type.sample(x, y, params || defaults(type), seed || 0), 0, 1);
+  };
+
+  var fractalParams = [
+    { key: 'octaves', label: 'Octaves', min: 1, max: 7, step: 1, value: 4 },
+    { key: 'gain', label: 'Gain', min: 0.25, max: 0.8, step: 0.01, value: 0.5 },
+    { key: 'lacunarity', label: 'Lacunarity', min: 1.4, max: 3.2, step: 0.05, value: 2 }
+  ];
+
+  function reg(id, name, tags, description, params) {
+    NOISE.register({
+      id: id,
+      name: name,
+      badge: 'NOISE',
+      kind: 'field',
+      tags: tags,
+      description: description,
+      params: params || [],
+      sample: function (x, y, p, seed) { return sampleType(id, x, y, p, seed); }
+    });
+  }
+
+  reg('perlin-noise', 'Perlin Noise', ['gradient', 'terrain', 'classic'],
+    'Classic gradient noise: smooth continuous randomness used for terrain, clouds, displacement and procedural variation.');
+  reg('simplex-noise', 'Simplex Noise', ['gradient', 'fast', 'organic'],
+    'Simplex gradient noise: fewer directional artifacts than classic Perlin and a common choice for large procedural worlds.');
+  reg('value-noise', 'Value Noise', ['lattice', 'smooth', 'cheap'],
+    'Interpolated random lattice values. Cheaper and blockier than gradient noise, useful for simple terrain and masks.');
+  reg('fbm-noise', 'Fractal Brownian Motion', ['fbm', 'octaves', 'clouds'],
+    'Layered Perlin octaves with gain and lacunarity. The workhorse for heightmaps, clouds, rock and organic detail.', fractalParams);
+  reg('billow-noise', 'Billow Noise', ['turbulence', 'clouds', 'absolute'],
+    'Absolute-value fractal noise producing soft rounded blobs, useful for clouds, foam, smoke and puffy volumes.', fractalParams);
+  reg('ridged-noise', 'Ridged Multifractal', ['ridged', 'mountains', 'sharp'],
+    'Inverted absolute fractal noise with sharp crests, commonly used for mountain ranges and rocky heightfields.', fractalParams);
+  reg('worley-noise', 'Worley Noise F1', ['cellular', 'voronoi', 'distance'],
+    'Distance to the nearest jittered feature point. Used for stone, scales, cells, pores, foam and impact cracks.');
+  reg('voronoi-cells', 'Voronoi Cells', ['cellular', 'regions', 'biomes'],
+    'Nearest-cell mosaic with dark borders. Useful for biome regions, faction territories, tiles and cell-like organic patterns.');
+  reg('voronoi-cracks', 'Voronoi F2 − F1', ['cellular', 'cracks', 'edges'],
+    'Difference between nearest and second-nearest feature distances. Low values trace dark cell borders and crack networks; use Invert for bright cracks.', [
+      { key: 'sharpness', label: 'Edge sharpness', min: 1, max: 12, step: 0.25, value: 5 }
+    ]);
+  reg('domain-warp', 'Domain-Warped fBm', ['warp', 'flow', 'fantasy'],
+    'fBm sampled through another noise field, bending the domain into flowing shapes for magical terrain, marble and smoke.', fractalParams.concat([
+      { key: 'strength', label: 'Warp strength', min: 0, max: 3, step: 0.05, value: 1.15 }
+    ]));
+  reg('white-noise', 'White Noise', ['random', 'static', 'dither'],
+    'Independent random values with no spatial correlation. Useful as a deterministic hash field, static, dithering or random masks.');
+})();

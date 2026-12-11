@@ -1533,3 +1533,30 @@ body.leveldesign-3d .level-card .card__badges { z-index: 2; }
   display: flex; justify-content: center; gap: 8px;
   padding: 8px 12px 0; background: rgba(255,255,255,.018);
 }
+
+.noise-ctl select {
+  appearance: none;
+  background: rgba(255,255,255,.045);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  padding: 7px 28px 7px 9px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--dim) 50%), linear-gradient(135deg, var(--dim) 50%, transparent 50%);
+  background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+.noise-ctl input[type="checkbox"] {
+  width: 18px; height: 18px; accent-color: var(--gold);
+  align-self: flex-start;
+}
+.noise-card .card__stage canvas { image-rendering: pixelated; }
+body.view-noise .resultbar,
+body.view-noise #grid,
+body.view-noise #empty,
+body.view-noise .search,
+body.view-noise .leveler,
+body.view-noise #motion,
+body.view-noise .modeswitch { display: none !important; }
