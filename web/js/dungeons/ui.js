@@ -189,9 +189,13 @@
   }
 
   function composerQuickReroll() {
-    if (!active || active.kind !== 'composer') return;
-    seeds[active.id] = Math.floor(Math.random() * 1000000);
-    composerGenerate();
+    if (!active) return;
+    if (active.kind === 'composer') {
+      seeds[active.id] = Math.floor(Math.random() * 1000000);
+      composerGenerate();
+    } else {
+      reroll();
+    }
   }
 
   function composerClear() {
@@ -540,7 +544,9 @@
     var composerPanel = el('dg-composer');
     if (composerPanel) composerPanel.hidden = entry.kind !== 'composer';
     var composerQuick = el('dg-composer-quick');
-    if (composerQuick) composerQuick.hidden = entry.kind !== 'composer';
+    if (composerQuick) composerQuick.hidden = false;
+    var quickGenerate = el('dg-quick-generate');
+    if (quickGenerate) quickGenerate.hidden = entry.kind !== 'composer';
     if (canvas) canvas.style.touchAction = entry.kind === 'composer' ? 'none' : '';
     if (entry.kind === 'composer') updateComposerPalette();
     drawer.classList.add('is-open');

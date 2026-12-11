@@ -1560,3 +1560,5 @@ body.view-noise .search,
 body.view-noise .leveler,
 body.view-noise #motion,
 body.view-noise .modeswitch { display: none !important; }
+
+.drawer-quick-action { position: static; backdrop-filter: none; }

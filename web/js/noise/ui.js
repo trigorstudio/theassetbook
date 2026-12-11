@@ -207,6 +207,8 @@
     el('n-prev').addEventListener('click', function () { step(-1); });
     el('n-next').addEventListener('click', function () { step(1); });
     el('n-reroll').addEventListener('click', reroll);
+    var quickReroll = el('n-quick-reroll');
+    if (quickReroll) quickReroll.addEventListener('click', reroll);
     el('n-copy-json').addEventListener('click', function () { copyText(jsonText()); });
     el('n-copy-code').addEventListener('click', function () { copyText(el('n-code').textContent); });
     el('n-download').addEventListener('click', downloadJSON);

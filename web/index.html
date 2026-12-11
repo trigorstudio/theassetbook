@@ -380,7 +380,9 @@
 
   <div class="drawer__preview">
     <canvas id="v-canvas" width="960" height="540" aria-label="Voxel biome preview"></canvas>
-    <button class="v-reroll" id="v-reroll" type="button" title="New biome" aria-label="New biome">
+  </div>
+  <div class="drawer-quick-actions">
+    <button class="v-reroll drawer-quick-action" id="v-reroll" type="button" title="New biome" aria-label="New biome">
       <svg viewBox="0 0 16 16" aria-hidden="true">
         <rect x="1.5" y="1.5" width="13" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
         <circle cx="5" cy="5" r="1.2" fill="currentColor"/>
@@ -432,7 +434,9 @@
   <div class="drawer__preview">
     <canvas id="c-canvas" width="960" height="540" aria-label="Composed voxel scene"></canvas>
     <div class="drawer__hud"><span id="c-seed">seed</span></div>
-    <button class="v-reroll" id="c-reroll" type="button" title="New scene">
+  </div>
+  <div class="drawer-quick-actions">
+    <button class="v-reroll drawer-quick-action" id="c-reroll" type="button" title="New scene">
       <svg viewBox="0 0 16 16" aria-hidden="true">
         <rect x="1.5" y="1.5" width="13" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
         <circle cx="5" cy="5" r="1.2" fill="currentColor"/>
@@ -624,7 +628,7 @@
       <span>Seed</span>
       <div class="seedrow">
         <input id="dg-seed-input" type="number" value="1337" aria-label="Seed">
-        <button class="btn btn--sm" id="dg-reroll" type="button">Reroll</button>
+        <button class="btn btn--sm" id="dg-reroll" type="button" hidden>Reroll</button>
       </div>
     </div>
 
@@ -667,6 +671,9 @@
     <div class="drawer__hud"><span id="n-stats">seed —</span></div>
     <button class="icon-btn fullbtn" id="n-full" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button>
   </div>
+  <div class="drawer-quick-actions">
+    <button class="btn btn--primary btn--sm" id="n-quick-reroll" type="button">Reroll</button>
+  </div>
 
   <div class="drawer__body">
     <div class="drawer__heading"><h2 id="n-name">—</h2></div>
@@ -680,7 +687,7 @@
       <span>Seed</span>
       <div class="seedrow">
         <input id="n-seed-input" type="number" value="1337" aria-label="Seed">
-        <button class="btn btn--sm" id="n-reroll" type="button">Reroll</button>
+        <button class="btn btn--sm" id="n-reroll" type="button" hidden>Reroll</button>
       </div>
     </div>
 
@@ -870,6 +877,9 @@
     <div class="drawer__hud"><span id="a-seed">seed 1337</span></div>
     <button class="icon-btn fullbtn" id="a-full" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button>
   </div>
+  <div class="drawer-quick-actions">
+    <button class="btn btn--primary btn--sm" id="a-quick-reroll" type="button">Reroll</button>
+  </div>
 
   <div class="drawer__body">
     <div class="drawer__heading">
@@ -885,7 +895,7 @@
       <span>Seed</span>
       <div class="seedrow">
         <input id="a-seed-input" type="number" value="1337" aria-label="Seed">
-        <button class="btn btn--sm" id="a-reroll" type="button">Reroll</button>
+        <button class="btn btn--sm" id="a-reroll" type="button" hidden>Reroll</button>
       </div>
     </div>
 
