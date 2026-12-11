@@ -179,6 +179,8 @@
     });
     el('ascrim').addEventListener('click', close);
     el('a-reroll').addEventListener('click', reroll);
+    var quickReroll = el('a-quick-reroll');
+    if (quickReroll) quickReroll.addEventListener('click', reroll);
     el('a-reset').addEventListener('click', function () {
       if (!active) return;
       var v = values[active.id];

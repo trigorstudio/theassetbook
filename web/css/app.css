@@ -1443,3 +1443,122 @@ body.view-particles .modeswitch { display: none !important; }
 @media (max-width: 520px) {
   .particle-group { grid-template-columns: 1fr; }
 }
+
+/* Dungeons tab */
+.dungeons-themes { display: flex; flex-direction: column; gap: 26px; }
+.dungeons-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+.dungeon-card .card__stage { background: #070a10; }
+.dungeon-card canvas { width: 100%; height: auto; display: block; image-rendering: pixelated; }
+.dungeon-drawer canvas { image-rendering: pixelated; }
+body.view-leveldesign .resultbar,
+body.view-leveldesign #grid,
+body.view-leveldesign #empty,
+body.view-leveldesign .search,
+body.view-leveldesign .leveler,
+body.view-leveldesign #motion,
+body.view-leveldesign .modeswitch { display: none !important; }
+.dungeon-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 14px;
+}
+.dungeon-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: #101218;
+  font-size: 10px;
+}
+.dungeon-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  color: #fff;
+  font: 700 11px/1 var(--mono);
+}
+.legend-icon--entrance { background: #23c873; }
+.legend-icon--boss { background: #811e25; }
+.legend-icon--treasure { background: #a96b22; border-radius: 4px; }
+.dungeon-drawer .code pre { max-height: 320px; overflow: auto; }
+@media (max-width: 520px) {
+  .dungeon-controls { grid-template-columns: 1fr; }
+}
+
+.leveldesign-bar { align-items: center; }
+.leveldesign-tools { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.leveldesign-mode { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.leveldesign-mode button {
+  appearance: none; border: 0; background: transparent; color: var(--dim);
+  font: 11px/1 var(--font-mono); padding: 6px 9px; cursor: pointer;
+}
+.leveldesign-mode button.is-on { background: rgba(201,155,255,.14); color: #d9bbff; }
+.leveldesign-mode button + button { border-left: 1px solid var(--line); }
+.composer-panel {
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px;
+  display: grid; gap: 9px; background: rgba(255,255,255,.025);
+}
+.composer-palette { display: flex; flex-wrap: wrap; gap: 6px; }
+.composer-palette button {
+  appearance: none; border: 1px solid var(--line); border-radius: 7px; background: transparent;
+  color: var(--text); font: 10px/1 var(--font-mono); padding: 7px 8px; cursor: pointer;
+}
+.composer-palette button.is-on { border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
+.composer-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .leveldesign-tools { width: 100%; margin-left: 0; justify-content: space-between; }
+  .leveldesign-bar { flex-wrap: wrap; }
+}
+
+[hidden] { display: none !important; }
+
+body.leveldesign-3d .level-card .card__stage { perspective: 520px; overflow: hidden; }
+body.leveldesign-3d .level-card .card__stage canvas {
+  transform: rotateX(24deg) rotateZ(-5deg) scale(1.16) translateY(5%);
+  transform-origin: 50% 58%;
+  box-shadow: 0 18px 28px rgba(0,0,0,.36);
+}
+body.leveldesign-3d .level-card .card__badges { z-index: 2; }
+
+.drawer-quick-actions {
+  display: flex; justify-content: center; gap: 8px;
+  padding: 8px 12px 0; background: rgba(255,255,255,.018);
+}
+
+.noise-ctl select {
+  appearance: none;
+  background: rgba(255,255,255,.045);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  padding: 7px 28px 7px 9px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--dim) 50%), linear-gradient(135deg, var(--dim) 50%, transparent 50%);
+  background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+.noise-ctl input[type="checkbox"] {
+  width: 18px; height: 18px; accent-color: var(--gold);
+  align-self: flex-start;
+}
+.noise-card .card__stage canvas { image-rendering: pixelated; }
+body.view-noise .resultbar,
+body.view-noise #grid,
+body.view-noise #empty,
+body.view-noise .search,
+body.view-noise .leveler,
+body.view-noise #motion,
+body.view-noise .modeswitch { display: none !important; }
+
+.drawer-quick-action { position: static; backdrop-filter: none; }

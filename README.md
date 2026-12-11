@@ -41,8 +41,8 @@ runs from `file://` as long as the folder layout is preserved.
   2–4 per tier). Drag cards to reorder or move them between tiers; the dice rerolls and the download
   icon exports the arrangement as `assetbook-levels.json`.
 - Live canvas previews driven by a single rAF; only visible cards animate.
-- Tabs: **2D effects**, **Transitions**, **Particles**, **Voxels & sprites**, **3D props**, **Algorithms**,
-  **Shaders**, **Icons** and **Mobs** (10 enemies + 10 bosses).
+- Tabs: **2D effects**, **Transitions**, **Particles**, **Level design**, **Voxels & sprites**, **3D props**,
+  **Algorithms**, **Noise**, **Shaders**, **Icons** and **Mobs** (10 enemies + 10 bosses).
 - Detail drawer: speed, two-colour palette, background, loop, hit count, spread, damage text,
   SFX toggle, integration snippet, deep link `#/fx/<id>`. Status effects add a Full / Start / Loop /
   End preview picker.
@@ -59,7 +59,10 @@ assets/effects/2d/
     meta.json              # card + parameters
     <slug>.js              # implementation
 web/js/particles/           # JSON-driven particle engine, procedural sprites and UI
+web/js/dungeons/            # themed 2D dungeon tilemaps, built on the dungeon graph algorithm
+web/js/biomes/              # full-map biome generation: Perlin terrain, Voronoi zones, connected POIs
 web/js/algos/              # algorithm playground (noise, maze, dungeon, WFC)
+web/js/noise/               # seeded noise field library: Perlin, Simplex, fBm, Voronoi and UI
 web/                       # the gallery (static, no framework)
   js/core.js               # stage, palette, player, impact schedule
   js/app.js                # UI
@@ -226,6 +229,65 @@ so a preset scales from a small card to a full game scene. Copy
 `update`/`draw` once per frame. The drawer also exposes copyable JSON config and an integration
 snippet, plus controls for sprite, colours, curves, motion and emission.
 
+## Level design
+
+The **Level design** tab (`#/level-design`, legacy `#/dungeons`) groups seeded square-tile
+maps for game levels. **Donjon 2D** contains six dungeon themes rendered with the voxel
+sprites already present in the library — **Ice Dungeon**, **Lava Dungeon**, **Forest Dungeon**,
+**Desert Dungeon**, **Ancient Crypt** and **Swamp Dungeon**. Every dungeon reuses the
+graph-based dungeon algorithm and always contains exactly one entrance, one boss room and
+one treasure room, each marked with an icon.
+
+```js
+const dungeon = DungeonLab.generate('lava-dungeon', 4202, {
+  rooms: 10,
+  corridor: 1
+});
+
+// dungeon.tiles[y][x]:
+// 0 void · 1 floor · 2 corridor · 3 door · 4 entrance · 5 boss · 6 treasure · 7 wall
+```
+
+`DungeonLab.serialize(dungeon)` returns `width`, `height`, `tiles`, room rectangles/types
+and door coordinates. `web/js/dungeons/dungeons.js` owns dungeon themes, rendering and
+serialization; `web/js/algos/dungeon.js` owns the underlying room/corridor graph.
+
+The **Biomes** category contains five complete 256×256 default maps — **Plains Biome**,
+**Desert Biome**, **Forest Biome**, **Snow Biome** and **Swamp Biome**. Terrain elevation
+and moisture come from Perlin/FBM noise; points of interest define Voronoi zones and are
+connected by cost-based paths. Local POI stamps create groves, ruins, camps, villages,
+stone circles and desert oases. POIs can also be half- or almost fully enclosed by trees
+or rocks and seeded near small ponds; enclosure and water proximity are adjustable. Size,
+POI count, path width and seed are adjustable.
+
+A **2D / 3D** toggle in the Level design bar switches drawer previews between flat tilemaps
+and an orbitable three.js voxel rendering for both dungeons and biomes. The **Composer**
+button (2D mode) opens a paintable 128×128 region canvas: paint Plains, Desert, Forest,
+Snow or Swamp regions with mouse/touch, then press **Generate** to create a seeded
+multi-biome map. Painted cells keep their biome, unpainted cells are filled from the
+nearest painted region, and terrain/POI/paths remain seed-driven.
+
+```js
+const biome = BiomeLab.generate('plains-biome', 7101, {
+  size: 256,
+  poi: 7,
+  pathWidth: 2,
+  enclosure: 65,
+  water: 45
+});
+
+// biome.tiles[y * biome.width + x]:
+// 0 water · 1 grass · 2 dirt · 3 path · 4 vegetation · 5 stone
+// 6 sand · 7 snow · 8 mud · 9 poi · 10 ice · 11 clay
+// biome.zones uses the same indexing for the nearest-POI Voronoi zone.
+```
+
+`BiomeLab.serialize(biome)` returns the flat tile grid, terrain labels, POI positions/types,
+graph edges, path cells and Voronoi zone indices. Composite maps also include `regions` and
+`regionLegend`. `BiomeLab.compose(paintedRegions, themeIds, seed, params)` is the composer
+entry point. `web/js/biomes/biomes.js` owns biome themes, generation, rendering and
+serialization; `web/js/leveldesign3d.js` owns the orbitable voxel preview.
+
 ## Voxels & sprites
 
 A second tab in the gallery shows **63 Minecraft-style blocks**. Textures are generated procedurally
@@ -292,6 +354,24 @@ The site renders the props with `web/js/glb.js`: a ~350-line GLB parser plus a
 perspective-correct, texture-mapped, z-buffered software rasterizer on Canvas 2D — no WebGL,
 no three.js, no dependency. Cards show a three-quarter render; the drawer adds orbit, zoom, turntable and fullscreen,
 plus a **Download .glb** button (built from the embedded GLB, so it also works offline).
+
+## Noise
+
+The **Noise** tab (`#/noise`) exposes 11 seeded noise fields used in game development:
+Perlin, Simplex, value noise, fractal Brownian motion, billow, ridged multifractal,
+Worley F1, Voronoi cells, Voronoi F2−F1 cracks, domain-warped fBm and white noise.
+Cards render deterministic previews; the drawer edits scale, octaves, gain, lacunarity,
+contrast, posterization, palette, inversion and seed, then copies/downloads a serializable
+JSON config.
+
+Runtime contract:
+
+```js
+const value = NoiseLab.sample('fbm-noise', u, v, config.params, config.seed); // [0,1]
+NoiseLab.render(ctx, width, height, NoiseLab.byId('fbm-noise'), config.params, config.seed);
+```
+
+`web/js/noise/noise.js` is dependency-free; `web/js/noise/ui.js` only powers the gallery.
 
 ## Algorithms
 

@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="dark">
 <link rel="preload" href="../assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/app.css?v=3">
+<link rel="stylesheet" href="css/app.css?v=4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0c10'/%3E%3Cpath d='M16 5l8 11-8 11-8-11z' fill='none' stroke='%23e7c37d' stroke-width='2'/%3E%3Cpath d='M16 11l4 5-4 5-4-5z' fill='%23e7c37d'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -42,6 +42,10 @@
         <span class="nav__name"><i class="dot" style="--c:#ffca6f"></i><span data-i18n="nav.particles">Particles</span></span>
         <span class="nav__count" id="nav-particles-count">0</span>
       </button>
+      <button class="nav__item" type="button" id="nav-dungeons">
+        <span class="nav__name"><i class="dot" style="--c:#c99bff"></i><span data-i18n="nav.leveldesign">Level design</span></span>
+        <span class="nav__count" id="nav-dungeons-count">0</span>
+      </button>
       <button class="nav__item" type="button" id="nav-voxel">
         <span class="nav__name"><i class="dot" style="--c:#7fd7c4"></i><span data-i18n="nav.voxel">Voxels &amp; sprites</span></span>
         <span class="nav__count" id="nav-voxel-count">0</span>
@@ -53,6 +57,10 @@
       <button class="nav__item" type="button" id="nav-algo">
         <span class="nav__name"><i class="dot" style="--c:#9db8ff"></i><span data-i18n="nav.algo">Algorithms</span></span>
         <span class="nav__count" id="nav-algo-count">0</span>
+      </button>
+      <button class="nav__item" type="button" id="nav-noise">
+        <span class="nav__name"><i class="dot" style="--c:#8fe3a7"></i><span data-i18n="nav.noise">Noise</span></span>
+        <span class="nav__count" id="nav-noise-count">0</span>
       </button>
       <button class="nav__item" type="button" id="nav-shaders">
         <span class="nav__name"><i class="dot" style="--c:#8fd6ff"></i><span data-i18n="nav.shaders">Shaders</span></span>
@@ -158,6 +166,20 @@
       <div class="particles-themes" id="particles-grid"></div>
     </section>
 
+    <section class="props" id="dungeons-view" hidden>
+      <div class="props__bar leveldesign-bar">
+        <p class="mono dim" id="dungeons-count">—</p>
+        <div class="leveldesign-tools">
+          <div class="leveldesign-mode" id="ldmode" role="group" aria-label="2D or 3D level preview">
+            <button type="button" data-level-mode="2d" class="is-on">2D</button>
+            <button type="button" data-level-mode="3d">3D</button>
+          </div>
+          <button class="toolbtn" id="level-composer" type="button" title="Paint biome regions, then generate a seeded map">Composer</button>
+        </div>
+      </div>
+      <div class="dungeons-themes" id="dungeons-grid"></div>
+    </section>
+
     <section class="voxel" id="voxel-view" hidden>
       <div class="voxel__bar">
         <p class="mono dim" id="voxel-count">—</p>
@@ -200,6 +222,13 @@
         <p class="mono dim" id="algo-count">—</p>
       </div>
       <div class="algo-grid" id="algo-grid"></div>
+    </section>
+
+    <section class="props" id="noise-view" hidden>
+      <div class="props__bar">
+        <p class="mono dim" id="noise-count">—</p>
+      </div>
+      <div class="algo-grid" id="noise-grid"></div>
     </section>
 
     <section class="props" id="props-view" hidden>
@@ -351,7 +380,9 @@
 
   <div class="drawer__preview">
     <canvas id="v-canvas" width="960" height="540" aria-label="Voxel biome preview"></canvas>
-    <button class="v-reroll" id="v-reroll" type="button" title="New biome" aria-label="New biome">
+  </div>
+  <div class="drawer-quick-actions">
+    <button class="v-reroll drawer-quick-action" id="v-reroll" type="button" title="New biome" aria-label="New biome">
       <svg viewBox="0 0 16 16" aria-hidden="true">
         <rect x="1.5" y="1.5" width="13" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
         <circle cx="5" cy="5" r="1.2" fill="currentColor"/>
@@ -403,7 +434,9 @@
   <div class="drawer__preview">
     <canvas id="c-canvas" width="960" height="540" aria-label="Composed voxel scene"></canvas>
     <div class="drawer__hud"><span id="c-seed">seed</span></div>
-    <button class="v-reroll" id="c-reroll" type="button" title="New scene">
+  </div>
+  <div class="drawer-quick-actions">
+    <button class="v-reroll drawer-quick-action" id="c-reroll" type="button" title="New scene">
       <svg viewBox="0 0 16 16" aria-hidden="true">
         <rect x="1.5" y="1.5" width="13" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
         <circle cx="5" cy="5" r="1.2" fill="currentColor"/>
@@ -545,6 +578,136 @@
     </details>
 
     <p class="drawer__path mono">web/js/particles/particles.js</p>
+  </div>
+</aside>
+
+<div class="scrim" id="dgscrim" hidden></div>
+
+<aside class="drawer voxel-drawer dungeon-drawer" id="dgdrawer" aria-hidden="true" aria-labelledby="dg-name" tabindex="-1">
+  <div class="drawer__top">
+    <span class="mono" id="dg-kind">LEVEL DESIGN</span>
+    <div class="drawer__nav">
+      <button class="icon-btn" id="dg-prev" type="button" aria-label="Previous level map" title="Previous (←)">←</button>
+      <button class="icon-btn" id="dg-next" type="button" aria-label="Next level map" title="Next (→)">→</button>
+      <button class="icon-btn" id="dg-close" type="button" aria-label="Close" title="Close (Esc)">✕</button>
+    </div>
+  </div>
+
+  <div class="drawer__preview">
+    <canvas id="dg-canvas" width="960" height="540" aria-label="Level map 2D preview"></canvas>
+    <canvas id="dg-canvas-3d" width="960" height="540" aria-label="Level map 3D preview" hidden></canvas>
+    <div class="drawer__hud"><span id="dg-stats">seed —</span></div>
+    <button class="icon-btn fullbtn" id="dg-full" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button>
+  </div>
+  <div class="drawer-quick-actions" id="dg-composer-quick" hidden>
+    <button class="btn btn--sm" id="dg-quick-reroll" type="button">Reroll</button>
+    <button class="btn btn--primary btn--sm" id="dg-quick-generate" type="button">Generate</button>
+  </div>
+
+  <div class="drawer__body">
+    <div class="drawer__heading"><h2 id="dg-name">—</h2></div>
+    <p class="mono dim" id="dg-id">—</p>
+    <p class="drawer__desc" id="dg-desc"></p>
+    <p class="card__tags" id="dg-tags"></p>
+
+    <div id="dg-params"></div>
+
+    <div class="composer-panel" id="dg-composer" hidden>
+      <div class="composer-palette" id="dg-composer-palette"></div>
+      <label class="ctl dungeon-ctl"><span>Brush size <b id="dg-brush-val">9</b></span>
+        <input type="range" id="dg-brush" min="3" max="24" step="1" value="9">
+      </label>
+      <div class="composer-actions">
+        <button class="btn btn--primary btn--sm" id="dg-generate-composite" type="button">Generate</button>
+        <button class="btn btn--sm" id="dg-clear-composite" type="button">Clear regions</button>
+      </div>
+      <p class="mono dim">Paint biome regions on the preview, then generate. Unpainted cells are filled from the nearest painted region.</p>
+    </div>
+
+    <div class="ctl">
+      <span>Seed</span>
+      <div class="seedrow">
+        <input id="dg-seed-input" type="number" value="1337" aria-label="Seed">
+        <button class="btn btn--sm" id="dg-reroll" type="button" hidden>Reroll</button>
+      </div>
+    </div>
+
+    <div class="dungeon-legend mono dim" id="dg-legend"></div>
+
+    <div class="drawer__actions">
+      <button class="btn btn--primary" id="dg-copy-json" type="button">Copy JSON</button>
+      <button class="btn" id="dg-download" type="button">Download JSON</button>
+    </div>
+
+    <details class="code">
+      <summary>Serializable tilemap JSON for agents</summary>
+      <pre><code id="dg-json"></code></pre>
+    </details>
+
+    <details class="code">
+      <summary>Use it in a game</summary>
+      <pre><code id="dg-code"></code></pre>
+      <button class="btn btn--sm" id="dg-copy-code" type="button">Copy code</button>
+    </details>
+
+    <p class="drawer__path mono" id="dg-path">web/js/dungeons/dungeons.js</p>
+  </div>
+</aside>
+
+<div class="scrim" id="nscrim" hidden></div>
+
+<aside class="drawer voxel-drawer noise-drawer" id="noisedrawer" aria-hidden="true" aria-labelledby="n-name" tabindex="-1">
+  <div class="drawer__top">
+    <span class="mono">NOISE FIELD</span>
+    <div class="drawer__nav">
+      <button class="icon-btn" id="n-prev" type="button" aria-label="Previous noise" title="Previous (←)">←</button>
+      <button class="icon-btn" id="n-next" type="button" aria-label="Next noise" title="Next (→)">→</button>
+      <button class="icon-btn" id="n-close" type="button" aria-label="Close" title="Close (Esc)">✕</button>
+    </div>
+  </div>
+
+  <div class="drawer__preview">
+    <canvas id="n-canvas" width="960" height="540" aria-label="Noise preview"></canvas>
+    <div class="drawer__hud"><span id="n-stats">seed —</span></div>
+    <button class="icon-btn fullbtn" id="n-full" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button>
+  </div>
+  <div class="drawer-quick-actions">
+    <button class="btn btn--primary btn--sm" id="n-quick-reroll" type="button">Reroll</button>
+  </div>
+
+  <div class="drawer__body">
+    <div class="drawer__heading"><h2 id="n-name">—</h2></div>
+    <p class="mono dim" id="n-id">—</p>
+    <p class="drawer__desc" id="n-desc"></p>
+    <p class="card__tags" id="n-tags"></p>
+
+    <div id="n-params"></div>
+
+    <div class="ctl">
+      <span>Seed</span>
+      <div class="seedrow">
+        <input id="n-seed-input" type="number" value="1337" aria-label="Seed">
+        <button class="btn btn--sm" id="n-reroll" type="button" hidden>Reroll</button>
+      </div>
+    </div>
+
+    <div class="drawer__actions">
+      <button class="btn btn--primary" id="n-copy-json" type="button">Copy JSON</button>
+      <button class="btn" id="n-download" type="button">Download JSON</button>
+    </div>
+
+    <details class="code">
+      <summary>Noise JSON for agents</summary>
+      <pre><code id="n-json"></code></pre>
+    </details>
+
+    <details class="code">
+      <summary>Use it in a game</summary>
+      <pre><code id="n-code"></code></pre>
+      <button class="btn btn--sm" id="n-copy-code" type="button">Copy code</button>
+    </details>
+
+    <p class="drawer__path mono">web/js/noise/noise.js</p>
   </div>
 </aside>
 
@@ -714,6 +877,9 @@
     <div class="drawer__hud"><span id="a-seed">seed 1337</span></div>
     <button class="icon-btn fullbtn" id="a-full" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button>
   </div>
+  <div class="drawer-quick-actions">
+    <button class="btn btn--primary btn--sm" id="a-quick-reroll" type="button">Reroll</button>
+  </div>
 
   <div class="drawer__body">
     <div class="drawer__heading">
@@ -729,7 +895,7 @@
       <span>Seed</span>
       <div class="seedrow">
         <input id="a-seed-input" type="number" value="1337" aria-label="Seed">
-        <button class="btn btn--sm" id="a-reroll" type="button">Reroll</button>
+        <button class="btn btn--sm" id="a-reroll" type="button" hidden>Reroll</button>
       </div>
     </div>
 
@@ -1004,9 +1170,12 @@
 <script src="data/manifest.js"></script>
 <script src="data/props3d.js"></script>
 <script src="data/voxels.js"></script>
-<script src="js/app.js?v=3"></script>
+<script src="js/noise/noise.js"></script>
+<script src="js/noise/ui.js"></script>
+<script src="js/app.js?v=4"></script>
 <script src="js/voxel.js"></script>
 <script type="module" src="js/voxel3d.js"></script>
+<script type="module" src="js/leveldesign3d.js"></script>
 <script src="js/algos/core.js"></script>
 <script src="js/algos/perlin2d.js"></script>
 <script src="js/algos/perlin3d.js"></script>
@@ -1016,6 +1185,9 @@
 <script src="js/algos/wfc2d.js"></script>
 <script src="js/algos/wfc3d.js"></script>
 <script src="js/algos/ui.js"></script>
+<script src="js/dungeons/dungeons.js"></script>
+<script src="js/biomes/biomes.js"></script>
+<script src="js/dungeons/ui.js"></script>
 <script src="js/transitions/transitions.js"></script>
 <script src="js/transitions/ui.js"></script>
 <script src="js/particles/particles.js"></script>
