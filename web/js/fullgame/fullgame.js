@@ -435,6 +435,13 @@
         var ty = Math.floor((py - oy) / scale);
         if (tx >= 0 && ty >= 0 && tx < world.width && ty < world.height) {
           var key = biomeKeys[world.regions[ty * world.width + tx]];
+          if (key) {
+            var base = biomeColor(key);
+            var cohesion = genre === 'dark-fantasy' ? 0.28 : genre === 'sci-fi' ? 0.24 : genre === 'polar' ? 0.26 : 0.22;
+            r = r * (1 - cohesion) + base[0] * cohesion;
+            g = g * (1 - cohesion) + base[1] * cohesion;
+            b = b * (1 - cohesion) + base[2] * cohesion;
+          }
           var tint = tints[key];
           if (tint) {
             var a = tint[3];
@@ -494,6 +501,7 @@
   function renderGame(ctx, W, H, game) {
     global.WorldLab.renderMap(ctx, W, H, game.world);
     gradeCanvas(ctx, W, H, game.story.genre, game.world);
+    drawBiomeEdges(ctx, W, H, game.world, null);
     var world = game.world;
     var mainPts = game.placements.main.map(function (p) { return posToScreen(world, p, W, H); });
     line(ctx, mainPts, '#f2cf73', false);
@@ -516,6 +524,74 @@
     });
   }
 
+
+
+  function hexRgb(hex) {
+    var n = parseInt(String(hex).replace('#', ''), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function biomeColor(key) {
+    var list = global.WorldLab ? global.WorldLab.biomes : [];
+    for (var i = 0; i < list.length; i++) if (list[i].key === key) return hexRgb(list[i].color);
+    return [242, 207, 115];
+  }
+  function drawBiomeEdges(ctx, W, H, world, camera) {
+    if (!world || !world.regions) return;
+    var scale, ox, oy, x0, y0, x1, y1;
+    if (camera) {
+      scale = camera.tilePx;
+      ox = -camera.camX * scale;
+      oy = -camera.camY * scale;
+      x0 = Math.max(0, Math.floor(camera.camX) - 1);
+      y0 = Math.max(0, Math.floor(camera.camY) - 1);
+      x1 = Math.min(world.width - 1, Math.ceil(camera.camX + W / scale) + 1);
+      y1 = Math.min(world.height - 1, Math.ceil(camera.camY + H / scale) + 1);
+    } else {
+      scale = Math.min((W - 16) / world.width, (H - 16) / world.height);
+      ox = (W - world.width * scale) / 2;
+      oy = (H - world.height * scale) / 2;
+      x0 = 0;
+      y0 = 0;
+      x1 = world.width - 1;
+      y1 = world.height - 1;
+    }
+    var width = Math.max(0.65, scale * (camera ? 0.075 : 0.3));
+    var biomeKeys = global.WorldLab ? global.WorldLab.biomes.map(function (b) { return b.key; }) : [];
+    var segments = {};
+    function add(color, ax, ay, bx, by) {
+      if (!segments[color]) segments[color] = [];
+      segments[color].push([ax, ay, bx, by]);
+    }
+    for (var y = y0; y <= y1; y++) {
+      for (var x = x0; x <= x1; x++) {
+        var idx = y * world.width + x;
+        var key = biomeKeys[world.regions[idx]];
+        if (!key) continue;
+        var color = 'rgba(' + biomeColor(key).join(',') + ',.52)';
+        if (x + 1 < world.width && world.regions[idx + 1] !== world.regions[idx]) {
+          var ex = ox + (x + 1) * scale;
+          add(color, ex, oy + y * scale, ex, oy + (y + 1) * scale);
+        }
+        if (y + 1 < world.height && world.regions[idx + world.width] !== world.regions[idx]) {
+          var ey = oy + (y + 1) * scale;
+          add(color, ox + x * scale, ey, ox + (x + 1) * scale, ey);
+        }
+      }
+    }
+    ctx.save();
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    Object.keys(segments).forEach(function (color) {
+      ctx.strokeStyle = color;
+      ctx.beginPath();
+      segments[color].forEach(function (seg) {
+        ctx.moveTo(seg[0], seg[1]);
+        ctx.lineTo(seg[2], seg[3]);
+      });
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
 
   function screenPosForCamera(pos, camX, camY, tilePx) {
     return { x: (pos.x - camX) * tilePx, y: (pos.y - camY) * tilePx };
@@ -578,6 +654,10 @@
           ctx.fillStyle = rgba(tint, tint[3] * 0.72);
           ctx.fillRect(sx, sy, Math.ceil(tilePx) + 1, Math.ceil(tilePx) + 1);
         }
+        if (key) {
+          ctx.fillStyle = rgba(biomeColor(key), 0.22);
+          ctx.fillRect(sx, sy, Math.ceil(tilePx) + 1, Math.ceil(tilePx) + 1);
+        }
       }
     }
     var wash = game.story.genre === 'dark-fantasy' ? 'rgba(30,16,54,.16)' :
@@ -585,6 +665,7 @@
       game.story.genre === 'polar' ? 'rgba(125,75,22,.1)' : 'rgba(70,190,80,.045)';
     ctx.fillStyle = wash;
     ctx.fillRect(0, 0, W, H);
+    drawBiomeEdges(ctx, W, H, world, { camX: camX, camY: camY, tilePx: tilePx });
 
     function spos(pos) { return screenPosForCamera(pos, camX, camY, tilePx); }
     var mainPts = game.placements.main.map(spos);
@@ -666,6 +747,8 @@
     generate: generate,
     genreGrades: GENRE_GRADES,
     biomeTints: GENRE_BIOME_TINTS,
+    biomeColor: biomeColor,
+    drawBiomeEdges: drawBiomeEdges,
     gradeCanvas: gradeCanvas,
     renderGame: renderGame,
     renderPlay: renderPlay,
