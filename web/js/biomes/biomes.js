@@ -280,7 +280,35 @@
     return out;
   };
 
-  function findPath(terrain, width, height, start, goal) {
+  function refreshPathDistance(mask, width, height, dist) {
+    dist.fill(255);
+    var queue = [];
+    for (var i = 0; i < mask.length; i++) {
+      if (!mask[i]) continue;
+      dist[i] = 0;
+      queue.push(i);
+    }
+    for (var qi = 0; qi < queue.length; qi++) {
+      var idx = queue[qi];
+      var d = dist[idx];
+      if (d >= 3) continue;
+      var x = idx % width, y = Math.floor(idx / width);
+      for (var oy = -1; oy <= 1; oy++) {
+        for (var ox = -1; ox <= 1; ox++) {
+          if (!ox && !oy) continue;
+          var nx = x + ox, ny = y + oy;
+          if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+          var ni = ny * width + nx;
+          if (dist[ni] > d + 1) {
+            dist[ni] = d + 1;
+            queue.push(ni);
+          }
+        }
+      }
+    }
+  }
+
+  function findPath(terrain, width, height, start, goal, pathDist) {
     var total = width * height;
     var sx = start.x, sy = start.y;
     var gx = goal.x, gy = goal.y;
@@ -322,7 +350,15 @@
           var ni = ny * width + nx;
           if (closed[ni]) continue;
           var step = ox && oy ? 1.414 : 1;
-          var ng = g[cur.idx] + step * (0.35 + cost(terrain[ni]));
+          var proximity = 0;
+          if (pathDist) {
+            var pd = pathDist[ni];
+            if (pd === 0) proximity = -0.18;
+            else if (pd === 1) proximity = 5.5;
+            else if (pd === 2) proximity = 2.2;
+            else if (pd === 3) proximity = 0.8;
+          }
+          var ng = g[cur.idx] + step * (0.35 + cost(terrain[ni])) + proximity;
           if (ng < g[ni]) {
             g[ni] = ng;
             came[ni] = cur.idx;
@@ -370,18 +406,46 @@
 
     var pathCells = [];
     var bridges = {};
-    edges.forEach(function (edge) {
-      var path = findPath(terrain, size, size, pois[edge[0]], pois[edge[1]]);
+    var centerMask = new Uint8Array(size * size);
+    var centerOwner = new Int16Array(size * size);
+    var pathDist = new Uint8Array(size * size);
+    centerOwner.fill(-1);
+    pathDist.fill(255);
+    edges.forEach(function (edge, edgeIndex) {
+      var path = findPath(terrain, size, size, pois[edge[0]], pois[edge[1]], pathDist);
       if (!path) return;
-      path.forEach(function (cell) { pathCells.push(cell); });
+      path.forEach(function (cell) {
+        var idx = cell.y * size + cell.x;
+        if (!centerMask[idx]) pathCells.push(cell);
+        centerMask[idx] = 1;
+        if (centerOwner[idx] === -1) centerOwner[idx] = edgeIndex;
+        else if (centerOwner[idx] !== edgeIndex) centerOwner[idx] = -2;
+      });
+      refreshPathDistance(centerMask, size, size, pathDist);
     });
+
+    function foreignCenterNear(x, y, owner) {
+      if (owner === -2) return false;
+      for (var oy = -1; oy <= 1; oy++) {
+        for (var ox = -1; ox <= 1; ox++) {
+          var nx = x + ox, ny = y + oy;
+          if (nx < 0 || ny < 0 || nx >= size || ny >= size) continue;
+          var other = centerOwner[ny * size + nx];
+          if (other >= 0 && other !== owner) return true;
+        }
+      }
+      return false;
+    }
 
     var radius = Math.floor(p.pathWidth / 2);
     pathCells.forEach(function (cell) {
+      var centerIdx = cell.y * size + cell.x;
+      var owner = centerOwner[centerIdx];
       for (var oy = -radius; oy <= p.pathWidth - 1 - radius; oy++) {
         for (var ox = -radius; ox <= p.pathWidth - 1 - radius; ox++) {
           var x = cell.x + ox, y = cell.y + oy;
           if (x < 0 || y < 0 || x >= size || y >= size) continue;
+          if ((ox || oy) && foreignCenterNear(x, y, owner)) continue;
           var idx = y * size + x;
           if (terrain[idx] === 'water' || terrain[idx] === 'ice') bridges[key(x, y)] = true;
           terrain[idx] = 'path';
