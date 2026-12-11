@@ -396,7 +396,7 @@ quests, a player start, an endgame location, and the position of every quest ste
 is drawn as a gold line; side quests use dashed coloured lines and lettered markers (`A1`, `B2`…).
 
 Supported scenario types are **Fantasy**, **Dark Fantasy**, **Science Fiction** and **Polar / Noir**.
-Each genre has its own quest grammar — legendary creatures and magic crystals in fantasy, hunts,
+Each genre has its own quest grammar and world colour grade — fantasy is brighter and more saturated, dark fantasy darker and desaturated, sci-fi cooler, polar/noir warmer and more contrasted. — legendary creatures and magic crystals in fantasy, hunts,
 cursed altars and imprisoned witnesses in dark fantasy, hacking/terraforming/first contact in
 science fiction, investigations and witness protection in polar/noir.
 

@@ -377,6 +377,36 @@
     };
   }
 
+
+  var GENRE_GRADES = {
+    fantasy: { saturation: 1.28, brightness: 1.07, contrast: 1.04, r: 4, g: 7, b: 2 },
+    'dark-fantasy': { saturation: 0.48, brightness: 0.68, contrast: 1.13, r: 8, g: -8, b: 20 },
+    'sci-fi': { saturation: 0.92, brightness: 0.94, contrast: 1.08, r: -8, g: 10, b: 22 },
+    polar: { saturation: 0.64, brightness: 0.88, contrast: 1.16, r: 14, g: 3, b: -10 }
+  };
+
+  function gradeCanvas(ctx, W, H, genre) {
+    var grade = GENRE_GRADES[genre] || GENRE_GRADES.fantasy;
+    var img = ctx.getImageData(0, 0, W, H);
+    var d = img.data;
+    for (var i = 0; i < d.length; i += 4) {
+      var r = d[i];
+      var g = d[i + 1];
+      var b = d[i + 2];
+      var lum = r * 0.2126 + g * 0.7152 + b * 0.0722;
+      r = lum + (r - lum) * grade.saturation;
+      g = lum + (g - lum) * grade.saturation;
+      b = lum + (b - lum) * grade.saturation;
+      r = (r - 128) * grade.contrast + 128;
+      g = (g - 128) * grade.contrast + 128;
+      b = (b - 128) * grade.contrast + 128;
+      d[i] = clamp(r * grade.brightness + grade.r, 0, 255);
+      d[i + 1] = clamp(g * grade.brightness + grade.g, 0, 255);
+      d[i + 2] = clamp(b * grade.brightness + grade.b, 0, 255);
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
   function posToScreen(world, pos, W, H) {
     var scale = Math.min((W - 16) / world.width, (H - 16) / world.height);
     var ox = (W - world.width * scale) / 2;
@@ -419,6 +449,7 @@
 
   function renderGame(ctx, W, H, game) {
     global.WorldLab.renderMap(ctx, W, H, game.world);
+    gradeCanvas(ctx, W, H, game.story.genre);
     var world = game.world;
     var mainPts = game.placements.main.map(function (p) { return posToScreen(world, p, W, H); });
     line(ctx, mainPts, '#f2cf73', false);
@@ -458,6 +489,8 @@
     paramsIn: paramsIn,
     generateStory: generateStory,
     generate: generate,
+    genreGrades: GENRE_GRADES,
+    gradeCanvas: gradeCanvas,
     renderGame: renderGame,
     serialize: serialize,
     version: '1.0'
