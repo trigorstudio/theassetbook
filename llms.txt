@@ -106,9 +106,40 @@ Moteur : `web/js/biomes/biomes.js` (`window.BiomeLab`).
   leur biome, les cellules vides sont remplies depuis la région peinte la plus proche.
   Les maps composites sérialisent `regions` + `regionLegend`.
 - `tiles[y * width + x]` : `0 water`, `1 grass`, `2 dirt`, `3 path`, `4 vegetation`,
-  `5 stone`, `6 sand`, `7 snow`, `8 mud`, `9 poi`, `10 ice`, `11 clay`.
+  `5 stone`, `6 sand`, `7 snow`, `8 mud`, `9 poi`, `10 ice`, `11 clay`,
+  `12 dungeonFloor`, `13 dungeonWall`, `14 dungeonDoor`, `15 houseWall`,
+  `16 houseRoof`, `17 houseDoor`, `18 farm`.
 - `zones` utilise le même indexage plat pour la zone de Voronoi ; `pois`, `edges` et
   `pathCells` décrivent le réseau de points d’intérêt.
+
+## World
+
+Onglet `#/world`. Moteur : `web/js/world/world.js` (`window.WorldLab`), UI : `web/js/world/ui.js`.
+
+- Une seule grande carte de monde multi-biomes. **Regen** régénère avec la seed courante ;
+  **Regen + seed** change la seed puis régénère.
+- La mask de régions est dessinée par algorithme : bruit climatique (`noiseA`), second bruit
+  (`noiseB`) et `noiseMix` (`0` = A seul, `100` = B seul, entre les deux = combo). Les types
+  disponibles viennent de `NoiseLab` (`fbm-noise`, `simplex-noise`, `perlin-noise`, `ridged-noise`,
+  `domain-warp`, `worley-noise`, `voronoi-cells`).
+- `weights` contient `plains`, `desert`, `forest`, `snow`, `swamp` en pourcentages. L’UI
+  renormalise automatiquement les autres sliders pour garder un total de 100 %. La couverture
+  réelle exportée dans `world.world.coverage` suit ces quotas.
+- Contrat : `WorldLab.generate(seed, params)` puis `WorldLab.serialize(world)`.
+  `world.regions` est la mask de biomes, `world.regionLegend` la liste des ids, `world.tiles`
+  la tilemap plate, `world.pois`/`edges`/`pathCells` le réseau de chemins.
+- `dungeonMode: 'entrances'` pose de petites structures-portails sur la carte et exporte
+  `world.world.dungeons[].target = { type:'dungeon-map', theme, seed, params }` pour téléporter
+  vers un donjon séparé, plus `world.world.villages[].target = { type:'village-map', biome, seed,
+  params }` pour entrer dans une map de village séparée. `dungeonMode: 'integrated'` incruste
+  de vrais layouts de donjons et les villages générés dans la tilemap open-world ; les donjons
+  exportent leurs bornes + marqueurs entrance/boss/treasure et les villages leurs bornes,
+  centre, biome et nombre de bâtiments.
+- Villages : `web/js/villages/villages.js` (`window.VillageLab`).
+  `VillageLab.generate(seed, { size, houses, biome })` produit routes, plaza, maisons avec portes,
+  fermes et arbres ; `VillageLab.serialize(map)` exporte `tiles`, `terrain`, `buildings`, `plaza`, `entrance`.
+- Dépendances données : `algos/core.js`, `algos/dungeon.js`, `dungeons/dungeons.js`,
+  `biomes/biomes.js`, `noise/noise.js`, `villages/villages.js`, `world/world.js`.
 
 ## Props 3D (GLB)
 
