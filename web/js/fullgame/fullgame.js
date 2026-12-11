@@ -173,7 +173,7 @@
       mainSteps: 6,
       sideQuests: 3,
       sideSteps: 2,
-      dungeonMode: 'entrances',
+      dungeonMode: 'integrated',
       regionScale: 3.2,
       noiseA: 'fbm-noise',
       noiseB: 'voronoi-cells',
