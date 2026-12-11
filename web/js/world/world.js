@@ -39,6 +39,7 @@
       water: 45,
       dungeonMode: 'entrances',
       dungeonCount: 3,
+      villageCount: 2,
       weights: weights
     };
   }
@@ -62,6 +63,7 @@
       water: clamp(Math.round(p.water == null ? d.water : p.water), 0, 100),
       dungeonMode: p.dungeonMode === 'integrated' ? 'integrated' : 'entrances',
       dungeonCount: clamp(Math.round(p.dungeonCount || d.dungeonCount), 1, 4),
+      villageCount: clamp(Math.round(p.villageCount == null ? d.villageCount : p.villageCount), 1, 3),
       weights: weights
     };
   }
@@ -202,10 +204,13 @@
     return hash01(seed, poi.x, poi.y) < 0.55 ? 'crypt-dungeon' : 'lava-dungeon';
   }
 
-  function pickDungeonPois(map, count, seed) {
-    return map.pois.slice().sort(function (a, b) {
+  function pickDungeonPois(map, count, seed, exclude) {
+    var skipped = exclude || {};
+    var pool = map.pois.filter(function (poi) { return !skipped[poi.id]; });
+    if (!pool.length) pool = map.pois.slice();
+    return pool.sort(function (a, b) {
       return hash01(seed + 811, a.x, a.y) - hash01(seed + 811, b.x, b.y);
-    }).slice(0, Math.min(count, map.pois.length));
+    }).slice(0, Math.min(count, pool.length));
   }
 
   function applyDungeons(map, p, seed) {
@@ -286,7 +291,75 @@
       dungeons.push(entry);
     });
     map.dungeonOverlay = overlay;
+    map.dungeonPoiIds = picked.map(function (poi) { return poi.id; });
     return dungeons;
+  }
+
+  function applyVillages(map, p, seed) {
+    if (!global.VillageLab) return [];
+    var excluded = {};
+    (map.dungeonPoiIds || []).forEach(function (id) { excluded[id] = true; });
+    var picked = pickDungeonPois(map, p.villageCount, seed + 433, excluded);
+    var villages = [];
+    picked.forEach(function (poi, i) {
+      var biomeIdx = poi.y * map.width + poi.x;
+      var biome = map.cellThemes && map.cellThemes[biomeIdx] || 'plains-biome';
+      var villageSeed = seed + 7001 + i * 613;
+      var village = global.VillageLab.generate(villageSeed, { size: 38, houses: 11, biome: biome });
+      var entry = {
+        id: 'village-' + i,
+        mode: p.dungeonMode,
+        biomePoi: poi.id,
+        x: poi.x,
+        y: poi.y,
+        biome: biome,
+        buildings: village.buildings.length,
+        target: { type: 'village-map', biome: biome, seed: villageSeed, params: { size: 38, houses: 11 } }
+      };
+      if (p.dungeonMode === 'entrances') {
+        for (var ey = -2; ey <= 2; ey++) {
+          for (var ex = -2; ex <= 2; ex++) {
+            var vx = poi.x + ex;
+            var vy = poi.y + ey;
+            if (vx < 0 || vy < 0 || vx >= map.width || vy >= map.height) continue;
+            var vi = vy * map.width + vx;
+            var ring = Math.max(Math.abs(ex), Math.abs(ey));
+            if (ring === 0) {
+              map.terrain[vi] = 'houseDoor';
+              map.tiles[vi] = 17;
+            } else if (ring === 1) {
+              map.terrain[vi] = ex === 0 || ey === 0 ? 'path' : 'houseWall';
+              map.tiles[vi] = ex === 0 || ey === 0 ? 3 : 15;
+            } else if ((ex + ey) % 2 === 0) {
+              map.terrain[vi] = 'stone';
+              map.tiles[vi] = 5;
+            }
+          }
+        }
+      } else {
+        var x0 = clamp(Math.round(poi.x - village.width / 2), 1, Math.max(1, map.width - village.width - 1));
+        var y0 = clamp(Math.round(poi.y - village.height / 2), 1, Math.max(1, map.height - village.height - 1));
+        entry.x = x0;
+        entry.y = y0;
+        entry.width = village.width;
+        entry.height = village.height;
+        entry.center = { x: x0 + (village.width >> 1), y: y0 + (village.height >> 1) };
+        for (var y = 0; y < village.height; y++) {
+          for (var x = 0; x < village.width; x++) {
+            var si = y * village.width + x;
+            if (!village.footprint[si]) continue;
+            var wx = x0 + x;
+            var wy = y0 + y;
+            if (wx < 0 || wy < 0 || wx >= map.width || wy >= map.height) continue;
+            var wi = wy * map.width + wx;
+            map.terrain[wi] = village.terrain[si];
+            map.tiles[wi] = village.tiles[si];
+          }
+        }
+      }
+      villages.push(entry);
+    });
+    return villages;
   }
 
   function drawMarker(ctx, x, y, color, text) {
@@ -312,11 +385,11 @@
 
   function renderMap(ctx, W, H, map) {
     global.BiomeLab.renderMap(ctx, W, H, map);
-    if (!map.world || !map.world.dungeons) return;
+    if (!map.world) return;
     var scale = Math.min((W - 16) / map.width, (H - 16) / map.height);
     var ox = (W - map.width * scale) / 2;
     var oy = (H - map.height * scale) / 2;
-    map.world.dungeons.forEach(function (dungeon) {
+    (map.world.dungeons || []).forEach(function (dungeon) {
       if (dungeon.mode === 'integrated') {
         ctx.save();
         ctx.strokeStyle = 'rgba(240,210,120,.72)';
@@ -333,6 +406,19 @@
         drawMarker(ctx, ox + (dungeon.x + 0.5) * scale, oy + (dungeon.y + 0.5) * scale, '#b989ff', 'D');
       }
     });
+    (map.world.villages || []).forEach(function (village) {
+      if (village.mode === 'integrated') {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(119,224,133,.76)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 4]);
+        ctx.strokeRect(ox + village.x * scale - 2, oy + village.y * scale - 2, village.width * scale + 4, village.height * scale + 4);
+        ctx.restore();
+        drawMarker(ctx, ox + (village.center.x + 0.5) * scale, oy + (village.center.y + 0.5) * scale, '#78df86', 'V');
+      } else {
+        drawMarker(ctx, ox + (village.x + 0.5) * scale, oy + (village.y + 0.5) * scale, '#78df86', 'V');
+      }
+    });
   }
 
   function generate(seed, params) {
@@ -344,6 +430,7 @@
     var map = global.BiomeLab.compose(regions, ids, actualSeed, p);
     map.theme = 'world-map';
     var dungeons = applyDungeons(map, p, actualSeed);
+    var villages = applyVillages(map, p, actualSeed);
     map.world = {
       noiseA: p.noiseA,
       noiseB: p.noiseB,
@@ -353,7 +440,9 @@
       coverage: coverage(regions),
       dungeonMode: p.dungeonMode,
       dungeonCount: p.dungeonCount,
-      dungeons: dungeons
+      villageCount: p.villageCount,
+      dungeons: dungeons,
+      villages: villages
     };
     return map;
   }

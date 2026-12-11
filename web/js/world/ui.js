@@ -165,12 +165,13 @@
       slider('Noise blend · 0=A / 100=B', 'noiseMix', 0, 100, 1) +
       slider('Region scale', 'regionScale', 1.5, 7, 0.1);
     var mode = ensureParams().dungeonMode;
-    var modeToggle = '<div class="ctl world-mode-toggle"><span>Dungeon mode</span><div class="leveldesign-mode" role="group" aria-label="Dungeon mode">' +
+    var modeToggle = '<div class="ctl world-mode-toggle"><span>Dungeon / village mode</span><div class="leveldesign-mode" role="group" aria-label="Dungeon mode">' +
       '<button type="button" data-world-dungeon-mode="entrances" class="' + (mode === 'entrances' ? 'is-on' : '') + '">Entrances</button>' +
       '<button type="button" data-world-dungeon-mode="integrated" class="' + (mode === 'integrated' ? 'is-on' : '') + '">Integrated</button>' +
       '</div></div>';
     var worldRows = modeToggle +
       slider('Dungeon count', 'dungeonCount', 1, 4, 1) +
+      slider('Village count', 'villageCount', 1, 3, 1) +
       slider('Map size', 'size', 128, 256, 32) +
       slider('Points of interest', 'poi', 4, 12, 1) +
       slider('Path width', 'pathWidth', 1, 3, 1) +
@@ -255,6 +256,7 @@
       '<script src="web/js/algos/dungeon.js"><\/script>\n' +
       '<script src="web/js/dungeons/dungeons.js"><\/script>\n' +
       '<script src="web/js/biomes/biomes.js"><\/script>\n' +
+      '<script src="web/js/villages/villages.js"><\/script>\n' +
       '<script src="web/js/noise/noise.js"><\/script>\n' +
       '<script src="web/js/world/world.js"><\/script>\n<script>\n' +
       'const params = ' + JSON.stringify(ensureParams(), null, 2) + ';\n' +

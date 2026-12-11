@@ -391,7 +391,7 @@
       if (window.MobsLab) window.MobsLab.setActive(false);
     } else if (world) {
       $('#view-title').textContent = 'World';
-      $('#view-sub').textContent = 'One seeded global multi-biome map — climate noise paints the regions, biome terrain fills them, dungeons can be entrances or integrated.';
+      $('#view-sub').textContent = 'One seeded global multi-biome map — climate noise paints the regions, biome terrain fills them, dungeons and villages can be entrances or integrated.';
       $('#rail-note').textContent = '1 world map · ' + (window.WorldLab ? WorldLab.biomes.length : 0) + ' biome weights · seeded';
       players.forEach(function (p) { p.pause(); });
       if (window.VoxelLab) window.VoxelLab.setActive(false);

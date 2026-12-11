@@ -63,7 +63,8 @@ web/js/dungeons/            # themed 2D dungeon tilemaps, built on the dungeon g
 web/js/biomes/              # full-map biome generation: Perlin terrain, Voronoi zones, connected POIs
 web/js/algos/              # algorithm playground (noise, maze, dungeon, WFC)
 web/js/noise/               # seeded noise field library: Perlin, Simplex, fBm, Voronoi and UI
-web/js/world/               # global multi-biome world generator: noise climate regions + dungeon modes
+web/js/world/               # global multi-biome world generator: noise climate regions + dungeon/village modes
+web/js/villages/            # seeded village/town tilemaps used as world entrances or open-world stamps
 web/                       # the gallery (static, no framework)
   js/core.js               # stage, palette, player, impact schedule
   js/app.js                # UI
@@ -370,19 +371,22 @@ params.noiseA = 'fbm-noise';
 params.noiseB = 'voronoi-cells';
 params.noiseMix = 24; // 0 = noiseA only, 100 = noiseB only, between = combo
 params.dungeonMode = 'entrances'; // or 'integrated'
+params.dungeonCount = 3;
+params.villageCount = 2;
 
 const world = WorldLab.generate(9201, params);
 ```
 
 `world.regions` is the generated biome-region mask, `world.world.coverage` the effective biome
-percentages, and `world.world.dungeons` the exported dungeon placements. In `entrances` mode each
-placement is a small portal structure whose `target` points to a separate seeded dungeon map, like
-classic Diablo teleport entrances. In `integrated` mode compact dungeon layouts are stamped directly
-into the open-world tilemap and export their entrance/boss/treasure marker positions.
+percentages, `world.world.dungeons` the dungeon placements and `world.world.villages` the village
+placements. In `entrances` mode each placement is a small portal structure whose `target` points to
+a separate seeded dungeon or village map, like classic Diablo teleport entrances. In `integrated`
+mode compact dungeon layouts and generated villages are stamped directly into the open-world
+tilemap; dungeons export entrance/boss/treasure markers and villages export building counts/plots.
 
 Dependencies for data generation: `web/js/algos/core.js`, `web/js/algos/dungeon.js`,
-`web/js/dungeons/dungeons.js`, `web/js/biomes/biomes.js`, `web/js/noise/noise.js` and
-`web/js/world/world.js`.
+`web/js/dungeons/dungeons.js`, `web/js/biomes/biomes.js`, `web/js/noise/noise.js`,
+`web/js/villages/villages.js` and `web/js/world/world.js`.
 
 ## Noise
 

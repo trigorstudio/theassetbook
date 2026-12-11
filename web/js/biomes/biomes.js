@@ -7,11 +7,11 @@
 
   var LEGEND = {
     0: 'water', 1: 'grass', 2: 'dirt', 3: 'path', 4: 'vegetation',
-    5: 'stone', 6: 'sand', 7: 'snow', 8: 'mud', 9: 'poi', 10: 'ice', 11: 'clay', 12: 'dungeonFloor', 13: 'dungeonWall', 14: 'dungeonDoor'
+    5: 'stone', 6: 'sand', 7: 'snow', 8: 'mud', 9: 'poi', 10: 'ice', 11: 'clay', 12: 'dungeonFloor', 13: 'dungeonWall', 14: 'dungeonDoor', 15: 'houseWall', 16: 'houseRoof', 17: 'houseDoor', 18: 'farm'
   };
   var CODE = {
     water: 0, grass: 1, dirt: 2, path: 3, vegetation: 4,
-    stone: 5, sand: 6, snow: 7, mud: 8, poi: 9, ice: 10, clay: 11, dungeonFloor: 12, dungeonWall: 13, dungeonDoor: 14
+    stone: 5, sand: 6, snow: 7, mud: 8, poi: 9, ice: 10, clay: 11, dungeonFloor: 12, dungeonWall: 13, dungeonDoor: 14, houseWall: 15, houseRoof: 16, houseDoor: 17, farm: 18
   };
 
   var THEMES = [
@@ -706,6 +706,10 @@
     if (type === 'dungeonFloor') return face(r < 0.24 ? 'cobblestone' : 'dungeon-brick');
     if (type === 'dungeonWall') return face('deepslate');
     if (type === 'dungeonDoor') return face('oak-planks');
+    if (type === 'houseWall') return face('oak-planks');
+    if (type === 'houseRoof') return face(r < 0.55 ? 'terracotta' : 'birch-planks');
+    if (type === 'houseDoor') return face('spruce-planks');
+    if (type === 'farm') return face(r < 0.5 ? 'flower-grass' : 'dry-grass');
     return face(tiles.grass);
   }
 
