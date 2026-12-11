@@ -188,6 +188,12 @@
     draw();
   }
 
+  function composerQuickReroll() {
+    if (!active || active.kind !== 'composer') return;
+    seeds[active.id] = Math.floor(Math.random() * 1000000);
+    composerGenerate();
+  }
+
   function composerClear() {
     if (!composer) return;
     composer.regions.fill(255);
@@ -533,6 +539,8 @@
     if (path) path.textContent = entry.kind === 'dungeon' ? 'web/js/dungeons/dungeons.js' : 'web/js/biomes/biomes.js';
     var composerPanel = el('dg-composer');
     if (composerPanel) composerPanel.hidden = entry.kind !== 'composer';
+    var composerQuick = el('dg-composer-quick');
+    if (composerQuick) composerQuick.hidden = entry.kind !== 'composer';
     if (canvas) canvas.style.touchAction = entry.kind === 'composer' ? 'none' : '';
     if (entry.kind === 'composer') updateComposerPalette();
     drawer.classList.add('is-open');
@@ -593,6 +601,7 @@
   }
 
   function updateModeButtons() {
+    document.body.classList.toggle('leveldesign-3d', viewMode === '3d');
     var wrap = el('ldmode');
     if (wrap) wrap.querySelectorAll('button').forEach(function (btn) {
       btn.classList.toggle('is-on', btn.dataset.levelMode === viewMode);
@@ -625,6 +634,10 @@
     if (generateBtn) generateBtn.addEventListener('click', composerGenerate);
     var clearBtn = el('dg-clear-composite');
     if (clearBtn) clearBtn.addEventListener('click', composerClear);
+    var quickGenerate = el('dg-quick-generate');
+    if (quickGenerate) quickGenerate.addEventListener('click', composerGenerate);
+    var quickReroll = el('dg-quick-reroll');
+    if (quickReroll) quickReroll.addEventListener('click', composerQuickReroll);
     var brushInput = el('dg-brush');
     if (brushInput) brushInput.addEventListener('input', function () {
       ensureComposer();

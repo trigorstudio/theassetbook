@@ -76,7 +76,30 @@ import * as THREE from '../vendor/three.module.js';
     var tiles = t.tiles;
     var r = hash01(map.seed + 19, x, y);
     if (code === 0) return { top: tiles.wall, side: tiles.wall, height: 0, type: 'void' };
-    if (code === 7) return { top: tiles.wall, side: tiles.wall, height: 3.1, type: 'wall' };
+    if (code === 7) {
+      function wallAt(xx, yy) {
+        return xx >= 0 && yy >= 0 && xx < map.cols && yy < map.rows && map.tiles[yy][xx] === 7;
+      }
+      function walkAt(xx, yy) {
+        return xx >= 0 && yy >= 0 && xx < map.cols && yy < map.rows && map.tiles[yy][xx] >= 1 && map.tiles[yy][xx] <= 6;
+      }
+      var wallEW = wallAt(x - 1, y) || wallAt(x + 1, y);
+      var wallNS = wallAt(x, y - 1) || wallAt(x, y + 1);
+      var walkEW = walkAt(x - 1, y) || walkAt(x + 1, y);
+      var walkNS = walkAt(x, y - 1) || walkAt(x, y + 1);
+      var horizontal = walkNS || (!walkEW && wallEW && !wallNS);
+      var vertical = walkEW || (!walkNS && wallNS && !wallEW);
+      var inset = 0.375;
+      var box = horizontal && !vertical
+        ? { x0: 0, x1: 1, z0: inset, z1: 1 - inset }
+        : vertical && !horizontal
+          ? { x0: inset, x1: 1 - inset, z0: 0, z1: 1 }
+          : { x0: inset, x1: 1 - inset, z0: inset, z1: 1 - inset };
+      return {
+        top: tiles.wall, side: tiles.wall, height: 3.1, type: 'wall', thin: true,
+        x0: box.x0, x1: box.x1, z0: box.z0, z1: box.z1
+      };
+    }
     if (code === 3) return { top: tiles.door, side: tiles.door, height: 1.05, type: 'door' };
     if (code === 2) return { top: r < 0.14 ? tiles.floorAlt : tiles.corridor, side: tiles.corridor, height: 0.86, type: 'corridor' };
     var top = r < 0.2 ? tiles.floorAlt : tiles.floor;
@@ -148,6 +171,16 @@ import * as THREE from '../vendor/three.module.js';
         if (z1 <= 0) continue;
         var topTex = atlas.add(cell.top, 'top');
         var sideTex = atlas.add(cell.side, 'left');
+        if (cell.thin) {
+          var x0 = x + cell.x0, x1 = x + cell.x1;
+          var y0 = y + cell.z0, y1 = y + cell.z1;
+          quad([x0, z1, y0], [x0, z1, y1], [x1, z1, y1], [x1, z1, y0], topTex);
+          quad([x0, 0, y0], [x1, 0, y0], [x1, z1, y0], [x0, z1, y0], sideTex);
+          quad([x0, 0, y1], [x0, z1, y1], [x1, z1, y1], [x1, 0, y1], sideTex);
+          quad([x0, 0, y0], [x0, z1, y0], [x0, z1, y1], [x0, 0, y1], sideTex);
+          quad([x1, 0, y0], [x1, 0, y1], [x1, z1, y1], [x1, z1, y0], sideTex);
+          continue;
+        }
         quad([x, z1, y], [x, z1, y + 1], [x + 1, z1, y + 1], [x + 1, z1, y], topTex);
         var n;
         n = heightAt(x, y - 1);
