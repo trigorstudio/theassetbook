@@ -41,8 +41,8 @@ runs from `file://` as long as the folder layout is preserved.
   2–4 per tier). Drag cards to reorder or move them between tiers; the dice rerolls and the download
   icon exports the arrangement as `assetbook-levels.json`.
 - Live canvas previews driven by a single rAF; only visible cards animate.
-- Tabs: **2D effects**, **Transitions**, **Particles**, **Voxels & sprites**, **3D props**, **Algorithms**,
-  **Shaders**, **Icons** and **Mobs** (10 enemies + 10 bosses).
+- Tabs: **2D effects**, **Transitions**, **Particles**, **Dungeons**, **Voxels & sprites**, **3D props**,
+  **Algorithms**, **Shaders**, **Icons** and **Mobs** (10 enemies + 10 bosses).
 - Detail drawer: speed, two-colour palette, background, loop, hit count, spread, damage text,
   SFX toggle, integration snippet, deep link `#/fx/<id>`. Status effects add a Full / Start / Loop /
   End preview picker.
@@ -59,6 +59,7 @@ assets/effects/2d/
     meta.json              # card + parameters
     <slug>.js              # implementation
 web/js/particles/           # JSON-driven particle engine, procedural sprites and UI
+web/js/dungeons/            # themed 2D dungeon tilemaps, built on the dungeon graph algorithm
 web/js/algos/              # algorithm playground (noise, maze, dungeon, WFC)
 web/                       # the gallery (static, no framework)
   js/core.js               # stage, palette, player, impact schedule
@@ -225,6 +226,35 @@ so a preset scales from a small card to a full game scene. Copy
 `web/js/particles/particles.js` into a project, create an emitter with a JSON config and call
 `update`/`draw` once per frame. The drawer also exposes copyable JSON config and an integration
 snippet, plus controls for sprite, colours, curves, motion and emission.
+
+## Dungeons
+
+The **Dungeons** tab (`#/dungeons`) starts with the **Donjon 2D** category: six seeded
+tilemap themes rendered with the square voxel sprites already present in the library —
+**Ice Dungeon**, **Lava Dungeon**, **Forest Dungeon**, **Desert Dungeon**, **Ancient Crypt**
+and **Swamp Dungeon**.
+
+Every map reuses the graph-based dungeon algorithm from the Algorithms tab and always
+contains exactly one **entrance**, one **boss room** and one **treasure room**. The entrance
+door carries a green arrow icon, the boss room a skull and the treasure room a chest. Cards
+open a drawer with room count, corridor width, seed/reroll, fullscreen, copyable tilemap JSON
+and an integration snippet.
+
+```js
+const dungeon = DungeonLab.generate('lava-dungeon', 4202, {
+  rooms: 10,
+  corridor: 1
+});
+
+// dungeon.tiles[y][x], interpreted with dungeon.legend:
+// 0 void · 1 floor · 2 corridor · 3 door · 4 entrance · 5 boss · 6 treasure · 7 wall
+```
+
+`DungeonLab.serialize(dungeon)` returns a compact JSON object with `width`, `height`,
+`tiles`, room rectangles/types and door coordinates. Coordinates are grid cells, so agents
+can pathfind, spawn encounters or convert the map to another engine without inspecting the
+rendering code. `web/js/dungeons/dungeons.js` owns themes, rendering and serialization;
+`web/js/algos/dungeon.js` owns the underlying room/corridor graph.
 
 ## Voxels & sprites
 

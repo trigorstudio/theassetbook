@@ -39,6 +39,23 @@
       }
     }
 
+    // Every generated dungeon always has exactly one entrance, one boss room
+    // and one treasure room. The treasure is pushed as far from the entrance as possible.
+    var bossIndex = rooms.length - 1;
+    if (bossIndex >= 0) rooms[bossIndex].type = 'boss';
+    if (rooms.length > 3) {
+      var entrance = rooms[0];
+      var best = null;
+      var bestDist = -1;
+      rooms.forEach(function (r, idx) {
+        if (idx === 0 || idx === bossIndex) return;
+        if (r.type === 'treasure') r.type = 'normal';
+        var dist = Math.abs((r.x + r.w / 2) - (entrance.x + entrance.w / 2)) + Math.abs((r.y + r.h / 2) - (entrance.y + entrance.h / 2));
+        if (dist > bestDist) { bestDist = dist; best = r; }
+      });
+      if (best) best.type = 'treasure';
+    }
+
     // a few extra connections
     for (var a = 0; a < rooms.length; a++) {
       for (var b = a + 1; b < rooms.length; b++) {
@@ -131,6 +148,8 @@
 
     return { grid: grid, cols: cols, rows: rows, rooms: rooms, type: type, doors: doors };
   }
+
+  window.ALGO.dungeonGenerate = generate;
 
   function render(ctx, W, H, p, seed) {
     var m = generate(p, seed);

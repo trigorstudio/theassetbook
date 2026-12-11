@@ -69,6 +69,22 @@ UI : `web/js/particles/ui.js`.
   `speed`, `size`) pour scaler avec le canvas. `ParticleLab.serializeConfig(config)` nettoie
   les paramètres copiables.
 
+## Donjons
+
+Onglet `#/dungeons`, catégorie actuelle **Donjon 2D**. Moteur :
+`web/js/dungeons/dungeons.js` (`window.DungeonLab`), UI : `web/js/dungeons/ui.js`.
+
+- 6 thèmes : `ice-dungeon`, `lava-dungeon`, `forest-dungeon`, `desert-dungeon`,
+  `crypt-dungeon`, `swamp-dungeon`.
+- Chaque carte réutilise `window.ALGO.dungeonGenerate` (`web/js/algos/dungeon.js`) et garantit
+  exactement une salle `entrance`, une salle `boss` et une salle `treasure`.
+- L’entrée est marquée par une icône flèche verte sur sa porte, le boss par un crâne,
+  le trésor par un coffre.
+- Contrat : `DungeonLab.generate(themeId, seed, { rooms, corridor })` puis
+  `DungeonLab.serialize(map)`.
+- `tiles[y][x]` : `0 void`, `1 floor`, `2 corridor`, `3 door`, `4 entrance`, `5 boss`,
+  `6 treasure`, `7 wall`. Les coordonnées sont des cases de grille.
+
 ## Props 3D (GLB)
 
 - `3d/blender/<slug>.blend` — source Blender éditable.

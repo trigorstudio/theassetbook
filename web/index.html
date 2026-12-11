@@ -42,6 +42,10 @@
         <span class="nav__name"><i class="dot" style="--c:#ffca6f"></i><span data-i18n="nav.particles">Particles</span></span>
         <span class="nav__count" id="nav-particles-count">0</span>
       </button>
+      <button class="nav__item" type="button" id="nav-dungeons">
+        <span class="nav__name"><i class="dot" style="--c:#c99bff"></i><span data-i18n="nav.dungeons">Dungeons</span></span>
+        <span class="nav__count" id="nav-dungeons-count">0</span>
+      </button>
       <button class="nav__item" type="button" id="nav-voxel">
         <span class="nav__name"><i class="dot" style="--c:#7fd7c4"></i><span data-i18n="nav.voxel">Voxels &amp; sprites</span></span>
         <span class="nav__count" id="nav-voxel-count">0</span>
@@ -156,6 +160,13 @@
         <p class="mono dim" id="particles-count">—</p>
       </div>
       <div class="particles-themes" id="particles-grid"></div>
+    </section>
+
+    <section class="props" id="dungeons-view" hidden>
+      <div class="props__bar">
+        <p class="mono dim" id="dungeons-count">—</p>
+      </div>
+      <div class="dungeons-themes" id="dungeons-grid"></div>
     </section>
 
     <section class="voxel" id="voxel-view" hidden>
@@ -545,6 +556,66 @@
     </details>
 
     <p class="drawer__path mono">web/js/particles/particles.js</p>
+  </div>
+</aside>
+
+<div class="scrim" id="dgscrim" hidden></div>
+
+<aside class="drawer voxel-drawer dungeon-drawer" id="dgdrawer" aria-hidden="true" aria-labelledby="dg-name" tabindex="-1">
+  <div class="drawer__top">
+    <span class="mono">DUNGEON 2D</span>
+    <div class="drawer__nav">
+      <button class="icon-btn" id="dg-prev" type="button" aria-label="Previous dungeon" title="Previous (←)">←</button>
+      <button class="icon-btn" id="dg-next" type="button" aria-label="Next dungeon" title="Next (→)">→</button>
+      <button class="icon-btn" id="dg-close" type="button" aria-label="Close" title="Close (Esc)">✕</button>
+    </div>
+  </div>
+
+  <div class="drawer__preview">
+    <canvas id="dg-canvas" width="960" height="540" aria-label="Dungeon map preview"></canvas>
+    <div class="drawer__hud"><span id="dg-stats">seed —</span></div>
+    <button class="icon-btn fullbtn" id="dg-full" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button>
+  </div>
+
+  <div class="drawer__body">
+    <div class="drawer__heading"><h2 id="dg-name">—</h2></div>
+    <p class="mono dim" id="dg-id">—</p>
+    <p class="drawer__desc" id="dg-desc"></p>
+    <p class="card__tags" id="dg-tags"></p>
+
+    <div id="dg-params"></div>
+
+    <div class="ctl">
+      <span>Seed</span>
+      <div class="seedrow">
+        <input id="dg-seed-input" type="number" value="1337" aria-label="Seed">
+        <button class="btn btn--sm" id="dg-reroll" type="button">Reroll</button>
+      </div>
+    </div>
+
+    <div class="dungeon-legend mono dim">
+      <span><b class="legend-icon legend-icon--entrance">↑</b> entrance door</span>
+      <span><b class="legend-icon legend-icon--boss">☠</b> boss room</span>
+      <span><b class="legend-icon legend-icon--treasure">▣</b> treasure room</span>
+    </div>
+
+    <div class="drawer__actions">
+      <button class="btn btn--primary" id="dg-copy-json" type="button">Copy JSON</button>
+      <button class="btn" id="dg-download" type="button">Download JSON</button>
+    </div>
+
+    <details class="code">
+      <summary>Serializable tilemap JSON for agents</summary>
+      <pre><code id="dg-json"></code></pre>
+    </details>
+
+    <details class="code">
+      <summary>Use it in a game</summary>
+      <pre><code id="dg-code"></code></pre>
+      <button class="btn btn--sm" id="dg-copy-code" type="button">Copy code</button>
+    </details>
+
+    <p class="drawer__path mono">web/js/dungeons/dungeons.js</p>
   </div>
 </aside>
 
@@ -1016,6 +1087,8 @@
 <script src="js/algos/wfc2d.js"></script>
 <script src="js/algos/wfc3d.js"></script>
 <script src="js/algos/ui.js"></script>
+<script src="js/dungeons/dungeons.js"></script>
+<script src="js/dungeons/ui.js"></script>
 <script src="js/transitions/transitions.js"></script>
 <script src="js/transitions/ui.js"></script>
 <script src="js/particles/particles.js"></script>

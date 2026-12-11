@@ -1443,3 +1443,53 @@ body.view-particles .modeswitch { display: none !important; }
 @media (max-width: 520px) {
   .particle-group { grid-template-columns: 1fr; }
 }
+
+/* Dungeons tab */
+.dungeons-themes { display: flex; flex-direction: column; gap: 26px; }
+.dungeons-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+.dungeon-card .card__stage { background: #070a10; }
+.dungeon-card canvas { width: 100%; height: auto; display: block; image-rendering: pixelated; }
+.dungeon-drawer canvas { image-rendering: pixelated; }
+body.view-dungeons .resultbar,
+body.view-dungeons #grid,
+body.view-dungeons #empty,
+body.view-dungeons .search,
+body.view-dungeons .leveler,
+body.view-dungeons #motion,
+body.view-dungeons .modeswitch { display: none !important; }
+.dungeon-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 14px;
+}
+.dungeon-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: #101218;
+  font-size: 10px;
+}
+.dungeon-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  color: #fff;
+  font: 700 11px/1 var(--mono);
+}
+.legend-icon--entrance { background: #23c873; }
+.legend-icon--boss { background: #811e25; }
+.legend-icon--treasure { background: #a96b22; border-radius: 4px; }
+.dungeon-drawer .code pre { max-height: 320px; overflow: auto; }
+@media (max-width: 520px) {
+  .dungeon-controls { grid-template-columns: 1fr; }
+}
