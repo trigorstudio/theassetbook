@@ -379,14 +379,39 @@
 
 
   var GENRE_GRADES = {
-    fantasy: { saturation: 1.28, brightness: 1.07, contrast: 1.04, r: 4, g: 7, b: 2 },
+    fantasy: { saturation: 1.42, brightness: 1.1, contrast: 1.05, r: 5, g: 10, b: 2 },
     'dark-fantasy': { saturation: 0.48, brightness: 0.68, contrast: 1.13, r: 8, g: -8, b: 20 },
-    'sci-fi': { saturation: 0.92, brightness: 0.94, contrast: 1.08, r: -8, g: 10, b: 22 },
-    polar: { saturation: 0.64, brightness: 0.88, contrast: 1.16, r: 14, g: 3, b: -10 }
+    'sci-fi': { saturation: 0.82, brightness: 0.92, contrast: 1.12, r: -16, g: 12, b: 34 },
+    polar: { saturation: 0.54, brightness: 0.86, contrast: 1.24, r: 24, g: 4, b: -20 }
   };
 
-  function gradeCanvas(ctx, W, H, genre) {
+
+  var GENRE_BIOME_TINTS = {
+    fantasy: {
+      plains: [72, 205, 68, 0.2], desert: [255, 190, 55, 0.18], forest: [18, 165, 78, 0.23],
+      snow: [135, 220, 255, 0.16], swamp: [20, 178, 132, 0.19]
+    },
+    'dark-fantasy': {
+      plains: [68, 63, 92, 0.28], desert: [108, 67, 66, 0.25], forest: [18, 75, 61, 0.31],
+      snow: [127, 113, 178, 0.22], swamp: [27, 91, 80, 0.3]
+    },
+    'sci-fi': {
+      plains: [0, 166, 154, 0.2], desert: [42, 151, 197, 0.18], forest: [0, 122, 174, 0.22],
+      snow: [86, 220, 255, 0.17], swamp: [0, 190, 128, 0.22]
+    },
+    polar: {
+      plains: [164, 107, 47, 0.22], desert: [197, 116, 49, 0.18], forest: [103, 84, 39, 0.25],
+      snow: [172, 160, 136, 0.16], swamp: [88, 111, 69, 0.24]
+    }
+  };
+
+  function gradeCanvas(ctx, W, H, genre, world) {
     var grade = GENRE_GRADES[genre] || GENRE_GRADES.fantasy;
+    var tints = GENRE_BIOME_TINTS[genre] || GENRE_BIOME_TINTS.fantasy;
+    var scale = world ? Math.min((W - 16) / world.width, (H - 16) / world.height) : 0;
+    var ox = world ? (W - world.width * scale) / 2 : 0;
+    var oy = world ? (H - world.height * scale) / 2 : 0;
+    var biomeKeys = global.WorldLab ? global.WorldLab.biomes.map(function (b) { return b.key; }) : [];
     var img = ctx.getImageData(0, 0, W, H);
     var d = img.data;
     for (var i = 0; i < d.length; i += 4) {
@@ -400,9 +425,28 @@
       r = (r - 128) * grade.contrast + 128;
       g = (g - 128) * grade.contrast + 128;
       b = (b - 128) * grade.contrast + 128;
-      d[i] = clamp(r * grade.brightness + grade.r, 0, 255);
-      d[i + 1] = clamp(g * grade.brightness + grade.g, 0, 255);
-      d[i + 2] = clamp(b * grade.brightness + grade.b, 0, 255);
+      r = clamp(r * grade.brightness + grade.r, 0, 255);
+      g = clamp(g * grade.brightness + grade.g, 0, 255);
+      b = clamp(b * grade.brightness + grade.b, 0, 255);
+      if (world && world.regions) {
+        var px = (i / 4) % W;
+        var py = Math.floor((i / 4) / W);
+        var tx = Math.floor((px - ox) / scale);
+        var ty = Math.floor((py - oy) / scale);
+        if (tx >= 0 && ty >= 0 && tx < world.width && ty < world.height) {
+          var key = biomeKeys[world.regions[ty * world.width + tx]];
+          var tint = tints[key];
+          if (tint) {
+            var a = tint[3];
+            r = r * (1 - a) + tint[0] * a;
+            g = g * (1 - a) + tint[1] * a;
+            b = b * (1 - a) + tint[2] * a;
+          }
+        }
+      }
+      d[i] = r;
+      d[i + 1] = g;
+      d[i + 2] = b;
     }
     ctx.putImageData(img, 0, 0);
   }
@@ -449,7 +493,7 @@
 
   function renderGame(ctx, W, H, game) {
     global.WorldLab.renderMap(ctx, W, H, game.world);
-    gradeCanvas(ctx, W, H, game.story.genre);
+    gradeCanvas(ctx, W, H, game.story.genre, game.world);
     var world = game.world;
     var mainPts = game.placements.main.map(function (p) { return posToScreen(world, p, W, H); });
     line(ctx, mainPts, '#f2cf73', false);
@@ -490,6 +534,7 @@
     generateStory: generateStory,
     generate: generate,
     genreGrades: GENRE_GRADES,
+    biomeTints: GENRE_BIOME_TINTS,
     gradeCanvas: gradeCanvas,
     renderGame: renderGame,
     serialize: serialize,
