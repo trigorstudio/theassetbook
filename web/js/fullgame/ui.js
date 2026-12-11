@@ -63,8 +63,23 @@
     play.camY = null;
     play.last = 0;
   }
+  function syncCanvasSize() {
+    if (!canvas || !drawer) return;
+    var fullscreen = drawer.querySelector('.drawer__preview').classList.contains('is-fullscreen');
+    var w = fullscreen ? Math.max(320, Math.round(window.innerWidth || document.documentElement.clientWidth || 800)) : 800;
+    var h = fullscreen ? Math.max(320, Math.round(window.innerHeight || document.documentElement.clientHeight || 450)) : 450;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+      if (play) {
+        play.camX = null;
+        play.camY = null;
+      }
+    }
+  }
   function renderFrame() {
     if (!activeGame || !canvas) return;
+    syncCanvasSize();
     if (play && play.active) window.FullGameLab.renderPlay(canvas.getContext('2d'), canvas.width, canvas.height, activeGame, play);
     else renderGameTo(canvas, activeGame, canvas.width, canvas.height);
   }
@@ -487,6 +502,12 @@
     el('fg-full').addEventListener('click', function () {
       drawer.querySelector('.drawer__preview').classList.toggle('is-fullscreen');
       renderFrame();
+    });
+    window.addEventListener('resize', function () {
+      if (openState) renderFrame();
+    });
+    window.addEventListener('orientationchange', function () {
+      if (openState) setTimeout(renderFrame, 80);
     });
     document.addEventListener('keydown', function (ev) {
       if (openState && ev.key === 'Escape') close();
