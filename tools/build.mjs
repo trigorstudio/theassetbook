@@ -301,6 +301,43 @@ if (fs.existsSync(PROPS_JSON)) {
 }
 
 
+/* ------------------------- procedural 3D temple tiles --------------------- */
+const TEMPLE_JSON = path.join(ROOT, '3d', 'temple', 'tiles.json');
+const TEMPLE_MANIFEST = path.join(WEB, 'data', 'temple3d.js');
+let templeTiles = [];
+if (fs.existsSync(TEMPLE_JSON)) {
+  const rawTemple = readJSON(TEMPLE_JSON) || [];
+  for (const tile of rawTemple) {
+    const glbPath = path.join(ROOT, tile.glb || '');
+    if (!tile.id || !tile.name) { fail('3d/temple/tiles.json: entrée sans id/nom'); continue; }
+    if (!fs.existsSync(glbPath)) { fail(`3d/temple/${tile.id}: GLB introuvable (${tile.glb})`); continue; }
+    const bytes = fs.readFileSync(glbPath);
+    templeTiles.push({
+      id: tile.id,
+      name: tile.name,
+      kind: tile.kind || 'module',
+      theme: 'temple',
+      tags: tile.tags || [],
+      description: tile.description || '',
+      glbPath: tile.glb,
+      bytes: bytes.length,
+      glb: bytes.toString('base64')
+    });
+  }
+  fs.writeFileSync(
+    TEMPLE_MANIFEST,
+    '/* AUTO-GÉNÉRÉ par tools/build.mjs — ne pas éditer à la main. */\n' +
+    'window.TEMPLE3D_MANIFEST = ' + JSON.stringify({
+      name: 'ASSET BOOK',
+      kind: 'procedural3d',
+      theme: 'temple',
+      stats: { tiles: templeTiles.length },
+      tiles: templeTiles
+    }, null, 2) + ';\n'
+  );
+}
+
+
 /* ------------------------------ icons manifest ---------------------------- */
 const ICONS_JSON = path.join(ROOT, 'assets', 'icons', 'icons.json');
 const ICONS_MANIFEST = path.join(WEB, 'data', 'icons.js');
@@ -457,6 +494,9 @@ copyDir(path.join(ROOT, 'assets'), path.join(PUBLIC, 'assets'));
 if (fs.existsSync(path.join(ROOT, '3d', 'glb'))) {
   copyDir(path.join(ROOT, '3d', 'glb'), path.join(PUBLIC, '3d', 'glb'));
 }
+if (fs.existsSync(path.join(ROOT, '3d', 'temple', 'glb'))) {
+  copyDir(path.join(ROOT, '3d', 'temple', 'glb'), path.join(PUBLIC, '3d', 'temple', 'glb'));
+}
 for (const file of ['README.md', 'llms.txt', 'LICENSE']) {
   const src = path.join(ROOT, file);
   if (fs.existsSync(src)) fs.copyFileSync(src, path.join(PUBLIC, file));
@@ -474,6 +514,7 @@ console.log(`✓ ${stats.effects} effets dans ${stats.categories} catégories �
 console.log(`  manifest : web/data/manifest.js`);
 console.log(`  voxels   : ${blocks.length} blocs — web/data/voxels.js`);
 if (props3d.length) console.log(`  props 3d : ${props3d.length} GLB — web/data/props3d.js + 3d/CATALOG.md`);
+if (templeTiles.length) console.log(`  temple 3d: ${templeTiles.length} modules — web/data/temple3d.js`);
 if (iconList.length) console.log(`  icons    : ${iconList.length} PNG — web/data/icons.js`);
 console.log(`  catalogue: assets/effects/2d/CATALOG.md`);
 console.log(`  index    : ${effects.length} balises <script> injectées`);

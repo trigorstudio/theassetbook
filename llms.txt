@@ -154,6 +154,27 @@ Onglet `#/full-world`. Moteur monde : `web/js/world/world.js` (`window.WorldLab`
   `town` (house, car, streetlamp, bench).
 - Régénération : `blender --background --python tools/build_props.py` puis `node tools/build.mjs`.
 
+## 3D procédurale / temple modulaire
+
+Onglet `#/proc3d`. Le kit temple contient 11 modules GLB tilables sur grille de 2 unités :
+`temple-floor`, `temple-floor-ornate`, `temple-wall`, `temple-wall-corner`, `temple-door`,
+`temple-pillar`, `temple-pillar-broken`, `temple-roof-edge`, `temple-roof-corner`,
+`temple-stairs`, `temple-altar`.
+
+- Sources : `tools/build_temple_tiles.py` écrit `3d/temple/glb/*.glb` et `3d/temple/tiles.json`.
+- Manifest runtime : `web/data/temple3d.js` (`window.TEMPLE3D_MANIFEST`), GLB en base64.
+- Moteur : `web/js/proc3d/proc3d.js` (`window.Proc3DLab`), UI : `web/js/proc3d/ui.js`.
+- La carte **Temple dungeon** réutilise `ALGO.dungeonGenerate` puis convertit la grille en
+  placements monde : sols sur cellules carvees, murs sur frontières vide/sol, coins/toits sur
+  salles, portes vers corridors, piliers/escaliers/autels selon les types de salles.
+- API agent :
+  `await Proc3DLab.load()` ; `Proc3DLab.generate(seed, params)` ;
+  `Proc3DLab.composeModels(scene.placements)` pour un mesh compatible `GLB.render` ;
+  `Proc3DLab.serialize(scene)` pour exporter grille + placements.
+- Paramètres : `rooms` 5–14, `corridor` 1–3, `pillars`, `roof`, `ornate` en pourcentages.
+- Format placement exporté : `{ asset, position: [x,y,z], rotationY, role }`. Ne pas présumer
+  qu'un module est orienté comme un autre : appliquer `rotationY` autour de l'axe vertical.
+
 ## Noise
 
 Onglet `#/noise`. Moteur autonome : `web/js/noise/noise.js` (`window.NoiseLab`),

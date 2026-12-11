@@ -42,7 +42,7 @@ runs from `file://` as long as the folder layout is preserved.
   icon exports the arrangement as `assetbook-levels.json`.
 - Live canvas previews driven by a single rAF; only visible cards animate.
 - Tabs: **2D effects**, **Transitions**, **Particles**, **Level design**, **Voxels & sprites**, **3D props**,
-  **Algorithms**, **Noise**, **Full World**, **Shaders**, **Icons** and **Mobs** (10 enemies + 10 bosses).
+  **Algorithms**, **Noise**, **Full World**, **3D procédurale**, **Shaders**, **Icons** and **Mobs** (10 enemies + 10 bosses).
 - Detail drawer: speed, two-colour palette, background, loop, hit count, spread, damage text,
   SFX toggle, integration snippet, deep link `#/fx/<id>`. Status effects add a Full / Start / Loop /
   End preview picker.
@@ -356,6 +356,39 @@ The site renders the props with `web/js/glb.js`: a ~350-line GLB parser plus a
 perspective-correct, texture-mapped, z-buffered software rasterizer on Canvas 2D — no WebGL,
 no three.js, no dependency. Cards show a three-quarter render; the drawer adds orbit, zoom, turntable and fullscreen,
 plus a **Download .glb** button (built from the embedded GLB, so it also works offline).
+
+## Procedural 3D
+
+The **3D procédurale** tab (`#/proc3d`) contains modular kits designed to be assembled by
+generation algorithms. The first kit is a **temple** tileset on a 2-unit grid: straight walls,
+corners, floor and ornate floor tiles, roof edges/corners, doors, pillars, broken pillars,
+stairs and altars.
+
+`tools/build_temple_tiles.py` writes the GLB modules directly (no Blender dependency) and
+`tools/build.mjs` embeds them in `web/data/temple3d.js` as `window.TEMPLE3D_MANIFEST`.
+
+```bash
+python3 tools/build_temple_tiles.py
+node tools/build.mjs
+```
+
+The **Temple dungeon** card reuses `ALGO.dungeonGenerate` (`web/js/algos/dungeon.js`) and converts
+the generated grid into GLB placements: floor modules on carved cells, wall modules on floor/void
+boundaries, corner and roof modules on room outlines, door frames at corridor crossings, plus
+pillars, stairs and altars in special rooms. **Random** rolls a new seed; sliders control room
+count, corridor width, pillar density, roof edges and ornate floors.
+
+Agent-facing API:
+
+```js
+await Proc3DLab.load();
+const scene = Proc3DLab.generate(seed, { rooms: 9, corridor: 1, pillars: 78, roof: 55, ornate: 28 });
+const model = Proc3DLab.composeModels(scene.placements); // renderable by GLB.render
+const data = Proc3DLab.serialize(scene);                 // grid + world-space placements
+```
+
+Each placement is `{ asset, position: [x,y,z], rotationY, role }`; assets are downloadable GLBs and
+can also be instanced in three.js, Unity, Godot or Unreal.
 
 ## Full World
 

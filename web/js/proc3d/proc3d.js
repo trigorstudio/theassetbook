@@ -1,0 +1,329 @@
+/* ASSET BOOK · procedural 3D temple kit and dungeon assembler.
+   Reuses the existing graph dungeon generator, then places modular GLB tiles. */
+(function () {
+  'use strict';
+
+  var TILE = 2;
+  var manifest = null;
+  var models = {};
+  var loading = null;
+
+  function rng(seed) {
+    var t = seed >>> 0;
+    return function () {
+      t += 0x6D2B79F5;
+      var r = Math.imul(t ^ (t >>> 15), 1 | t);
+      r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+      return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function hash2(x, y, seed) {
+    var h = (seed >>> 0) ^ Math.imul(x + 101, 374761393) ^ Math.imul(y + 313, 668265263);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return (h ^ (h >>> 16)) >>> 0;
+  }
+
+  function defaults() {
+    return { rooms: 9, corridor: 1, pillars: 78, roof: 55, ornate: 28 };
+  }
+
+  function paramsIn(p) {
+    var d = defaults();
+    p = p || {};
+    return {
+      rooms: Math.max(5, Math.min(14, Number(p.rooms || d.rooms))),
+      corridor: Math.max(1, Math.min(3, Number(p.corridor || d.corridor))),
+      pillars: Math.max(0, Math.min(100, Number(p.pillars == null ? d.pillars : p.pillars))),
+      roof: Math.max(0, Math.min(100, Number(p.roof == null ? d.roof : p.roof))),
+      ornate: Math.max(0, Math.min(100, Number(p.ornate == null ? d.ornate : p.ornate)))
+    };
+  }
+
+  function load() {
+    if (loading) return loading;
+    manifest = (window.TEMPLE3D_MANIFEST && window.TEMPLE3D_MANIFEST.tiles) || [];
+    loading = Promise.all(manifest.map(function (tile) {
+      return window.GLB.fromBase64(tile.glb).then(function (model) {
+        models[tile.id] = model;
+      }).catch(function (err) {
+        console.warn('temple tile failed', tile.id, err);
+        models[tile.id] = null;
+      });
+    })).then(function () { return manifest; });
+    return loading;
+  }
+
+  function fallbackDungeon(p) {
+    // Safety fallback for direct module use before Algorithms are loaded.
+    var cols = 31, rows = 23;
+    var grid = [];
+    for (var y = 0; y < rows; y++) {
+      grid.push([]);
+      for (var x = 0; x < cols; x++) grid[y].push(0);
+    }
+    var rooms = [
+      { x: 2, y: 8, w: 7, h: 6, type: 'entrance', id: 0 },
+      { x: 12, y: 3, w: 7, h: 6, type: 'normal', id: 1 },
+      { x: 12, y: 14, w: 7, h: 6, type: 'treasure', id: 2 },
+      { x: 22, y: 8, w: 7, h: 7, type: 'boss', id: 3 }
+    ];
+    rooms.forEach(function (r) {
+      for (var yy = r.y; yy < r.y + r.h; yy++) for (var xx = r.x; xx < r.x + r.w; xx++) grid[yy][xx] = 1;
+    });
+    function corridor(x0, y0, x1, y1) {
+      var x = x0, y = y0;
+      while (x !== x1) { grid[y][x] = 1; x += x < x1 ? 1 : -1; }
+      while (y !== y1) { grid[y][x] = 1; y += y < y1 ? 1 : -1; }
+      grid[y][x] = 1;
+    }
+    corridor(8, 11, 15, 6);
+    corridor(15, 8, 15, 17);
+    corridor(18, 17, 25, 11);
+    return { grid: grid, cols: cols, rows: rows, rooms: rooms, type: [], doors: { '8,10': 1, '11,25': 1 } };
+  }
+
+  function generateLayout(seed, params) {
+    var p = paramsIn(params);
+    if (window.ALGO && window.ALGO.dungeonGenerate) return window.ALGO.dungeonGenerate(p, seed);
+    return fallbackDungeon(p);
+  }
+
+  function isFloor(layout, x, y) {
+    return y >= 0 && y < layout.rows && x >= 0 && x < layout.cols && layout.grid[y][x] === 1;
+  }
+
+  function cellCenter(layout, x, y) {
+    return {
+      x: (x + 0.5 - layout.cols / 2) * TILE,
+      z: (y + 0.5 - layout.rows / 2) * TILE
+    };
+  }
+
+  function gridPoint(layout, x, y) {
+    return {
+      x: (x - layout.cols / 2) * TILE,
+      z: (y - layout.rows / 2) * TILE
+    };
+  }
+
+  function buildPlacements(layout, seed, params) {
+    var p = paramsIn(params);
+    var out = [];
+    var rnd = rng(seed + 991);
+
+    function add(asset, x, z, rot, y, meta) {
+      out.push({
+        asset: asset,
+        x: x,
+        y: y || 0,
+        z: z,
+        rot: rot || 0,
+        cell: meta && meta.cell,
+        role: meta && meta.role
+      });
+    }
+
+    // Floor modules cover every carved cell; ornate variants are deterministic accents.
+    for (var y = 0; y < layout.rows; y++) {
+      for (var x = 0; x < layout.cols; x++) {
+        if (!isFloor(layout, x, y)) continue;
+        var c = cellCenter(layout, x, y);
+        var ornate = (hash2(x, y, seed) % 100) < p.ornate;
+        add(ornate ? 'temple-floor-ornate' : 'temple-floor', c.x, c.z, 0, 0, { cell: [x, y], role: 'floor' });
+      }
+    }
+
+    // Boundary wall modules. A wall is inserted wherever carved floor touches void.
+    var wallKeys = {};
+    for (y = 0; y < layout.rows; y++) {
+      for (x = 0; x < layout.cols; x++) {
+        if (!isFloor(layout, x, y)) continue;
+        var cc = cellCenter(layout, x, y);
+        if (!isFloor(layout, x, y - 1)) {
+          wallKeys['n' + x + ',' + y] = 1;
+          add('temple-wall', cc.x, cc.z - TILE / 2, 0, 0, { cell: [x, y], role: 'wall' });
+          if ((hash2(x, y, seed + 12) % 100) < p.roof) add('temple-roof-edge', cc.x, cc.z - TILE / 2, 0, 1.43, { cell: [x, y], role: 'roof' });
+        }
+        if (!isFloor(layout, x, y + 1)) {
+          wallKeys['s' + x + ',' + y] = 1;
+          add('temple-wall', cc.x, cc.z + TILE / 2, 0, 0, { cell: [x, y], role: 'wall' });
+          if ((hash2(x, y, seed + 22) % 100) < p.roof) add('temple-roof-edge', cc.x, cc.z + TILE / 2, 0, 1.43, { cell: [x, y], role: 'roof' });
+        }
+        if (!isFloor(layout, x - 1, y)) {
+          wallKeys['w' + x + ',' + y] = 1;
+          add('temple-wall', cc.x - TILE / 2, cc.z, Math.PI / 2, 0, { cell: [x, y], role: 'wall' });
+          if ((hash2(x, y, seed + 32) % 100) < p.roof) add('temple-roof-edge', cc.x - TILE / 2, cc.z, Math.PI / 2, 1.43, { cell: [x, y], role: 'roof' });
+        }
+        if (!isFloor(layout, x + 1, y)) {
+          wallKeys['e' + x + ',' + y] = 1;
+          add('temple-wall', cc.x + TILE / 2, cc.z, Math.PI / 2, 0, { cell: [x, y], role: 'wall' });
+          if ((hash2(x, y, seed + 42) % 100) < p.roof) add('temple-roof-edge', cc.x + TILE / 2, cc.z, Math.PI / 2, 1.43, { cell: [x, y], role: 'roof' });
+        }
+      }
+    }
+
+    // Room corners get the dedicated corner module; rotations point the two wings inward.
+    (layout.rooms || []).forEach(function (r) {
+      var corners = [
+        { gx: r.x, gy: r.y, rot: 0 },
+        { gx: r.x + r.w, gy: r.y, rot: Math.PI / 2 },
+        { gx: r.x + r.w, gy: r.y + r.h, rot: Math.PI },
+        { gx: r.x, gy: r.y + r.h, rot: -Math.PI / 2 }
+      ];
+      corners.forEach(function (corner) {
+        var gp = gridPoint(layout, corner.gx, corner.gy);
+        add('temple-wall-corner', gp.x, gp.z, corner.rot, 0, { role: 'wall-corner' });
+        if (p.roof > 20) add('temple-roof-corner', gp.x, gp.z, corner.rot, 1.43, { role: 'roof-corner' });
+      });
+    });
+
+    // Door frames face the corridor attached to each room boundary.
+    Object.keys(layout.doors || {}).forEach(function (key) {
+      var parts = key.split(',');
+      var dy = Number(parts[0]), dx = Number(parts[1]);
+      var dirs = [
+        { x: 0, y: -1, rot: 0, ox: 0, oz: -TILE / 2 },
+        { x: 0, y: 1, rot: 0, ox: 0, oz: TILE / 2 },
+        { x: -1, y: 0, rot: Math.PI / 2, ox: -TILE / 2, oz: 0 },
+        { x: 1, y: 0, rot: Math.PI / 2, ox: TILE / 2, oz: 0 }
+      ];
+      for (var i = 0; i < dirs.length; i++) {
+        var d = dirs[i];
+        var nx = dx + d.x, ny = dy + d.y;
+        if (!isFloor(layout, nx, ny)) continue;
+        var t = layout.type && layout.type[ny * layout.cols + nx];
+        if (t !== 'corridor') continue;
+        var dc = cellCenter(layout, dx, dy);
+        add('temple-door', dc.x + d.ox, dc.z + d.oz, d.rot, 0, { cell: [dx, dy], role: 'door' });
+        break;
+      }
+    });
+
+    // Pillars, altars and entrance stairs turn the raw graph into a readable temple.
+    (layout.rooms || []).forEach(function (r) {
+      var cx = Math.floor(r.x + r.w / 2);
+      var cy = Math.floor(r.y + r.h / 2);
+      var center = cellCenter(layout, cx, cy);
+      if (r.type === 'entrance') add('temple-stairs', center.x, center.z, Math.PI, 0, { role: 'entrance' });
+      if (r.type === 'boss' || r.type === 'treasure') add('temple-altar', center.x, center.z, 0, 0, { role: r.type });
+
+      if (r.w < 5 || r.h < 5) return;
+      var spots = [
+        [r.x + 1, r.y + 1],
+        [r.x + r.w - 2, r.y + 1],
+        [r.x + 1, r.y + r.h - 2],
+        [r.x + r.w - 2, r.y + r.h - 2]
+      ];
+      spots.forEach(function (spot, index) {
+        if ((hash2(spot[0], spot[1], seed + r.id * 37) % 100) >= p.pillars) return;
+        if (!isFloor(layout, spot[0], spot[1])) return;
+        var pc = cellCenter(layout, spot[0], spot[1]);
+        var broken = rnd() < 0.18 || (hash2(spot[0], spot[1], seed + 77) % 100) < 12;
+        add(broken ? 'temple-pillar-broken' : 'temple-pillar', pc.x, pc.z, index * Math.PI / 2, 0, { cell: spot, role: 'pillar' });
+      });
+    });
+
+    return out;
+  }
+
+  function transformPoint(p, place) {
+    var c = Math.cos(place.rot || 0);
+    var s = Math.sin(place.rot || 0);
+    var x = p[0], y = p[1], z = p[2];
+    return [
+      x * c - z * s + place.x,
+      y + (place.y || 0),
+      x * s + z * c + place.z
+    ];
+  }
+
+  function composeModels(placements) {
+    var tris = [];
+    var min = [Infinity, Infinity, Infinity];
+    var max = [-Infinity, -Infinity, -Infinity];
+    placements.forEach(function (place) {
+      var model = models[place.asset];
+      if (!model) return;
+      model.tris.forEach(function (tri) {
+        var points = [
+          transformPoint(tri.p[0], place),
+          transformPoint(tri.p[1], place),
+          transformPoint(tri.p[2], place)
+        ];
+        points.forEach(function (p) {
+          for (var k = 0; k < 3; k++) {
+            min[k] = Math.min(min[k], p[k]);
+            max[k] = Math.max(max[k], p[k]);
+          }
+        });
+        tris.push({
+          p: points,
+          uv: tri.uv.map(function (uv) { return [uv[0], uv[1]]; }),
+          tex: tri.tex,
+          tint: tri.tint
+        });
+      });
+    });
+    if (!tris.length) return null;
+    var center = [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2];
+    var radius = Math.max(max[0] - min[0], max[1] - min[1], max[2] - min[2]) / 2;
+    return { tris: tris, center: center, radius: radius, min: min, max: max };
+  }
+
+  function generate(seed, params) {
+    var p = paramsIn(params);
+    var layout = generateLayout(seed, p);
+    var placements = buildPlacements(layout, seed, p);
+    return {
+      seed: seed,
+      params: p,
+      tileSize: TILE,
+      layout: layout,
+      placements: placements,
+      stats: {
+        rooms: (layout.rooms || []).length,
+        floorCells: placements.filter(function (it) { return it.role === 'floor'; }).length,
+        modules: placements.length,
+        trianglesEstimate: placements.length * 90
+      }
+    };
+  }
+
+  function serialize(scene) {
+    return {
+      format: 'assetbook-procedural-temple-1',
+      seed: scene.seed,
+      tileSize: scene.tileSize,
+      params: scene.params,
+      algorithm: 'ALGO.dungeonGenerate',
+      dungeon: {
+        cols: scene.layout.cols,
+        rows: scene.layout.rows,
+        grid: scene.layout.grid,
+        rooms: scene.layout.rooms,
+        doors: scene.layout.doors
+      },
+      placements: scene.placements.map(function (p) {
+        return {
+          asset: p.asset,
+          position: [Number(p.x.toFixed(3)), Number((p.y || 0).toFixed(3)), Number(p.z.toFixed(3))],
+          rotationY: Number((p.rot || 0).toFixed(5)),
+          role: p.role || 'module'
+        };
+      })
+    };
+  }
+
+  window.Proc3DLab = {
+    TILE: TILE,
+    defaults: defaults,
+    paramsIn: paramsIn,
+    load: load,
+    models: models,
+    tiles: function () { return manifest || []; },
+    generate: generate,
+    composeModels: composeModels,
+    serialize: serialize
+  };
+})();

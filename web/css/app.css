@@ -1622,3 +1622,33 @@ body.view-fullgame .modeswitch { display: none !important; }
 #fg-canvas { touch-action: none; }
 .fullgame-objective { position: absolute; left: 14px; right: 58px; bottom: 14px; z-index: 2; padding: 10px 12px; border: 1px solid rgba(242,207,115,.28); border-radius: 10px; background: rgba(4,7,12,.82); backdrop-filter: blur(8px); color: #f4f0df; font-size: 12px; line-height: 1.35; pointer-events: none; }
 .fullgame-objective b { display: block; color: #f2cf73; margin-bottom: 2px; }
+
+/* Procedural 3D */
+.proc3d-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-bottom: 28px;
+}
+.proc3d-hero {
+  width: min(760px, 100%);
+  margin: 0 auto;
+}
+.proc3d-hero-stage { aspect-ratio: 16/9; }
+.proc3d-hero-stage canvas,
+.proc3d-tile-card canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.proc3d-tiles {
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+}
+.proc3d-drawer .drawer__preview canvas { background: #10141c; }
+body.view-proc3d .resultbar,
+body.view-proc3d #grid,
+body.view-proc3d #empty,
+body.view-proc3d .search,
+body.view-proc3d .leveler,
+body.view-proc3d #motion,
+body.view-proc3d .modeswitch { display: none !important; }

@@ -1,0 +1,156 @@
+[
+  {
+    "id": "temple-floor",
+    "name": "Temple floor tile",
+    "kind": "floor",
+    "theme": "temple",
+    "tags": [
+      "temple",
+      "tilable",
+      "floor"
+    ],
+    "description": "A 2\u00d72 stone floor module for grid temple layouts.",
+    "glb": "3d/temple/glb/temple-floor.glb",
+    "bytes": 7544
+  },
+  {
+    "id": "temple-floor-ornate",
+    "name": "Ornate temple floor",
+    "kind": "floor",
+    "theme": "temple",
+    "tags": [
+      "temple",
+      "tilable",
+      "floor"
+    ],
+    "description": "Decorated 2\u00d72 floor tile with gold trim and a lapis center.",
+    "glb": "3d/temple/glb/temple-floor-ornate.glb",
+    "bytes": 12056
+  },
+  {
+    "id": "temple-wall",
+    "name": "Temple wall straight",
+    "kind": "wall",
+    "theme": "temple",
+    "tags": [
+      "temple",
+      "tilable",
+      "wall"
+    ],
+    "description": "Straight 2-unit wall segment with capstone and blue insets.",
+    "glb": "3d/temple/glb/temple-wall.glb",
+    "bytes": 12168
+  },
+  {
+    "id": "temple-wall-corner",
+    "name": "Temple wall corner",
+    "kind": "wall",
+    "theme": "temple",
+    "tags": [
+      "temple",
+      "tilable",
+      "wall"
+    ],
+    "description": "Inside corner wall module for turning temple enclosures.",
+    "glb": "3d/temple/glb/temple-wall-corner.glb",
+    "bytes": 13332
+  },
+  {
+    "id": "temple-door",
+    "name": "Temple door frame",
+    "kind": "door",
+    "theme": "temple",
+    "tags": [
+      "temple",
+      "tilable",
+      "door"
+    ],
+    "description": "Open ceremonial doorway with lintel and gold trim.",
+    "glb": "3d/temple/glb/temple-door.glb",
+    "bytes": 12132
+  },
+  {
+    "id": "temple-pillar",
+    "name": "Temple pillar",
+    "kind": "pillar",
+    "theme": "temple",
+    "tags": [
+      "temple",
+      "tilable",
+      "pillar"
+    ],
+    "description": "Full pillar with base, shaft, capital and gold top.",
+    "glb": "3d/temple/glb/temple-pillar.glb",
+    "bytes": 14388
+  },
+  {
+    "id": "temple-pillar-broken",
+    "name": "Broken temple pillar",
+    "kind": "pillar",
+    "theme": "temple",
+    "tags": [
+      "temple",
+      "tilable",
+      "pillar"
+    ],
+    "description": "Ruined pillar variant with rubble for aged temples.",
+    "glb": "3d/temple/glb/temple-pillar-broken.glb",
+    "bytes": 11396
+  },
+  {
+    "id": "temple-roof-edge",
+    "name": "Temple roof edge",
+    "kind": "roof",
+    "theme": "temple",
+    "tags": [
+      "temple",
+      "tilable",
+      "roof"
+    ],
+    "description": "Straight sloped roof edge sized for a 2-unit wall segment.",
+    "glb": "3d/temple/glb/temple-roof-edge.glb",
+    "bytes": 8512
+  },
+  {
+    "id": "temple-roof-corner",
+    "name": "Temple roof corner",
+    "kind": "roof",
+    "theme": "temple",
+    "tags": [
+      "temple",
+      "tilable",
+      "roof"
+    ],
+    "description": "Pyramidal corner cap joining two roof edges.",
+    "glb": "3d/temple/glb/temple-roof-corner.glb",
+    "bytes": 9384
+  },
+  {
+    "id": "temple-stairs",
+    "name": "Temple stairs",
+    "kind": "floor",
+    "theme": "temple",
+    "tags": [
+      "temple",
+      "tilable",
+      "floor"
+    ],
+    "description": "Four-step stair module for entrances and raised sanctums.",
+    "glb": "3d/temple/glb/temple-stairs.glb",
+    "bytes": 14444
+  },
+  {
+    "id": "temple-altar",
+    "name": "Temple altar",
+    "kind": "decor",
+    "theme": "temple",
+    "tags": [
+      "temple",
+      "tilable",
+      "decor"
+    ],
+    "description": "Boss/treasure room altar with lapis crystal and ember crown.",
+    "glb": "3d/temple/glb/temple-altar.glb",
+    "bytes": 11760
+  }
+]

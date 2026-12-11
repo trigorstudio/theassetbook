@@ -303,7 +303,7 @@
 
   /* ----------------------------------------------------------- views --- */
   function setView(name) {
-    state.view = name === 'leveldesign' ? 'leveldesign' : name === 'dungeons' ? 'leveldesign' : (name === 'fullgame' || name === 'fullworld' || name === 'world') ? 'fullgame' : name === 'voxel' ? 'voxel' : name === '3d' ? '3d' : name === 'algo' ? 'algo' : name === 'noise' ? 'noise' : name === 'shaders' ? 'shaders' : name === 'icons' ? 'icons' : name === 'mobs' ? 'mobs' : name === 'particles' ? 'particles' : name === 'transitions' ? 'transitions' : '2d';
+    state.view = name === 'leveldesign' ? 'leveldesign' : name === 'dungeons' ? 'leveldesign' : (name === 'fullgame' || name === 'fullworld' || name === 'world') ? 'fullgame' : name === 'proc3d' ? 'proc3d' : name === 'voxel' ? 'voxel' : name === '3d' ? '3d' : name === 'algo' ? 'algo' : name === 'noise' ? 'noise' : name === 'shaders' ? 'shaders' : name === 'icons' ? 'icons' : name === 'mobs' ? 'mobs' : name === 'particles' ? 'particles' : name === 'transitions' ? 'transitions' : '2d';
     var transitions = state.view === 'transitions';
     var particles = state.view === 'particles';
     var leveldesign = state.view === 'leveldesign';
@@ -311,6 +311,7 @@
     var fullgame = state.view === 'fullgame';
     var voxel = state.view === 'voxel';
     var three = state.view === '3d';
+    var proc3d = state.view === 'proc3d';
     var algo = state.view === 'algo';
     var noise = state.view === 'noise';
     var shaders = state.view === 'shaders';
@@ -323,6 +324,7 @@
     document.body.classList.toggle('view-fullgame', fullgame);
     document.body.classList.toggle('view-voxel', voxel);
     document.body.classList.toggle('view-3d', three);
+    document.body.classList.toggle('view-proc3d', proc3d);
     document.body.classList.toggle('view-algo', algo);
     document.body.classList.toggle('view-noise', noise);
     document.body.classList.toggle('view-shaders', shaders);
@@ -343,6 +345,8 @@
     if (voxelView) voxelView.hidden = !voxel;
     var propsView = $('#props-view');
     if (propsView) propsView.hidden = !three;
+    var proc3dView = $('#proc3d-view');
+    if (proc3dView) proc3dView.hidden = !proc3d;
     var algoView = $('#algo-view');
     if (algoView) algoView.hidden = !algo;
     var noiseView = $('#noise-view');
@@ -357,6 +361,7 @@
     var nav2d = $('#nav-2d');
     var navVox = $('#nav-voxel');
     var nav3d = $('#nav-3d');
+    var navProc3d = $('#nav-proc3d');
     var navAlgo = $('#nav-algo');
     var navNoise = $('#nav-noise');
     var navWorld = $('#nav-world');
@@ -368,8 +373,8 @@
     var navParticles = $('#nav-particles');
     var navDungeons = $('#nav-dungeons');
     if (nav2d) {
-      nav2d.classList.toggle('is-active', !transitions && !particles && !leveldesign && !world && !fullgame && !voxel && !three && !algo && !noise && !shaders && !icons && !mobs);
-      if (transitions || particles || leveldesign || world || fullgame || voxel || three || algo || noise || shaders || icons || mobs) nav2d.removeAttribute('aria-current'); else nav2d.setAttribute('aria-current', 'page');
+      nav2d.classList.toggle('is-active', !transitions && !particles && !leveldesign && !world && !fullgame && !voxel && !three && !proc3d && !algo && !noise && !shaders && !icons && !mobs);
+      if (transitions || particles || leveldesign || world || fullgame || voxel || three || proc3d || algo || noise || shaders || icons || mobs) nav2d.removeAttribute('aria-current'); else nav2d.setAttribute('aria-current', 'page');
     }
     if (navTransitions) navTransitions.classList.toggle('is-active', transitions);
     if (navParticles) navParticles.classList.toggle('is-active', particles);
@@ -378,6 +383,7 @@
     if (navFullgame) navFullgame.classList.toggle('is-active', fullgame);
     if (navVox) navVox.classList.toggle('is-active', voxel);
     if (nav3d) nav3d.classList.toggle('is-active', three);
+    if (navProc3d) navProc3d.classList.toggle('is-active', proc3d);
     if (navAlgo) navAlgo.classList.toggle('is-active', algo);
     if (navNoise) navNoise.classList.toggle('is-active', noise);
     if (navShaders) navShaders.classList.toggle('is-active', shaders);
@@ -459,6 +465,17 @@
       if (window.AlgoLab) window.AlgoLab.setActive(false);
       if (window.ShaderLab) window.ShaderLab.setActive(false);
       if (window.PropsLab) window.PropsLab.setActive(true);
+    } else if (proc3d) {
+      $('#view-title').textContent = '3D procédurale';
+      $('#view-sub').textContent = 'Modular procedural 3D kits — temple walls, corners, roofs, floors, doors and pillars assembled into seeded top-down dungeons.';
+      $('#rail-note').textContent = (window.Proc3DUI ? Proc3DUI.count() : 0) + ' cards · temple kit · GLB';
+      players.forEach(function (p) { p.pause(); });
+      if (window.VoxelLab) window.VoxelLab.setActive(false);
+      if (window.PropsLab) window.PropsLab.setActive(false);
+      if (window.AlgoLab) window.AlgoLab.setActive(false);
+      if (window.ShaderLab) window.ShaderLab.setActive(false);
+      if (window.IconsLab) window.IconsLab.setActive(false);
+      if (window.MobsLab) window.MobsLab.setActive(false);
     } else if (algo) {
       $('#view-title').textContent = 'Algorithms';
       $('#view-sub').textContent = 'Generative building blocks for games — noise, mazes, dungeon graphs and wave function collapse, drawn with the voxel tiles.';
@@ -526,7 +543,8 @@
     if (window.NoiseLabUI) window.NoiseLabUI.setActive(noise);
     if (window.WorldLabUI) window.WorldLabUI.setActive(world);
     if (window.FullGameLabUI) window.FullGameLabUI.setActive(fullgame);
-    var hash = leveldesign ? '#/level-design' : fullgame ? '#/full-world' : world ? '#/full-world' : particles ? '#/particles' : transitions ? '#/transitions' : voxel ? '#/voxel' : three ? '#/3d' : algo ? '#/algo' : noise ? '#/noise' : shaders ? '#/shaders' : icons ? '#/icons' : mobs ? '#/mobs' : '#/';
+    if (window.Proc3DUI) window.Proc3DUI.setActive(proc3d);
+    var hash = leveldesign ? '#/level-design' : fullgame ? '#/full-world' : world ? '#/full-world' : particles ? '#/particles' : transitions ? '#/transitions' : voxel ? '#/voxel' : three ? '#/3d' : proc3d ? '#/proc3d' : algo ? '#/algo' : noise ? '#/noise' : shaders ? '#/shaders' : icons ? '#/icons' : mobs ? '#/mobs' : '#/';
     if (location.hash !== hash) history.replaceState(null, '', hash);
   }
 
@@ -1147,6 +1165,8 @@
   if (navDungeonsBtn) navDungeonsBtn.addEventListener('click', function () { setView('leveldesign'); });
   var nav3dBtn = $('#nav-3d');
   if (nav3dBtn) nav3dBtn.addEventListener('click', function () { setView('3d'); });
+  var navProc3dBtn = $('#nav-proc3d');
+  if (navProc3dBtn) navProc3dBtn.addEventListener('click', function () { setView('proc3d'); });
   if (navVox) navVox.addEventListener('click', function () { setView('voxel'); });
   var navAlgoBtn = $('#nav-algo');
   if (navAlgoBtn) navAlgoBtn.addEventListener('click', function () { setView('algo'); });
@@ -1354,6 +1374,8 @@
     if (ncount && window.NoiseLabUI) ncount.textContent = String(NoiseLabUI.count());
     var pnav = $('#nav-3d-count');
     if (pnav && window.PROP3D_MANIFEST && PROP3D_MANIFEST.stats) pnav.textContent = String(PROP3D_MANIFEST.stats.props);
+    var pc3count = $('#nav-proc3d-count');
+    if (pc3count && window.Proc3DUI) pc3count.textContent = String(Proc3DUI.count());
     var shcount = $('#nav-shaders-count');
     if (shcount && window.ShaderLab) shcount.textContent = String(ShaderLab.count());
     var icount = $('#nav-icons-count');
@@ -1362,6 +1384,7 @@
     if (mcount && window.MobsLab) mcount.textContent = String(MobsLab.count());
     updateHashFromURL();
     if (location.hash === '#/3d') setView('3d');
+    else if (location.hash === '#/proc3d' || location.hash === '#/3d-procedurale' || location.hash === '#/procedural-3d') setView('proc3d');
     else if (location.hash === '#/level-design') setView('leveldesign');
     else if (location.hash === '#/world') setView('fullgame');
     else if (location.hash === '#/full-game') setView('fullgame');
