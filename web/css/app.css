@@ -1493,3 +1493,30 @@ body.view-leveldesign .modeswitch { display: none !important; }
 @media (max-width: 520px) {
   .dungeon-controls { grid-template-columns: 1fr; }
 }
+
+.leveldesign-bar { align-items: center; }
+.leveldesign-tools { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.leveldesign-mode { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.leveldesign-mode button {
+  appearance: none; border: 0; background: transparent; color: var(--dim);
+  font: 11px/1 var(--font-mono); padding: 6px 9px; cursor: pointer;
+}
+.leveldesign-mode button.is-on { background: rgba(201,155,255,.14); color: #d9bbff; }
+.leveldesign-mode button + button { border-left: 1px solid var(--line); }
+.composer-panel {
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px;
+  display: grid; gap: 9px; background: rgba(255,255,255,.025);
+}
+.composer-palette { display: flex; flex-wrap: wrap; gap: 6px; }
+.composer-palette button {
+  appearance: none; border: 1px solid var(--line); border-radius: 7px; background: transparent;
+  color: var(--text); font: 10px/1 var(--font-mono); padding: 7px 8px; cursor: pointer;
+}
+.composer-palette button.is-on { border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
+.composer-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .leveldesign-tools { width: 100%; margin-left: 0; justify-content: space-between; }
+  .leveldesign-bar { flex-wrap: wrap; }
+}
+
+[hidden] { display: none !important; }

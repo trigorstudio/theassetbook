@@ -163,8 +163,15 @@
     </section>
 
     <section class="props" id="dungeons-view" hidden>
-      <div class="props__bar">
+      <div class="props__bar leveldesign-bar">
         <p class="mono dim" id="dungeons-count">—</p>
+        <div class="leveldesign-tools">
+          <div class="leveldesign-mode" id="ldmode" role="group" aria-label="2D or 3D level preview">
+            <button type="button" data-level-mode="2d" class="is-on">2D</button>
+            <button type="button" data-level-mode="3d">3D</button>
+          </div>
+          <button class="toolbtn" id="level-composer" type="button" title="Paint biome regions, then generate a seeded map">Composer</button>
+        </div>
       </div>
       <div class="dungeons-themes" id="dungeons-grid"></div>
     </section>
@@ -572,7 +579,8 @@
   </div>
 
   <div class="drawer__preview">
-    <canvas id="dg-canvas" width="960" height="540" aria-label="Dungeon map preview"></canvas>
+    <canvas id="dg-canvas" width="960" height="540" aria-label="Level map 2D preview"></canvas>
+    <canvas id="dg-canvas-3d" width="960" height="540" aria-label="Level map 3D preview" hidden></canvas>
     <div class="drawer__hud"><span id="dg-stats">seed —</span></div>
     <button class="icon-btn fullbtn" id="dg-full" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button>
   </div>
@@ -584,6 +592,18 @@
     <p class="card__tags" id="dg-tags"></p>
 
     <div id="dg-params"></div>
+
+    <div class="composer-panel" id="dg-composer" hidden>
+      <div class="composer-palette" id="dg-composer-palette"></div>
+      <label class="ctl dungeon-ctl"><span>Brush size <b id="dg-brush-val">9</b></span>
+        <input type="range" id="dg-brush" min="3" max="24" step="1" value="9">
+      </label>
+      <div class="composer-actions">
+        <button class="btn btn--primary btn--sm" id="dg-generate-composite" type="button">Generate</button>
+        <button class="btn btn--sm" id="dg-clear-composite" type="button">Clear regions</button>
+      </div>
+      <p class="mono dim">Paint biome regions on the preview, then generate. Unpainted cells are filled from the nearest painted region.</p>
+    </div>
 
     <div class="ctl">
       <span>Seed</span>
@@ -1074,6 +1094,7 @@
 <script src="js/app.js?v=3"></script>
 <script src="js/voxel.js"></script>
 <script type="module" src="js/voxel3d.js"></script>
+<script type="module" src="js/leveldesign3d.js"></script>
 <script src="js/algos/core.js"></script>
 <script src="js/algos/perlin2d.js"></script>
 <script src="js/algos/perlin3d.js"></script>

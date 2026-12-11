@@ -86,7 +86,9 @@
     return {
       size: clamp(Math.round(p.size || 256), 96, 384),
       poi: clamp(Math.round(p.poi || 7), 4, 12),
-      pathWidth: clamp(Math.round(p.pathWidth || 2), 1, 3)
+      pathWidth: clamp(Math.round(p.pathWidth || 2), 1, 3),
+      enclosure: clamp(Math.round(p.enclosure == null ? 65 : p.enclosure), 0, 100),
+      water: clamp(Math.round(p.water == null ? 45 : p.water), 0, 100)
     };
   }
 
@@ -210,7 +212,12 @@
     return 'grass';
   }
 
-  function stampPoiTerrain(terrain, size, poi, seed) {
+  function angleDiff(a, b) {
+    var d = Math.abs(a - b) % (Math.PI * 2);
+    return Math.min(d, Math.PI * 2 - d);
+  }
+
+  function stampPoiTerrain(terrain, size, poi, seed, opts) {
     var radius = poi.type === 'grove' ? 7 : poi.type === 'stones' ? 6 : poi.type === 'oasis' ? 6 : 5;
     for (var oy = -radius; oy <= radius; oy++) {
       for (var ox = -radius; ox <= radius; ox++) {
@@ -231,6 +238,48 @@
           if (d < radius * 0.82) terrain[idx] = r < 0.18 ? 'stone' : 'dirt';
         } else {
           if (d < radius * 0.72) terrain[idx] = 'dirt';
+        }
+      }
+    }
+
+    var env = opts || {};
+    var enclosure = clamp(env.enclosure == null ? 65 : env.enclosure, 0, 100) / 100;
+    var waterChance = clamp(env.water == null ? 45 : env.water, 0, 100) / 100;
+    var baseSeed = seed + poi.id * 977;
+
+    if (hash01(baseSeed, 401, 17) < enclosure) {
+      var ringRadius = 8 + Math.floor(hash01(baseSeed, 402, 19) * 5);
+      var ringWidth = 1.2 + hash01(baseSeed, 403, 23) * 1.4;
+      var direction = hash01(baseSeed, 404, 29) * Math.PI * 2;
+      var coverage = 0.5 + hash01(baseSeed, 405, 31) * 0.45;
+      var rocky = poi.type === 'stones' || (poi.type !== 'grove' && hash01(baseSeed, 406, 37) < 0.38);
+      for (var ry = -ringRadius - 3; ry <= ringRadius + 3; ry++) {
+        for (var rx = -ringRadius - 3; rx <= ringRadius + 3; rx++) {
+          var ex = poi.x + rx, ey = poi.y + ry;
+          if (ex < 1 || ey < 1 || ex >= size - 1 || ey >= size - 1) continue;
+          var ed = Math.sqrt(rx * rx + ry * ry);
+          if (Math.abs(ed - ringRadius) > ringWidth) continue;
+          var ad = angleDiff(Math.atan2(ry, rx), direction);
+          if (ad > coverage * Math.PI) continue;
+          var ei = ey * size + ex;
+          if (terrain[ei] === 'water' || terrain[ei] === 'ice') continue;
+          if (hash01(baseSeed, ex, ey) < 0.78) terrain[ei] = rocky ? 'stone' : 'vegetation';
+        }
+      }
+    }
+
+    if (hash01(baseSeed, 501, 41) < waterChance) {
+      var wa = hash01(baseSeed, 502, 43) * Math.PI * 2;
+      var wd = 8 + hash01(baseSeed, 503, 47) * 7;
+      var wx = Math.round(poi.x + Math.cos(wa) * wd);
+      var wy = Math.round(poi.y + Math.sin(wa) * wd);
+      var wr = 2.2 + hash01(baseSeed, 504, 53) * 2.2;
+      for (var py = Math.floor(wy - wr - 1); py <= Math.ceil(wy + wr + 1); py++) {
+        for (var px = Math.floor(wx - wr - 1); px <= Math.ceil(wx + wr + 1); px++) {
+          if (px < 1 || py < 1 || px >= size - 1 || py >= size - 1) continue;
+          var pd = Math.sqrt((px - wx) * (px - wx) + (py - wy) * (py - wy));
+          if (pd > wr + hash01(baseSeed, px, py) * 0.9) continue;
+          terrain[py * size + px] = 'water';
         }
       }
     }
@@ -402,7 +451,7 @@
       }
     }
 
-    pois.forEach(function (poi) { stampPoiTerrain(terrain, size, poi, actualSeed); });
+    pois.forEach(function (poi) { stampPoiTerrain(terrain, size, poi, actualSeed, p); });
 
     var pathCells = [];
     var bridges = {};
@@ -477,8 +526,166 @@
     };
   }
 
+  function fillPaintedRegions(input, size, themeCount) {
+    var out = new Uint8Array(size * size);
+    out.fill(255);
+    var queue = [];
+    var painted = 0;
+    for (var i = 0; i < out.length; i++) {
+      var v = input && input[i];
+      if (v == null || v < 0 || v >= themeCount) continue;
+      out[i] = v;
+      queue.push(i);
+      painted++;
+    }
+    if (!painted) {
+      out.fill(0);
+      return { regions: out, painted: 0 };
+    }
+    for (var qi = 0; qi < queue.length; qi++) {
+      var idx = queue[qi];
+      var x = idx % size, y = Math.floor(idx / size);
+      for (var oy = -1; oy <= 1; oy++) {
+        for (var ox = -1; ox <= 1; ox++) {
+          if (!ox && !oy) continue;
+          var nx = x + ox, ny = y + oy;
+          if (nx < 0 || ny < 0 || nx >= size || ny >= size) continue;
+          var ni = ny * size + nx;
+          if (out[ni] !== 255) continue;
+          out[ni] = out[idx];
+          queue.push(ni);
+        }
+      }
+    }
+    return { regions: out, painted: painted };
+  }
+
+  function compose(regionInput, themeIds, seed, params) {
+    var util = U();
+    if (!util) throw new Error('ALGO.util is not loaded');
+    var ids = (themeIds && themeIds.length ? themeIds : THEMES.map(function (t) { return t.id; })).slice();
+    var p = paramsIn(params);
+    var size = p.size;
+    var actualSeed = seed == null ? 8801 : seed;
+    var filled = fillPaintedRegions(regionInput, size, ids.length);
+    var regions = filled.regions;
+    var rnd = util.rng(actualSeed + 909);
+    var poiTypes = [];
+    ids.forEach(function (id) {
+      theme(id).pois.forEach(function (type) {
+        if (poiTypes.indexOf(type) < 0) poiTypes.push(type);
+      });
+    });
+    var pois = makePois({ pois: poiTypes }, size, p.poi, rnd);
+    var edges = buildEdges(pois, rnd);
+    var noiseE = util.noise2(actualSeed + 11);
+    var noiseM = util.noise2(actualSeed + 71);
+    var noiseR = util.noise2(actualSeed + 133);
+    var terrain = new Array(size * size);
+    var zones = new Array(size * size);
+    var cellThemes = new Array(size * size);
+    var scale = 4.2 / size;
+    var riverScale = 2.1 / size;
+
+    for (var y = 0; y < size; y++) {
+      for (var x = 0; x < size; x++) {
+        var idx = y * size + x;
+        var zone = nearestPoi(pois, x, y);
+        zones[idx] = zone;
+        var themeId = ids[regions[idx]] || ids[0];
+        var cfg = theme(themeId);
+        cellThemes[idx] = cfg.id;
+        var zoneShift = (hash01(actualSeed + zone * 37, 17, 23) - 0.5) * 0.075;
+        var e = (util.fbm2(noiseE, x * scale, y * scale, 4) + 1) / 2 + zoneShift;
+        var m = (util.fbm2(noiseM, x * scale + 31, y * scale - 17, 4) + 1) / 2;
+        var rv = Math.abs(noiseR(x * riverScale + 4, y * riverScale - 8));
+        var river = !!cfg.river && rv < 0.032 && e < 0.76;
+        terrain[idx] = classify(cfg.id, clamp(e, 0, 1), clamp(m, 0, 1), river);
+      }
+    }
+
+    pois.forEach(function (poi) { stampPoiTerrain(terrain, size, poi, actualSeed, p); });
+
+    var pathCells = [];
+    var bridges = {};
+    var centerMask = new Uint8Array(size * size);
+    var centerOwner = new Int16Array(size * size);
+    var pathDist = new Uint8Array(size * size);
+    centerOwner.fill(-1);
+    pathDist.fill(255);
+    edges.forEach(function (edge, edgeIndex) {
+      var path = findPath(terrain, size, size, pois[edge[0]], pois[edge[1]], pathDist);
+      if (!path) return;
+      path.forEach(function (cell) {
+        var idx = cell.y * size + cell.x;
+        if (!centerMask[idx]) pathCells.push(cell);
+        centerMask[idx] = 1;
+        if (centerOwner[idx] === -1) centerOwner[idx] = edgeIndex;
+        else if (centerOwner[idx] !== edgeIndex) centerOwner[idx] = -2;
+      });
+      refreshPathDistance(centerMask, size, size, pathDist);
+    });
+
+    function foreignCenterNear(x, y, owner) {
+      if (owner === -2) return false;
+      for (var oy = -1; oy <= 1; oy++) {
+        for (var ox = -1; ox <= 1; ox++) {
+          var nx = x + ox, ny = y + oy;
+          if (nx < 0 || ny < 0 || nx >= size || ny >= size) continue;
+          var other = centerOwner[ny * size + nx];
+          if (other >= 0 && other !== owner) return true;
+        }
+      }
+      return false;
+    }
+
+    var radius = Math.floor(p.pathWidth / 2);
+    pathCells.forEach(function (cell) {
+      var centerIdx = cell.y * size + cell.x;
+      var owner = centerOwner[centerIdx];
+      for (var oy = -radius; oy <= p.pathWidth - 1 - radius; oy++) {
+        for (var ox = -radius; ox <= p.pathWidth - 1 - radius; ox++) {
+          var x = cell.x + ox, y = cell.y + oy;
+          if (x < 0 || y < 0 || x >= size || y >= size) continue;
+          if ((ox || oy) && foreignCenterNear(x, y, owner)) continue;
+          var idx = y * size + x;
+          if (terrain[idx] === 'water' || terrain[idx] === 'ice') bridges[key(x, y)] = true;
+          terrain[idx] = 'path';
+        }
+      }
+    });
+
+    pois.forEach(function (poi) {
+      terrain[poi.y * size + poi.x] = 'poi';
+    });
+
+    var tiles = new Array(size * size);
+    for (var i = 0; i < terrain.length; i++) tiles[i] = CODE[terrain[i]] == null ? 1 : CODE[terrain[i]];
+
+    return {
+      theme: 'composite-biome',
+      seed: actualSeed,
+      params: p,
+      width: size,
+      height: size,
+      legend: LEGEND,
+      terrain: terrain,
+      tiles: tiles,
+      zones: zones,
+      regions: regions,
+      regionLegend: ids,
+      paintedRegions: filled.painted,
+      cellThemes: cellThemes,
+      pois: pois.map(function (poi) { return { id: poi.id, type: poi.type, x: poi.x, y: poi.y }; }),
+      edges: edges,
+      bridges: bridges,
+      pathCells: pathCells.length
+    };
+  }
+
   function textureFor(map, type, x, y) {
-    var t = theme(map.theme);
+    var idx = y * map.width + x;
+    var t = map.cellThemes && map.cellThemes[idx] ? theme(map.cellThemes[idx]) : theme(map.theme);
     var r = hash01(map.seed + 19, x, y);
     var tiles = t.tiles;
     if (type === 'path') {
@@ -619,7 +826,7 @@
   }
 
   function serialize(map) {
-    return {
+    var out = {
       version: '1.0',
       theme: map.theme,
       seed: map.seed,
@@ -633,12 +840,19 @@
       edges: map.edges,
       pathCells: map.pathCells
     };
+    if (map.regions) {
+      out.regions = Array.from(map.regions);
+      out.regionLegend = map.regionLegend;
+      out.paintedRegions = map.paintedRegions;
+    }
+    return out;
   }
 
   global.BiomeLab = {
     themes: THEMES,
     theme: theme,
     generate: generate,
+    compose: compose,
     render: render,
     renderMap: renderMap,
     serialize: serialize,

@@ -6,11 +6,15 @@
   var mounted = false;
   var drawer = null;
   var canvas = null;
+  var canvas3d = null;
   var active = null;
   var activeMap = null;
   var seeds = {};
   var params = {};
   var cards = {};
+  var composer = null;
+  var viewMode = '2d';
+  try { if (localStorage.getItem('assetbook:leveldesign-mode') === '3d') viewMode = '3d'; } catch (e) {}
 
   function esc(str) {
     return String(str).replace(/[&<>"']/g, function (c) {
@@ -32,11 +36,226 @@
   }
   function paramsFor(entry) {
     if (!params[entry.id]) {
-      params[entry.id] = entry.kind === 'biome'
-        ? { size: 256, poi: 7, pathWidth: 2 }
-        : { rooms: 10, corridor: 1 };
+      if (entry.kind === 'biome' || entry.kind === 'composer') {
+        params[entry.id] = {
+          size: entry.kind === 'composer' ? 128 : 256,
+          poi: 7, pathWidth: 2, enclosure: 65, water: 45
+        };
+      } else {
+        params[entry.id] = { rooms: 10, corridor: 1 };
+      }
     }
     return params[entry.id];
+  }
+
+  function composerEntry() {
+    return {
+      kind: 'composer', id: 'composite-biome', name: 'Composed Biome', color: '#9be27a',
+      description: 'A custom multi-biome map painted by hand, then generated from seeds while respecting the regions.',
+      tags: ['composer', 'multi-biome', 'custom'], seed: 8801
+    };
+  }
+
+  function ensureComposer() {
+    if (composer) return composer;
+    var size = 128;
+    var regions = new Uint8Array(size * size);
+    regions.fill(255);
+    composer = {
+      size: size,
+      regions: regions,
+      themeIds: window.BiomeLab.themes.map(function (t) { return t.id; }),
+      brush: 0,
+      brushSize: 9,
+      transform: null,
+      generated: false,
+      map: null,
+      editorCanvas: null
+    };
+    return composer;
+  }
+
+  function hexRgb(hex) {
+    var n = parseInt(String(hex).replace('#', ''), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+
+  function composerTransform(W, H, size) {
+    var scale = Math.min((W - 24) / size, (H - 24) / size);
+    return {
+      scale: scale,
+      ox: (W - size * scale) / 2,
+      oy: (H - size * scale) / 2
+    };
+  }
+
+  function drawComposerEditor(cv) {
+    ensureComposer();
+    var W = 960, H = 540, size = composer.size;
+    cv.width = W;
+    cv.height = H;
+    var ctx = cv.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = '#070a10';
+    ctx.fillRect(0, 0, W, H);
+    if (!composer.editorCanvas) {
+      composer.editorCanvas = document.createElement('canvas');
+      composer.editorCanvas.width = size;
+      composer.editorCanvas.height = size;
+    }
+    var off = composer.editorCanvas;
+    var og = off.getContext('2d');
+    var img = og.createImageData(size, size);
+    var colors = window.BiomeLab.themes.map(function (t) { return hexRgb(t.color); });
+    for (var i = 0; i < composer.regions.length; i++) {
+      var x = i % size, y = Math.floor(i / size);
+      var v = composer.regions[i];
+      var rgb;
+      if (v === 255) rgb = (x + y) % 2 ? [20, 25, 33] : [16, 20, 27];
+      else rgb = colors[v] || [120, 120, 120];
+      img.data[i * 4] = rgb[0];
+      img.data[i * 4 + 1] = rgb[1];
+      img.data[i * 4 + 2] = rgb[2];
+      img.data[i * 4 + 3] = 255;
+    }
+    og.putImageData(img, 0, 0);
+    var tr = composerTransform(W, H, size);
+    composer.transform = tr;
+    ctx.drawImage(off, tr.ox, tr.oy, size * tr.scale, size * tr.scale);
+    ctx.strokeStyle = 'rgba(255,255,255,.16)';
+    ctx.strokeRect(tr.ox - 0.5, tr.oy - 0.5, size * tr.scale + 1, size * tr.scale + 1);
+    var painted = 0;
+    for (var p = 0; p < composer.regions.length; p++) if (composer.regions[p] !== 255) painted++;
+    if (!painted) {
+      ctx.fillStyle = 'rgba(230,238,255,.86)';
+      ctx.font = '16px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('Paint biome regions here', W / 2, H / 2 - 8);
+      ctx.font = '12px monospace';
+      ctx.fillText('then press Generate', W / 2, H / 2 + 16);
+    }
+    return null;
+  }
+
+  function paintComposer(ev) {
+    if (!composer || !composer.transform) return;
+    if (composer.generated) {
+      composer.generated = false;
+      composer.map = null;
+      activeMap = null;
+    }
+    var rect = canvas.getBoundingClientRect();
+    var cx = (ev.clientX - rect.left) * (canvas.width / rect.width);
+    var cy = (ev.clientY - rect.top) * (canvas.height / rect.height);
+    var tr = composer.transform;
+    var mx = Math.floor((cx - tr.ox) / tr.scale);
+    var my = Math.floor((cy - tr.oy) / tr.scale);
+    function stamp(cx, cy) {
+      var radius = Math.max(1, composer.brushSize / 2);
+      for (var oy = -Math.ceil(radius); oy <= Math.ceil(radius); oy++) {
+        for (var ox = -Math.ceil(radius); ox <= Math.ceil(radius); ox++) {
+          if (Math.sqrt(ox * ox + oy * oy) > radius) continue;
+          var x = cx + ox, y = cy + oy;
+          if (x < 0 || y < 0 || x >= composer.size || y >= composer.size) continue;
+          composer.regions[y * composer.size + x] = composer.brush;
+        }
+      }
+    }
+    if (composer.lastCell) {
+      var dx = mx - composer.lastCell.x, dy = my - composer.lastCell.y;
+      var steps = Math.max(Math.abs(dx), Math.abs(dy), 1);
+      for (var stepIndex = 0; stepIndex <= steps; stepIndex++) {
+        stamp(Math.round(composer.lastCell.x + dx * stepIndex / steps), Math.round(composer.lastCell.y + dy * stepIndex / steps));
+      }
+    } else {
+      stamp(mx, my);
+    }
+    composer.lastCell = { x: mx, y: my };
+    drawComposerEditor(canvas);
+  }
+
+  function composerGenerate() {
+    if (!active || active.kind !== 'composer') return;
+    ensureComposer();
+    var painted = 0;
+    for (var i = 0; i < composer.regions.length; i++) if (composer.regions[i] !== 255) painted++;
+    if (!painted) {
+      el('dg-stats').textContent = 'Paint at least one biome region first';
+      return;
+    }
+    composer.map = window.BiomeLab.compose(composer.regions, composer.themeIds, seedFor(active), paramsFor(active));
+    composer.generated = true;
+    draw();
+  }
+
+  function composerClear() {
+    if (!composer) return;
+    composer.regions.fill(255);
+    composer.generated = false;
+    composer.map = null;
+    activeMap = null;
+    draw();
+  }
+
+  function updateComposerPalette() {
+    var host = el('dg-composer-palette');
+    if (!host || !composer) return;
+    host.querySelectorAll('button').forEach(function (btn) {
+      btn.classList.toggle('is-on', Number(btn.dataset.composerBrush) === composer.brush);
+    });
+    var brushVal = el('dg-brush-val');
+    if (brushVal) brushVal.textContent = String(composer.brushSize);
+  }
+
+  function buildComposerPalette() {
+    var host = el('dg-composer-palette');
+    if (!host || host.dataset.ready) return;
+    ensureComposer();
+    host.dataset.ready = '1';
+    window.BiomeLab.themes.forEach(function (t, idx) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.composerBrush = String(idx);
+      btn.style.color = t.color;
+      btn.textContent = t.name.replace(' Biome', '');
+      btn.addEventListener('click', function () {
+        composer.brush = idx;
+        updateComposerPalette();
+      });
+      host.appendChild(btn);
+    });
+    var eraser = document.createElement('button');
+    eraser.type = 'button';
+    eraser.dataset.composerBrush = '255';
+    eraser.textContent = 'Eraser';
+    eraser.addEventListener('click', function () {
+      composer.brush = 255;
+      updateComposerPalette();
+    });
+    host.appendChild(eraser);
+    updateComposerPalette();
+  }
+
+  function openComposer() {
+    setViewMode('2d');
+    ensureComposer();
+    open(composerEntry());
+  }
+
+  function generateMap(entry) {
+    if (entry.kind === 'biome') return window.BiomeLab.generate(entry.id, seedFor(entry), paramsFor(entry));
+    return window.DungeonLab.generate(entry.id, seedFor(entry), paramsFor(entry));
+  }
+
+  function renderMapTo(cv, entry, map, w, h) {
+    cv.width = w;
+    cv.height = h;
+    var ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, w, h);
+    ctx.imageSmoothingEnabled = false;
+    if (entry.kind === 'biome' || entry.kind === 'composer') window.BiomeLab.renderMap(ctx, w, h, map);
+    else window.DungeonLab.renderMap(ctx, w, h, map);
+    return map;
   }
 
   function renderTo(cv, entry, w, h) {
@@ -46,8 +265,7 @@
     ctx.clearRect(0, 0, w, h);
     ctx.imageSmoothingEnabled = false;
     try {
-      if (entry.kind === 'biome') return window.BiomeLab.render(ctx, w, h, entry.id, seedFor(entry), paramsFor(entry));
-      return window.DungeonLab.render(ctx, w, h, entry.id, seedFor(entry), paramsFor(entry));
+      return renderMapTo(cv, entry, generateMap(entry), w, h);
     } catch (err) {
       ctx.fillStyle = '#e05a4a';
       ctx.font = '12px monospace';
@@ -116,10 +334,17 @@
     var host = el('dg-params');
     if (!host || !active) return;
     var body;
-    if (active.kind === 'biome') {
+    if (active.kind === 'composer') {
+      body = slider('Points of interest', 'poi', 4, 12, 1) +
+        slider('Path width', 'pathWidth', 1, 3, 1) +
+        slider('POI enclosure', 'enclosure', 0, 100, 5) +
+        slider('Water near POI', 'water', 0, 100, 5);
+    } else if (active.kind === 'biome') {
       body = slider('Map size', 'size', 96, 384, 32) +
         slider('Points of interest', 'poi', 4, 12, 1) +
-        slider('Path width', 'pathWidth', 1, 3, 1);
+        slider('Path width', 'pathWidth', 1, 3, 1) +
+        slider('POI enclosure', 'enclosure', 0, 100, 5) +
+        slider('Water near POI', 'water', 0, 100, 5);
     } else {
       body = slider('Rooms', 'rooms', 6, 16, 1) +
         slider('Corridor width', 'corridor', 1, 3, 1);
@@ -130,8 +355,10 @@
         paramsFor(active)[input.dataset.dgParam] = Number(input.value);
         var out = host.querySelector('[data-dg-val="' + input.dataset.dgParam + '"]');
         if (out) out.textContent = input.value;
-        draw();
-        refreshCard();
+        if (active.kind !== 'composer') {
+          draw();
+          refreshCard();
+        }
       });
     });
   }
@@ -159,18 +386,27 @@
 
   function jsonText() {
     if (!activeMap || !active) return '';
-    var lab = active.kind === 'biome' ? window.BiomeLab : window.DungeonLab;
+    var lab = active.kind === 'biome' || active.kind === 'composer' ? window.BiomeLab : window.DungeonLab;
     return compactJSON(lab.serialize(activeMap), 0);
   }
   function snippet() {
     if (!active) return '';
     var p = paramsFor(active);
+    if (active.kind === 'composer') {
+      return '// Composed biome — painted regions + seeded generation\n' +
+        '// The serialized JSON contains regions + regionLegend, so the generated map can be embedded directly.\n' +
+        'const biome = JSON.parse(serializedComposerJson);\n\n' +
+        '// biome.tiles[y * width + x] uses biome.legend:\n' +
+        '// 0 water · 1 grass · 2 dirt · 3 path · 4 vegetation · 5 stone\n' +
+        '// 6 sand · 7 snow · 8 mud · 9 poi · 10 ice · 11 clay\n' +
+        '// biome.regions uses biome.regionLegend for the painted biome of each cell.';
+    }
     if (active.kind === 'biome') {
       return '// Biome preset: ' + active.id + ' — full-map square tiles\n' +
         'const biome = BiomeLab.generate(\n' +
         '  ' + JSON.stringify(active.id) + ',\n' +
         '  ' + seedFor(active) + ',\n' +
-        '  { size: ' + p.size + ', poi: ' + p.poi + ', pathWidth: ' + p.pathWidth + ' }\n' +
+        '  { size: ' + p.size + ', poi: ' + p.poi + ', pathWidth: ' + p.pathWidth + ', enclosure: ' + p.enclosure + ', water: ' + p.water + ' }\n' +
         ');\n\n' +
         '// biome.tiles[y * width + x] uses biome.legend:\n' +
         '// 0 water · 1 grass · 2 dirt · 3 path · 4 vegetation · 5 stone\n' +
@@ -199,7 +435,7 @@
   function updateLegend() {
     var host = el('dg-legend');
     if (!host || !active) return;
-    if (active.kind === 'biome') {
+    if (active.kind === 'biome' || active.kind === 'composer') {
       host.innerHTML =
         '<span><b class="legend-icon legend-icon--entrance">●</b> point of interest</span>' +
         '<span><b class="legend-icon legend-icon--treasure">═</b> connecting path</span>' +
@@ -212,24 +448,72 @@
     }
   }
 
+  function show2dCanvas() {
+    if (canvas) canvas.hidden = false;
+    if (canvas3d) canvas3d.hidden = true;
+    if (window.LevelDesign3D) window.LevelDesign3D.stop();
+  }
+
+  function show3dMap(map) {
+    if (!canvas3d || !window.LevelDesign3D) return false;
+    try {
+      canvas.hidden = true;
+      canvas3d.hidden = false;
+      window.LevelDesign3D.start(canvas3d, map);
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
   function draw() {
     if (!active || !canvas) return;
-    activeMap = renderTo(canvas, active, 960, 540);
     var stats = el('dg-stats');
-    if (stats && activeMap) {
-      if (active.kind === 'biome') {
-        stats.textContent = activeMap.width + '×' + activeMap.height + ' · ' + activeMap.pois.length + ' POI · ' + activeMap.pathCells + ' path cells · seed ' + seedFor(active);
+
+    if (active.kind === 'composer') {
+      ensureComposer();
+      if (composer.generated && composer.map) {
+        activeMap = composer.map;
+        var used3d = viewMode === '3d' && show3dMap(activeMap);
+        if (!used3d) {
+          show2dCanvas();
+          renderMapTo(canvas, active, activeMap, 960, 540);
+        }
+        if (stats) stats.textContent = activeMap.width + '×' + activeMap.height + ' · ' + activeMap.pois.length + ' POI · ' + activeMap.pathCells + ' path cells · composed · seed ' + seedFor(active) + (viewMode === '3d' ? ' · 3D' : '');
       } else {
-        var treasures = activeMap.rooms.filter(function (r) { return r.type === 'treasure'; }).length;
-        stats.textContent = activeMap.cols + '×' + activeMap.rows + ' · ' + activeMap.rooms.length + ' rooms · ' + treasures + ' treasure · seed ' + seedFor(active);
+        activeMap = null;
+        show2dCanvas();
+        drawComposerEditor(canvas);
+        if (stats) stats.textContent = composer.size + '×' + composer.size + ' composer · paint regions, then Generate · seed ' + seedFor(active);
+      }
+    } else {
+      try {
+        activeMap = generateMap(active);
+      } catch (err) {
+        activeMap = null;
+      }
+      var used3d = activeMap && viewMode === '3d' && show3dMap(activeMap);
+      if (!used3d) {
+        show2dCanvas();
+        if (activeMap) renderMapTo(canvas, active, activeMap, 960, 540);
+      }
+      if (stats && activeMap) {
+        if (active.kind === 'biome') {
+          stats.textContent = activeMap.width + '×' + activeMap.height + ' · ' + activeMap.pois.length + ' POI · ' + activeMap.pathCells + ' path cells · seed ' + seedFor(active) + (viewMode === '3d' ? ' · 3D' : '');
+        } else {
+          var treasures = activeMap.rooms.filter(function (r) { return r.type === 'treasure'; }).length;
+          stats.textContent = activeMap.cols + '×' + activeMap.rows + ' · ' + activeMap.rooms.length + ' rooms · ' + treasures + ' treasure · seed ' + seedFor(active) + (viewMode === '3d' ? ' · 3D' : '');
+        }
       }
     }
+
     var seedInput = el('dg-seed-input');
     if (seedInput) seedInput.value = seedFor(active);
     updateCode();
   }
 
   function refreshCard() {
+    if (!active || active.kind === 'composer') return;
     var cv = cards[active.id];
     if (cv) renderTo(cv, active, 320, 180);
   }
@@ -238,7 +522,7 @@
     if (!drawer) return;
     active = entry;
     var kind = el('dg-kind');
-    if (kind) kind.textContent = entry.kind === 'biome' ? 'BIOME · LEVEL DESIGN' : 'DONJON 2D · LEVEL DESIGN';
+    if (kind) kind.textContent = entry.kind === 'composer' ? 'COMPOSER · LEVEL DESIGN' : entry.kind === 'biome' ? 'BIOME · LEVEL DESIGN' : 'DONJON 2D · LEVEL DESIGN';
     el('dg-name').textContent = entry.name;
     el('dg-id').textContent = entry.id;
     el('dg-desc').textContent = entry.description;
@@ -246,7 +530,11 @@
     buildParams();
     updateLegend();
     var path = el('dg-path');
-    if (path) path.textContent = entry.kind === 'biome' ? 'web/js/biomes/biomes.js' : 'web/js/dungeons/dungeons.js';
+    if (path) path.textContent = entry.kind === 'dungeon' ? 'web/js/dungeons/dungeons.js' : 'web/js/biomes/biomes.js';
+    var composerPanel = el('dg-composer');
+    if (composerPanel) composerPanel.hidden = entry.kind !== 'composer';
+    if (canvas) canvas.style.touchAction = entry.kind === 'composer' ? 'none' : '';
+    if (entry.kind === 'composer') updateComposerPalette();
     drawer.classList.add('is-open');
     drawer.setAttribute('aria-hidden', 'false');
     el('dgscrim').hidden = false;
@@ -262,6 +550,8 @@
     document.body.classList.remove('no-scroll');
     active = null;
     activeMap = null;
+    if (window.LevelDesign3D) window.LevelDesign3D.stop();
+    if (canvas) canvas.style.touchAction = '';
   }
 
   function step(dir) {
@@ -275,6 +565,11 @@
   function reroll() {
     if (!active) return;
     seeds[active.id] = Math.floor(Math.random() * 1000000);
+    if (active.kind === 'composer') {
+      if (composer && composer.generated) composerGenerate();
+      else draw();
+      return;
+    }
     draw();
     refreshCard();
   }
@@ -297,10 +592,62 @@
     }, 50);
   }
 
+  function updateModeButtons() {
+    var wrap = el('ldmode');
+    if (wrap) wrap.querySelectorAll('button').forEach(function (btn) {
+      btn.classList.toggle('is-on', btn.dataset.levelMode === viewMode);
+    });
+    var composerBtn = el('level-composer');
+    if (composerBtn) composerBtn.hidden = viewMode !== '2d';
+  }
+
+  function setViewMode(mode) {
+    viewMode = mode === '3d' ? '3d' : '2d';
+    try { localStorage.setItem('assetbook:leveldesign-mode', viewMode); } catch (e) {}
+    updateModeButtons();
+    if (active) draw();
+  }
+
   function wire() {
     drawer = el('dgdrawer');
     canvas = el('dg-canvas');
+    canvas3d = el('dg-canvas-3d');
     if (!drawer || !canvas) return;
+    updateModeButtons();
+    var modeWrap = el('ldmode');
+    if (modeWrap) modeWrap.querySelectorAll('button').forEach(function (btn) {
+      btn.addEventListener('click', function () { setViewMode(btn.dataset.levelMode); });
+    });
+    var composerBtn = el('level-composer');
+    if (composerBtn) composerBtn.addEventListener('click', openComposer);
+    buildComposerPalette();
+    var generateBtn = el('dg-generate-composite');
+    if (generateBtn) generateBtn.addEventListener('click', composerGenerate);
+    var clearBtn = el('dg-clear-composite');
+    if (clearBtn) clearBtn.addEventListener('click', composerClear);
+    var brushInput = el('dg-brush');
+    if (brushInput) brushInput.addEventListener('input', function () {
+      ensureComposer();
+      composer.brushSize = Number(brushInput.value) || 9;
+      updateComposerPalette();
+    });
+    var painting = false;
+    canvas.addEventListener('pointerdown', function (ev) {
+      if (!active || active.kind !== 'composer') return;
+      ev.preventDefault();
+      painting = true;
+      ensureComposer();
+      composer.lastCell = null;
+      try { canvas.setPointerCapture(ev.pointerId); } catch (err) {}
+      paintComposer(ev);
+    });
+    canvas.addEventListener('pointermove', function (ev) {
+      if (!painting || !active || active.kind !== 'composer') return;
+      ev.preventDefault();
+      paintComposer(ev);
+    });
+    canvas.addEventListener('pointerup', function () { painting = false; if (composer) composer.lastCell = null; });
+    canvas.addEventListener('pointercancel', function () { painting = false; if (composer) composer.lastCell = null; });
     el('dg-close').addEventListener('click', close);
     el('dgscrim').addEventListener('click', close);
     el('dg-prev').addEventListener('click', function () { step(-1); });
@@ -317,8 +664,13 @@
     if (seedInput) seedInput.addEventListener('change', function () {
       if (!active) return;
       seeds[active.id] = Number(seedInput.value) || active.seed;
-      draw();
-      refreshCard();
+      if (active.kind === 'composer') {
+        if (composer && composer.generated) composerGenerate();
+        else draw();
+      } else {
+        draw();
+        refreshCard();
+      }
     });
     document.addEventListener('keydown', function (ev) {
       if (!drawer.classList.contains('is-open')) return;
@@ -351,6 +703,7 @@
     mount: mount,
     setActive: setActive,
     open: open,
+    openComposer: openComposer,
     count: function () { return allEntries().length; }
   };
   window.DungeonsLabUI = window.LevelDesignUI;

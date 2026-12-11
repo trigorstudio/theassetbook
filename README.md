@@ -255,13 +255,24 @@ The **Biomes** category contains five complete 256×256 default maps — **Plain
 **Desert Biome**, **Forest Biome**, **Snow Biome** and **Swamp Biome**. Terrain elevation
 and moisture come from Perlin/FBM noise; points of interest define Voronoi zones and are
 connected by cost-based paths. Local POI stamps create groves, ruins, camps, villages,
-stone circles and desert oases. Size, POI count, path width and seed are adjustable.
+stone circles and desert oases. POIs can also be half- or almost fully enclosed by trees
+or rocks and seeded near small ponds; enclosure and water proximity are adjustable. Size,
+POI count, path width and seed are adjustable.
+
+A **2D / 3D** toggle in the Level design bar switches drawer previews between flat tilemaps
+and an orbitable three.js voxel rendering for both dungeons and biomes. The **Composer**
+button (2D mode) opens a paintable 128×128 region canvas: paint Plains, Desert, Forest,
+Snow or Swamp regions with mouse/touch, then press **Generate** to create a seeded
+multi-biome map. Painted cells keep their biome, unpainted cells are filled from the
+nearest painted region, and terrain/POI/paths remain seed-driven.
 
 ```js
 const biome = BiomeLab.generate('plains-biome', 7101, {
   size: 256,
   poi: 7,
-  pathWidth: 2
+  pathWidth: 2,
+  enclosure: 65,
+  water: 45
 });
 
 // biome.tiles[y * biome.width + x]:
@@ -271,8 +282,10 @@ const biome = BiomeLab.generate('plains-biome', 7101, {
 ```
 
 `BiomeLab.serialize(biome)` returns the flat tile grid, terrain labels, POI positions/types,
-graph edges, path cells and Voronoi zone indices. `web/js/biomes/biomes.js` owns biome themes,
-generation, rendering and serialization.
+graph edges, path cells and Voronoi zone indices. Composite maps also include `regions` and
+`regionLegend`. `BiomeLab.compose(paintedRegions, themeIds, seed, params)` is the composer
+entry point. `web/js/biomes/biomes.js` owns biome themes, generation, rendering and
+serialization; `web/js/leveldesign3d.js` owns the orbitable voxel preview.
 
 ## Voxels & sprites
 
