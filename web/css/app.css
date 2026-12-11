@@ -1562,3 +1562,35 @@ body.view-noise #motion,
 body.view-noise .modeswitch { display: none !important; }
 
 .drawer-quick-action { position: static; backdrop-filter: none; }
+
+/* World */
+.world-grid { display: grid; grid-template-columns: minmax(320px, 760px); justify-content: center; padding: 4px 0 28px; }
+.world-card { width: min(760px, 100%); }
+.world-card .card__stage { aspect-ratio: 16/9; }
+.world-card .card__stage canvas { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.world-card-actions { display: flex; justify-content: center; gap: 8px; padding: 10px 12px 0; background: rgba(255,255,255,.018); }
+.world-controls { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px 12px; margin: 14px 0 16px; }
+.world-ctl { margin: 0; }
+.world-mode-toggle { grid-column: 1 / -1; }
+.world-mode-toggle .leveldesign-mode { margin-top: 6px; }
+.world-weight-head { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; color: var(--dim); font: 600 11px/1.2 monospace; text-transform: uppercase; letter-spacing: .08em; }
+.world-biome-controls { display: grid; gap: 8px; margin-bottom: 14px; }
+.world-biome-row { display: grid; grid-template-columns: 12px 1fr; align-items: center; gap: 8px; }
+.world-biome-row > i { width: 9px; height: 9px; border-radius: 99px; background: var(--c); box-shadow: 0 0 10px color-mix(in srgb, var(--c), transparent 45%); }
+.world-biome-row .ctl { margin: 0; }
+.world-legend { display: grid; gap: 6px; margin: 12px 0; }
+.world-legend-row { display: grid; grid-template-columns: 10px 1fr auto; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid rgba(255,255,255,.07); border-radius: 8px; background: rgba(255,255,255,.025); }
+.world-legend-row i { width: 8px; height: 8px; border-radius: 99px; background: var(--c); }
+.world-legend-row span { font-weight: 650; }
+.world-legend-row b { color: var(--dim); font: 500 11px/1.2 monospace; }
+body.view-world .resultbar,
+body.view-world #grid,
+body.view-world #empty,
+body.view-world .search,
+body.view-world .leveler,
+body.view-world #motion,
+body.view-world .modeswitch { display: none !important; }
+@media (max-width: 680px) {
+  .world-grid { grid-template-columns: 1fr; }
+  .world-controls { grid-template-columns: 1fr; }
+}

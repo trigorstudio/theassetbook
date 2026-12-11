@@ -42,7 +42,7 @@ runs from `file://` as long as the folder layout is preserved.
   icon exports the arrangement as `assetbook-levels.json`.
 - Live canvas previews driven by a single rAF; only visible cards animate.
 - Tabs: **2D effects**, **Transitions**, **Particles**, **Level design**, **Voxels & sprites**, **3D props**,
-  **Algorithms**, **Noise**, **Shaders**, **Icons** and **Mobs** (10 enemies + 10 bosses).
+  **Algorithms**, **Noise**, **World**, **Shaders**, **Icons** and **Mobs** (10 enemies + 10 bosses).
 - Detail drawer: speed, two-colour palette, background, loop, hit count, spread, damage text,
   SFX toggle, integration snippet, deep link `#/fx/<id>`. Status effects add a Full / Start / Loop /
   End preview picker.
@@ -63,6 +63,7 @@ web/js/dungeons/            # themed 2D dungeon tilemaps, built on the dungeon g
 web/js/biomes/              # full-map biome generation: Perlin terrain, Voronoi zones, connected POIs
 web/js/algos/              # algorithm playground (noise, maze, dungeon, WFC)
 web/js/noise/               # seeded noise field library: Perlin, Simplex, fBm, Voronoi and UI
+web/js/world/               # global multi-biome world generator: noise climate regions + dungeon modes
 web/                       # the gallery (static, no framework)
   js/core.js               # stage, palette, player, impact schedule
   js/app.js                # UI
@@ -354,6 +355,34 @@ The site renders the props with `web/js/glb.js`: a ~350-line GLB parser plus a
 perspective-correct, texture-mapped, z-buffered software rasterizer on Canvas 2D — no WebGL,
 no three.js, no dependency. Cards show a three-quarter render; the drawer adds orbit, zoom, turntable and fullscreen,
 plus a **Download .glb** button (built from the embedded GLB, so it also works offline).
+
+## World
+
+The **World** tab (`#/world`) is a single large procedural world card. It paints a global
+multi-biome region mask algorithmically — like the Composer, but driven by climate noise — then
+fills each region with the matching biome terrain, POIs and paths. Two actions sit on the card:
+**Regen** keeps the current seed, while **Regen + seed** rolls a new one.
+
+```js
+const params = WorldLab.defaults();
+params.weights = { plains: 32, desert: 18, forest: 25, snow: 12, swamp: 13 }; // always 100%
+params.noiseA = 'fbm-noise';
+params.noiseB = 'voronoi-cells';
+params.noiseMix = 24; // 0 = noiseA only, 100 = noiseB only, between = combo
+params.dungeonMode = 'entrances'; // or 'integrated'
+
+const world = WorldLab.generate(9201, params);
+```
+
+`world.regions` is the generated biome-region mask, `world.world.coverage` the effective biome
+percentages, and `world.world.dungeons` the exported dungeon placements. In `entrances` mode each
+placement is a small portal structure whose `target` points to a separate seeded dungeon map, like
+classic Diablo teleport entrances. In `integrated` mode compact dungeon layouts are stamped directly
+into the open-world tilemap and export their entrance/boss/treasure marker positions.
+
+Dependencies for data generation: `web/js/algos/core.js`, `web/js/algos/dungeon.js`,
+`web/js/dungeons/dungeons.js`, `web/js/biomes/biomes.js`, `web/js/noise/noise.js` and
+`web/js/world/world.js`.
 
 ## Noise
 

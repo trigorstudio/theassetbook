@@ -7,11 +7,11 @@
 
   var LEGEND = {
     0: 'water', 1: 'grass', 2: 'dirt', 3: 'path', 4: 'vegetation',
-    5: 'stone', 6: 'sand', 7: 'snow', 8: 'mud', 9: 'poi', 10: 'ice', 11: 'clay'
+    5: 'stone', 6: 'sand', 7: 'snow', 8: 'mud', 9: 'poi', 10: 'ice', 11: 'clay', 12: 'dungeonFloor', 13: 'dungeonWall', 14: 'dungeonDoor'
   };
   var CODE = {
     water: 0, grass: 1, dirt: 2, path: 3, vegetation: 4,
-    stone: 5, sand: 6, snow: 7, mud: 8, poi: 9, ice: 10, clay: 11
+    stone: 5, sand: 6, snow: 7, mud: 8, poi: 9, ice: 10, clay: 11, dungeonFloor: 12, dungeonWall: 13, dungeonDoor: 14
   };
 
   var THEMES = [
@@ -703,6 +703,9 @@
     if (type === 'ice') return face(tiles.ice);
     if (type === 'clay') return face(tiles.clay);
     if (type === 'poi') return face(tiles.dirt);
+    if (type === 'dungeonFloor') return face(r < 0.24 ? 'cobblestone' : 'dungeon-brick');
+    if (type === 'dungeonWall') return face('deepslate');
+    if (type === 'dungeonDoor') return face('oak-planks');
     return face(tiles.grass);
   }
 
