@@ -1594,3 +1594,31 @@ body.view-world .modeswitch { display: none !important; }
   .world-grid { grid-template-columns: 1fr; }
   .world-controls { grid-template-columns: 1fr; }
 }
+
+
+/* Full Game */
+.fullgame-grid { grid-template-columns: minmax(320px, 760px); }
+.fullgame-story { display: grid; gap: 14px; margin: 14px 0; }
+.fullgame-story-block { border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 12px; background: rgba(255,255,255,.025); }
+.fullgame-story-block h3 { margin: 0 0 10px; font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); }
+.fullgame-story-block ol { display: grid; gap: 10px; margin: 0; padding-left: 20px; }
+.fullgame-story-block li::marker { color: #f2cf73; font-weight: 700; }
+.fullgame-story-block li p { margin: 3px 0 0; color: var(--dim); font-size: 12px; line-height: 1.45; }
+.fullgame-pos { color: #f2cf73; font: 600 10px/1 monospace; margin-left: 5px; }
+.fullgame-story-block em { color: var(--dim); font-size: 10px; font-style: normal; margin-left: 4px; }
+.fullgame-side { border-top: 1px solid rgba(255,255,255,.07); padding-top: 10px; margin-top: 10px; }
+.fullgame-side h4 { margin: 0 0 3px; font-size: 13px; }
+.fullgame-reward { margin: 0 0 8px; color: var(--dim); font-size: 11px; }
+body.view-fullgame .resultbar,
+body.view-fullgame #grid,
+body.view-fullgame #empty,
+body.view-fullgame .search,
+body.view-fullgame .leveler,
+body.view-fullgame #motion,
+body.view-fullgame .modeswitch { display: none !important; }
+
+
+.fullgame-playbtn.is-on { background: #f2cf73; color: #111; }
+#fg-canvas { touch-action: none; }
+.fullgame-objective { position: absolute; left: 14px; right: 58px; bottom: 14px; z-index: 2; padding: 10px 12px; border: 1px solid rgba(242,207,115,.28); border-radius: 10px; background: rgba(4,7,12,.82); backdrop-filter: blur(8px); color: #f4f0df; font-size: 12px; line-height: 1.35; pointer-events: none; }
+.fullgame-objective b { display: block; color: #f2cf73; margin-bottom: 2px; }
