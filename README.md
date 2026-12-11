@@ -42,7 +42,7 @@ runs from `file://` as long as the folder layout is preserved.
   icon exports the arrangement as `assetbook-levels.json`.
 - Live canvas previews driven by a single rAF; only visible cards animate.
 - Tabs: **2D effects**, **Transitions**, **Particles**, **Level design**, **Voxels & sprites**, **3D props**,
-  **Algorithms**, **Noise**, **World**, **Shaders**, **Icons** and **Mobs** (10 enemies + 10 bosses).
+  **Algorithms**, **Noise**, **World**, **Full Game**, **Shaders**, **Icons** and **Mobs** (10 enemies + 10 bosses).
 - Detail drawer: speed, two-colour palette, background, loop, hit count, spread, damage text,
   SFX toggle, integration snippet, deep link `#/fx/<id>`. Status effects add a Full / Start / Loop /
   End preview picker.
@@ -387,6 +387,40 @@ tilemap; dungeons export entrance/boss/treasure markers and villages export buil
 Dependencies for data generation: `web/js/algos/core.js`, `web/js/algos/dungeon.js`,
 `web/js/dungeons/dungeons.js`, `web/js/biomes/biomes.js`, `web/js/noise/noise.js`,
 `web/js/villages/villages.js` and `web/js/world/world.js`.
+
+## Full Game
+
+The **Full Game** tab (`#/full-game`) is a first-pass game scenario generator projected onto the
+World tilemap. It creates a seeded story with a randomized multi-step main quest, shorter side
+quests, a player start, an endgame location, and the position of every quest step. The main route
+is drawn as a gold line; side quests use dashed coloured lines and lettered markers (`A1`, `B2`…).
+
+Supported scenario types are **Fantasy**, **Dark Fantasy**, **Science Fiction** and **Polar / Noir**.
+Each genre has its own quest grammar — legendary creatures and magic crystals in fantasy, hunts,
+cursed altars and imprisoned witnesses in dark fantasy, hacking/terraforming/first contact in
+science fiction, investigations and witness protection in polar/noir.
+
+```js
+const game = FullGameLab.generate(42001, {
+  genre: 'sci-fi',
+  mainSteps: 6,
+  sideQuests: 3,
+  sideSteps: 2,
+  dungeonMode: 'entrances'
+});
+
+game.story.mainQuest.steps;      // titles, objectives, step types
+game.story.sideQuests;           // shorter jobs with rewards
+game.placements.playerStart;     // x/y + nearest POI id
+game.placements.endGame;         // final location
+game.placements.main;            // every main-step position
+game.placements.sides;           // giver + objective positions
+game.world;                      // generated WorldLab map
+```
+
+The drawer edits the genre, world size, number of main/side steps and dungeon/village integration
+mode, then exports the complete serializable JSON for agents. Data dependencies are the WorldLab
+dependency chain plus `web/js/fullgame/fullgame.js`.
 
 ## Noise
 

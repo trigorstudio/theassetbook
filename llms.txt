@@ -141,6 +141,23 @@ Onglet `#/world`. Moteur : `web/js/world/world.js` (`window.WorldLab`), UI : `we
 - Dépendances données : `algos/core.js`, `algos/dungeon.js`, `dungeons/dungeons.js`,
   `biomes/biomes.js`, `noise/noise.js`, `villages/villages.js`, `world/world.js`.
 
+## Full Game
+
+Onglet `#/full-game`. Moteur : `web/js/fullgame/fullgame.js` (`window.FullGameLab`), UI :
+`web/js/fullgame/ui.js`.
+
+- Génère une petite histoire seedée avec quête principale multi-étapes, quêtes secondaires plus
+  courtes, début du joueur, fin du jeu et positions de chaque étape sur une `WorldLab` map.
+- Genres : `fantasy`, `dark-fantasy`, `sci-fi`, `polar`. Chaque genre possède une grammaire de
+  quêtes différente (créatures légendaires, cristaux, chasses sombres, rescues, hacking,
+  terraforming, investigations, protection de témoin…).
+- Contrat : `FullGameLab.generate(seed, params)` renvoie `{ story, placements, world }`.
+  `story.mainQuest.steps` contient `{ index, type, title, objective }` ; `story.sideQuests[]`
+  contient lettre, résumé, récompense et étapes. `placements.playerStart`, `placements.endGame`,
+  `placements.main[]` et `placements.sides[]` exposent `x`, `y` et `poi` pour poser le contenu.
+- `FullGameLab.renderGame(ctx, w, h, game)` dessine la map + routes de quêtes ; `FullGameLab.serialize(game)`
+  exporte le JSON complet pour agents.
+
 ## Props 3D (GLB)
 
 - `3d/blender/<slug>.blend` — source Blender éditable.

@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="dark">
 <link rel="preload" href="../assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/app.css?v=5">
+<link rel="stylesheet" href="css/app.css?v=6">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0c10'/%3E%3Cpath d='M16 5l8 11-8 11-8-11z' fill='none' stroke='%23e7c37d' stroke-width='2'/%3E%3Cpath d='M16 11l4 5-4 5-4-5z' fill='%23e7c37d'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -49,6 +49,10 @@
       <button class="nav__item" type="button" id="nav-world">
         <span class="nav__name"><i class="dot" style="--c:#f2cf73"></i><span data-i18n="nav.world">World</span></span>
         <span class="nav__count" id="nav-world-count">0</span>
+      </button>
+      <button class="nav__item" type="button" id="nav-fullgame">
+        <span class="nav__name"><i class="dot" style="--c:#ef8f6b"></i><span data-i18n="nav.fullgame">Full Game</span></span>
+        <span class="nav__count" id="nav-fullgame-count">0</span>
       </button>
       <button class="nav__item" type="button" id="nav-voxel">
         <span class="nav__name"><i class="dot" style="--c:#7fd7c4"></i><span data-i18n="nav.voxel">Voxels &amp; sprites</span></span>
@@ -189,6 +193,13 @@
         <p class="mono dim" id="world-count">—</p>
       </div>
       <div class="world-grid" id="world-grid"></div>
+    </section>
+
+    <section class="props" id="fullgame-view" hidden>
+      <div class="props__bar">
+        <p class="mono dim" id="fullgame-count">—</p>
+      </div>
+      <div class="world-grid fullgame-grid" id="fullgame-grid"></div>
     </section>
 
     <section class="voxel" id="voxel-view" hidden>
@@ -721,6 +732,62 @@
   </div>
 </aside>
 
+<div class="scrim" id="fgscrim" hidden></div>
+
+<aside class="drawer voxel-drawer world-drawer fullgame-drawer" id="fullgamedrawer" aria-hidden="true" aria-labelledby="fg-name" tabindex="-1">
+  <div class="drawer__top">
+    <span class="mono">FULL GAME</span>
+    <div class="drawer__nav">
+      <button class="icon-btn" id="fg-close" type="button" aria-label="Close" title="Close (Esc)">✕</button>
+    </div>
+  </div>
+
+  <div class="drawer__preview">
+    <canvas id="fg-canvas" width="960" height="540" aria-label="Full game map preview"></canvas>
+    <div class="drawer__hud"><span id="fg-stats">seed —</span></div>
+    <button class="icon-btn fullbtn" id="fg-full" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button>
+  </div>
+  <div class="drawer-quick-actions">
+    <button class="btn btn--sm" id="fg-quick-regen" type="button">Generate</button>
+    <button class="btn btn--primary btn--sm" id="fg-quick-reseed" type="button">Generate + seed</button>
+  </div>
+
+  <div class="drawer__body">
+    <div class="drawer__heading"><h2 id="fg-name">Full Game Story</h2></div>
+    <p class="mono dim">full-game</p>
+    <p class="drawer__desc" id="fg-desc">A seeded main quest and side quests projected onto a generated world map.</p>
+    <p class="card__tags"><span>quest graph</span><span>world map</span><span>agent JSON</span></p>
+
+    <div id="fg-params"></div>
+    <div id="fg-story" class="fullgame-story"></div>
+
+    <div class="ctl">
+      <span>Seed</span>
+      <div class="seedrow">
+        <input id="fg-seed-input" type="number" value="42001" aria-label="Seed">
+      </div>
+    </div>
+
+    <div class="drawer__actions">
+      <button class="btn btn--primary" id="fg-copy-json" type="button">Copy JSON</button>
+      <button class="btn" id="fg-download" type="button">Download JSON</button>
+    </div>
+
+    <details class="code">
+      <summary>Full game JSON for agents</summary>
+      <pre><code id="fg-json"></code></pre>
+    </details>
+
+    <details class="code">
+      <summary>Use it in a game</summary>
+      <pre><code id="fg-code"></code></pre>
+      <button class="btn btn--sm" id="fg-copy-code" type="button">Copy code</button>
+    </details>
+
+    <p class="drawer__path mono">web/js/fullgame/fullgame.js</p>
+  </div>
+</aside>
+
 <div class="scrim" id="nscrim" hidden></div>
 
 <aside class="drawer voxel-drawer noise-drawer" id="noisedrawer" aria-hidden="true" aria-labelledby="n-name" tabindex="-1">
@@ -1242,7 +1309,9 @@
 <script src="js/villages/villages.js"></script>
 <script src="js/world/world.js"></script>
 <script src="js/world/ui.js"></script>
-<script src="js/app.js?v=5"></script>
+<script src="js/fullgame/fullgame.js"></script>
+<script src="js/fullgame/ui.js"></script>
+<script src="js/app.js?v=6"></script>
 <script src="js/voxel.js"></script>
 <script type="module" src="js/voxel3d.js"></script>
 <script type="module" src="js/leveldesign3d.js"></script>
