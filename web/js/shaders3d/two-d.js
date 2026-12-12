@@ -186,8 +186,9 @@ void main() {
   p = 0.5 + (p - 0.5) / (1.0 + flash * 0.05);
   float inside = step(0.0, p.x) * step(p.x, 1.0) * step(0.0, p.y) * step(p.y, 1.0);
   vec4 tex = texture2D(uTex, clamp(p, 0.0, 1.0));
-  vec3 col = mix(tex.rgb, uColor, flash);
-  float alpha = max(tex.a, flash * 0.55);
+  float a = tex.a;
+  vec3 col = mix(tex.rgb, uColor, flash * a);
+  float alpha = a;
   gl_FragColor = vec4(mix(backdrop(vUv), col, inside * alpha), 1.0);
 }
 `,
