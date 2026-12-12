@@ -516,18 +516,18 @@
       if (alpha <= 0.004) continue;
       var scale = Math.max(0.02, curve(cfg.scaleCurve, n));
       var size = Math.max(1, p.size * scale);
-      var img = tinted(cfg.sprite, p.color);
+      var img = p.img;
+      if (!img) { img = p.img = tinted(cfg.sprite, p.color); }
       var rotation = p.rot;
       if (cfg.orient) rotation += Math.atan2(p.vy, p.vx) + Math.PI / 2;
       var sx = size * (cfg.stretch || 1);
       var sy = size;
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(rotation);
+      var cos = Math.cos(rotation), sin = Math.sin(rotation);
+      ctx.setTransform(cos, sin, -sin, cos, p.x, p.y);
       ctx.globalAlpha = alpha;
       ctx.drawImage(img, -sx / 2, -sy / 2, sx, sy);
-      ctx.restore();
     }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.restore();
   };
 

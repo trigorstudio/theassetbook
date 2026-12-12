@@ -16,6 +16,7 @@
   var lastFrame = 0;
   var config = null;
   var drawerSeed = 4242;
+  var cardFrame = 0;
 
   var GROUPS = [
     { key: 'weather', label: 'Weather & atmosphere', color: '#8fd6ff' },
@@ -63,9 +64,19 @@
     ctx.fillRect(0, h * 0.72, w, h * 0.28);
   }
 
+  var backdropCache = {};
   function drawEmitter(cv, emitterInstance) {
     var ctx = cv.getContext('2d');
-    backdrop(ctx, cv.width, cv.height);
+    var key = cv.width + 'x' + cv.height;
+    if (!backdropCache[key]) {
+      var b = document.createElement('canvas');
+      b.width = cv.width; b.height = cv.height;
+      backdrop(b.getContext('2d'), cv.width, cv.height);
+      backdropCache[key] = b;
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(backdropCache[key], 0, 0);
     emitterInstance.draw(ctx, cv.width, cv.height);
   }
 
@@ -88,7 +99,10 @@
       '<div class="card__body"><div class="card__text"><h3 class="card__name">' + esc(preset.name) + '</h3><p class="card__id">' + esc(preset.id) + '</p>' +
       '<p class="card__tags">' + preset.tags.map(function (tag) { return '<span>' + esc(tag) + '</span>'; }).join('') + '</p></div></div>';
     var cv = art.querySelector('canvas');
-    var em = window.ParticleLab.create(deepClone(preset.config), { seed: 1000 + index * 97 });
+    var cardCfg = deepClone(preset.config);
+    cardCfg.maxParticles = Math.min(70, cardCfg.maxParticles || 70);
+    if (cardCfg.burst) cardCfg.burst = Math.min(40, cardCfg.burst);
+    var em = window.ParticleLab.create(cardCfg, { seed: 1000 + index * 97 });
     var warm = 70 + ((index * 17) % 80);
     for (var i = 0; i < warm; i++) em.update(1 / 30, cv.width, cv.height);
     cards[preset.id] = { canvas: cv, emitter: em, preset: preset, card: art };
@@ -147,12 +161,18 @@
     if (!running) return;
     var dt = clamp((now - lastFrame) / 1000 || 0, 0, 0.08);
     lastFrame = now;
-    Object.keys(cards).forEach(function (id) {
-      if (!visible[id]) return;
-      var item = cards[id];
-      item.emitter.update(dt, item.canvas.width, item.canvas.height);
-      drawEmitter(item.canvas, item.emitter);
-    });
+    var drawerOpen = drawer && drawer.classList.contains('is-open');
+    if (!drawerOpen) {
+      cardFrame++;
+      if (cardFrame % 4 === 0) {
+        Object.keys(cards).forEach(function (id) {
+          if (!visible[id]) return;
+          var item = cards[id];
+          item.emitter.update(dt * 4, item.canvas.width, item.canvas.height);
+          drawEmitter(item.canvas, item.emitter);
+        });
+      }
+    }
     if (emitter && emitter.playing) {
       emitter.update(dt, canvas.width, canvas.height);
       drawDrawer();
