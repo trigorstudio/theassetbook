@@ -350,6 +350,16 @@ def asset_roof_corner():
     return b
 
 
+def asset_roof_fill():
+    b = Builder()
+    b.cube('roof', (0, .08, 0), (2.0, .16, 2.0))
+    # Shingle/ridge lines keep the tile readable when repeated over a house or hall.
+    for z in (-.62, 0, .62):
+        b.cube('roof-dark', (0, .175, z), (1.96, .045, .09))
+    b.cube('gold', (0, .2, 0), (.12, .05, 1.82))
+    return b
+
+
 def asset_stairs():
     b = Builder()
     for i in range(4):
@@ -378,7 +388,7 @@ THEMES = {
         'mats': {
             'stone': '#8f958d', 'stone-dark': '#59625f', 'sand': '#c8b784',
             'gold': '#d9a84e', 'lapis': '#2f6f91', 'shadow': '#343b42',
-            'roof': '#4e8790', 'roof-dark': '#31565f', 'ember': '#e37c45'
+            'roof': '#4e8790', 'roof-dark': '#31565f', 'grass': '#6fa84e', 'ember': '#e37c45'
         }
     },
     'chateau': {
@@ -388,7 +398,7 @@ THEMES = {
         'mats': {
             'stone': '#858e96', 'stone-dark': '#535d68', 'sand': '#b2b8bd',
             'gold': '#b84646', 'lapis': '#355f8d', 'shadow': '#303844',
-            'roof': '#5b7596', 'roof-dark': '#3c516c', 'ember': '#e38b45'
+            'roof': '#5b7596', 'roof-dark': '#3c516c', 'grass': '#648f51', 'ember': '#e38b45'
         }
     },
     'grotte': {
@@ -398,7 +408,7 @@ THEMES = {
         'mats': {
             'stone': '#70766d', 'stone-dark': '#454a44', 'sand': '#858171',
             'gold': '#8fc8d6', 'lapis': '#58c9bd', 'shadow': '#262b28',
-            'roof': '#59625c', 'roof-dark': '#3a413d', 'ember': '#a76be8'
+            'roof': '#59625c', 'roof-dark': '#3a413d', 'grass': '#51694d', 'ember': '#a76be8'
         }
     },
     'foret': {
@@ -408,7 +418,7 @@ THEMES = {
         'mats': {
             'stone': '#718065', 'stone-dark': '#46543d', 'sand': '#9a835a',
             'gold': '#d2ad55', 'lapis': '#4b9a58', 'shadow': '#3a3128',
-            'roof': '#587e3f', 'roof-dark': '#38572f', 'ember': '#eda44b'
+            'roof': '#587e3f', 'roof-dark': '#38572f', 'grass': '#4f9948', 'ember': '#eda44b'
         }
     },
     'village': {
@@ -418,7 +428,7 @@ THEMES = {
         'mats': {
             'stone': '#b5a783', 'stone-dark': '#6c513e', 'sand': '#d0bd91',
             'gold': '#c78342', 'lapis': '#547c9d', 'shadow': '#463326',
-            'roof': '#9c5b40', 'roof-dark': '#67392d', 'ember': '#eaa84f'
+            'roof': '#9c5b40', 'roof-dark': '#67392d', 'grass': '#68a94f', 'ember': '#eaa84f'
         }
     }
 }
@@ -433,6 +443,7 @@ BASE_ASSETS = [
     ('pillar-broken', 'broken pillar', 'pillar', 'Ruined support variant with rubble.', asset_pillar_broken),
     ('roof-edge', 'roof edge', 'roof', 'Straight sloped roof edge sized for a 2-unit wall segment.', asset_roof_edge),
     ('roof-corner', 'roof corner', 'roof', 'Pyramidal corner cap joining two roof edges.', asset_roof_corner),
+    ('roof-fill', 'roof plate', 'roof', 'Repeating 2×2 roof plate used to cover houses and halls.', asset_roof_fill),
     ('stairs', 'stairs', 'floor', 'Four-step stair module for entrances and raised areas.', asset_stairs),
     ('altar', 'altar', 'decor', 'Boss/treasure room focal prop with crystal and ember crown.', asset_altar),
 ]
@@ -440,6 +451,11 @@ BASE_ASSETS = [
 
 def decorate_theme(b, theme, base):
     """Small shape accents so each palette reads as a real kit, not only a recolor."""
+    # Outdoor biome kits use the same floor module as a terrain tile: a thin grass
+    # cap makes grass readable, while per-cell tinting turns it into paths, water,
+    # dirt, farms and snow without needing extra meshes.
+    if base == 'floor' and theme in ('foret', 'village'):
+        b.cube('grass', (0, .205, 0), (1.96, .055, 1.96))
     if theme == 'chateau':
         if base == 'wall':
             for x in (-.72, 0, .72):
@@ -488,7 +504,10 @@ def main():
             path = os.path.join(out_dir, slug + '.glb')
             builder = fn()
             decorate_theme(builder, theme, suffix)
-            writer = GLBWriter(cfg['mats'])
+            used_mats = {}
+            for part in builder.parts:
+                used_mats[part['material']] = cfg['mats'][part['material']]
+            writer = GLBWriter(used_mats)
             writer.write(builder, path)
             entries.append({
                 'id': slug,

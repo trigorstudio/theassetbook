@@ -13,7 +13,7 @@
     ],
     "description": "Sandstone ceremonial temple kit with lapis and gold accents. A 2\u00d72 modular floor tile.",
     "glb": "3d/procedural/temple/glb/temple-floor.glb",
-    "bytes": 7232
+    "bytes": 3552
   },
   {
     "id": "temple-floor-ornate",
@@ -29,7 +29,7 @@
     ],
     "description": "Sandstone ceremonial temple kit with lapis and gold accents. Decorated floor tile with inset trim and a colored center.",
     "glb": "3d/procedural/temple/glb/temple-floor-ornate.glb",
-    "bytes": 11800
+    "bytes": 8668
   },
   {
     "id": "temple-wall",
@@ -45,7 +45,7 @@
     ],
     "description": "Sandstone ceremonial temple kit with lapis and gold accents. Straight 2-unit wall segment with capstone and inset details.",
     "glb": "3d/procedural/temple/glb/temple-wall.glb",
-    "bytes": 11856
+    "bytes": 9244
   },
   {
     "id": "temple-wall-corner",
@@ -61,7 +61,7 @@
     ],
     "description": "Sandstone ceremonial temple kit with lapis and gold accents. L-shaped corner module replacing two meeting wall segments.",
     "glb": "3d/procedural/temple/glb/temple-wall-corner.glb",
-    "bytes": 16476
+    "bytes": 14396
   },
   {
     "id": "temple-door",
@@ -77,7 +77,7 @@
     ],
     "description": "Sandstone ceremonial temple kit with lapis and gold accents. Open doorway with lintel and accent trim.",
     "glb": "3d/procedural/temple/glb/temple-door.glb",
-    "bytes": 11820
+    "bytes": 8688
   },
   {
     "id": "temple-pillar",
@@ -93,7 +93,7 @@
     ],
     "description": "Sandstone ceremonial temple kit with lapis and gold accents. Full vertical support with base, shaft and capital.",
     "glb": "3d/procedural/temple/glb/temple-pillar.glb",
-    "bytes": 14076
+    "bytes": 11492
   },
   {
     "id": "temple-pillar-broken",
@@ -109,7 +109,7 @@
     ],
     "description": "Sandstone ceremonial temple kit with lapis and gold accents. Ruined support variant with rubble.",
     "glb": "3d/procedural/temple/glb/temple-pillar-broken.glb",
-    "bytes": 11084
+    "bytes": 7400
   },
   {
     "id": "temple-roof-edge",
@@ -125,7 +125,7 @@
     ],
     "description": "Sandstone ceremonial temple kit with lapis and gold accents. Straight sloped roof edge sized for a 2-unit wall segment.",
     "glb": "3d/procedural/temple/glb/temple-roof-edge.glb",
-    "bytes": 8200
+    "bytes": 5072
   },
   {
     "id": "temple-roof-corner",
@@ -141,7 +141,23 @@
     ],
     "description": "Sandstone ceremonial temple kit with lapis and gold accents. Pyramidal corner cap joining two roof edges.",
     "glb": "3d/procedural/temple/glb/temple-roof-corner.glb",
-    "bytes": 9192
+    "bytes": 6060
+  },
+  {
+    "id": "temple-roof-fill",
+    "name": "Temple roof plate",
+    "kind": "roof",
+    "theme": "temple",
+    "themeLabel": "Temple",
+    "themeColor": "#e7c37d",
+    "tags": [
+      "temple",
+      "tilable",
+      "roof"
+    ],
+    "description": "Sandstone ceremonial temple kit with lapis and gold accents. Repeating 2\u00d72 roof plate used to cover houses and halls.",
+    "glb": "3d/procedural/temple/glb/temple-roof-fill.glb",
+    "bytes": 7560
   },
   {
     "id": "temple-stairs",
@@ -157,7 +173,7 @@
     ],
     "description": "Sandstone ceremonial temple kit with lapis and gold accents. Four-step stair module for entrances and raised areas.",
     "glb": "3d/procedural/temple/glb/temple-stairs.glb",
-    "bytes": 14132
+    "bytes": 10472
   },
   {
     "id": "temple-altar",
@@ -173,7 +189,7 @@
     ],
     "description": "Sandstone ceremonial temple kit with lapis and gold accents. Boss/treasure room focal prop with crystal and ember crown.",
     "glb": "3d/procedural/temple/glb/temple-altar.glb",
-    "bytes": 11444
+    "bytes": 9388
   },
   {
     "id": "chateau-floor",
@@ -189,7 +205,7 @@
     ],
     "description": "Grey stone castle kit with slate roofs, battlements and red banners. A 2\u00d72 modular floor tile.",
     "glb": "3d/procedural/chateau/glb/chateau-floor.glb",
-    "bytes": 7228
+    "bytes": 3556
   },
   {
     "id": "chateau-floor-ornate",
@@ -205,7 +221,7 @@
     ],
     "description": "Grey stone castle kit with slate roofs, battlements and red banners. Decorated floor tile with inset trim and a colored center.",
     "glb": "3d/procedural/chateau/glb/chateau-floor-ornate.glb",
-    "bytes": 11796
+    "bytes": 8620
   },
   {
     "id": "chateau-wall",
@@ -221,7 +237,7 @@
     ],
     "description": "Grey stone castle kit with slate roofs, battlements and red banners. Straight 2-unit wall segment with capstone and inset details.",
     "glb": "3d/procedural/chateau/glb/chateau-wall.glb",
-    "bytes": 15316
+    "bytes": 12704
   },
   {
     "id": "chateau-wall-corner",
@@ -237,7 +253,7 @@
     ],
     "description": "Grey stone castle kit with slate roofs, battlements and red banners. L-shaped corner module replacing two meeting wall segments.",
     "glb": "3d/procedural/chateau/glb/chateau-wall-corner.glb",
-    "bytes": 23500
+    "bytes": 21400
   },
   {
     "id": "chateau-door",
@@ -253,7 +269,7 @@
     ],
     "description": "Grey stone castle kit with slate roofs, battlements and red banners. Open doorway with lintel and accent trim.",
     "glb": "3d/procedural/chateau/glb/chateau-door.glb",
-    "bytes": 12976
+    "bytes": 9800
   },
   {
     "id": "chateau-pillar",
@@ -269,7 +285,7 @@
     ],
     "description": "Grey stone castle kit with slate roofs, battlements and red banners. Full vertical support with base, shaft and capital.",
     "glb": "3d/procedural/chateau/glb/chateau-pillar.glb",
-    "bytes": 14072
+    "bytes": 11448
   },
   {
     "id": "chateau-pillar-broken",
@@ -285,7 +301,7 @@
     ],
     "description": "Grey stone castle kit with slate roofs, battlements and red banners. Ruined support variant with rubble.",
     "glb": "3d/procedural/chateau/glb/chateau-pillar-broken.glb",
-    "bytes": 11080
+    "bytes": 7416
   },
   {
     "id": "chateau-roof-edge",
@@ -301,7 +317,7 @@
     ],
     "description": "Grey stone castle kit with slate roofs, battlements and red banners. Straight sloped roof edge sized for a 2-unit wall segment.",
     "glb": "3d/procedural/chateau/glb/chateau-roof-edge.glb",
-    "bytes": 8196
+    "bytes": 5016
   },
   {
     "id": "chateau-roof-corner",
@@ -317,7 +333,23 @@
     ],
     "description": "Grey stone castle kit with slate roofs, battlements and red banners. Pyramidal corner cap joining two roof edges.",
     "glb": "3d/procedural/chateau/glb/chateau-roof-corner.glb",
-    "bytes": 9188
+    "bytes": 6032
+  },
+  {
+    "id": "chateau-roof-fill",
+    "name": "Castle roof plate",
+    "kind": "roof",
+    "theme": "chateau",
+    "themeLabel": "Castle",
+    "themeColor": "#9ba8bc",
+    "tags": [
+      "chateau",
+      "tilable",
+      "roof"
+    ],
+    "description": "Grey stone castle kit with slate roofs, battlements and red banners. Repeating 2\u00d72 roof plate used to cover houses and halls.",
+    "glb": "3d/procedural/chateau/glb/chateau-roof-fill.glb",
+    "bytes": 7504
   },
   {
     "id": "chateau-stairs",
@@ -333,7 +365,7 @@
     ],
     "description": "Grey stone castle kit with slate roofs, battlements and red banners. Four-step stair module for entrances and raised areas.",
     "glb": "3d/procedural/chateau/glb/chateau-stairs.glb",
-    "bytes": 14128
+    "bytes": 10484
   },
   {
     "id": "chateau-altar",
@@ -349,7 +381,7 @@
     ],
     "description": "Grey stone castle kit with slate roofs, battlements and red banners. Boss/treasure room focal prop with crystal and ember crown.",
     "glb": "3d/procedural/chateau/glb/chateau-altar.glb",
-    "bytes": 11440
+    "bytes": 9344
   },
   {
     "id": "grotte-floor",
@@ -365,7 +397,7 @@
     ],
     "description": "Dark cave kit with rough rock, crystal inlays and mineral ridges. A 2\u00d72 modular floor tile.",
     "glb": "3d/procedural/grotte/glb/grotte-floor.glb",
-    "bytes": 7132
+    "bytes": 3508
   },
   {
     "id": "grotte-floor-ornate",
@@ -381,7 +413,7 @@
     ],
     "description": "Dark cave kit with rough rock, crystal inlays and mineral ridges. Decorated floor tile with inset trim and a colored center.",
     "glb": "3d/procedural/grotte/glb/grotte-floor-ornate.glb",
-    "bytes": 11700
+    "bytes": 8696
   },
   {
     "id": "grotte-wall",
@@ -397,7 +429,7 @@
     ],
     "description": "Dark cave kit with rough rock, crystal inlays and mineral ridges. Straight 2-unit wall segment with capstone and inset details.",
     "glb": "3d/procedural/grotte/glb/grotte-wall.glb",
-    "bytes": 15268
+    "bytes": 13240
   },
   {
     "id": "grotte-wall-corner",
@@ -413,7 +445,7 @@
     ],
     "description": "Dark cave kit with rough rock, crystal inlays and mineral ridges. L-shaped corner module replacing two meeting wall segments.",
     "glb": "3d/procedural/grotte/glb/grotte-wall-corner.glb",
-    "bytes": 19892
+    "bytes": 17868
   },
   {
     "id": "grotte-door",
@@ -429,7 +461,7 @@
     ],
     "description": "Dark cave kit with rough rock, crystal inlays and mineral ridges. Open doorway with lintel and accent trim.",
     "glb": "3d/procedural/grotte/glb/grotte-door.glb",
-    "bytes": 11720
+    "bytes": 8716
   },
   {
     "id": "grotte-pillar",
@@ -445,7 +477,7 @@
     ],
     "description": "Dark cave kit with rough rock, crystal inlays and mineral ridges. Full vertical support with base, shaft and capital.",
     "glb": "3d/procedural/grotte/glb/grotte-pillar.glb",
-    "bytes": 15748
+    "bytes": 13764
   },
   {
     "id": "grotte-pillar-broken",
@@ -461,7 +493,7 @@
     ],
     "description": "Dark cave kit with rough rock, crystal inlays and mineral ridges. Ruined support variant with rubble.",
     "glb": "3d/procedural/grotte/glb/grotte-pillar-broken.glb",
-    "bytes": 12756
+    "bytes": 9700
   },
   {
     "id": "grotte-roof-edge",
@@ -477,7 +509,7 @@
     ],
     "description": "Dark cave kit with rough rock, crystal inlays and mineral ridges. Straight sloped roof edge sized for a 2-unit wall segment.",
     "glb": "3d/procedural/grotte/glb/grotte-roof-edge.glb",
-    "bytes": 13412
+    "bytes": 10824
   },
   {
     "id": "grotte-roof-corner",
@@ -493,7 +525,23 @@
     ],
     "description": "Dark cave kit with rough rock, crystal inlays and mineral ridges. Pyramidal corner cap joining two roof edges.",
     "glb": "3d/procedural/grotte/glb/grotte-roof-corner.glb",
-    "bytes": 9092
+    "bytes": 6008
+  },
+  {
+    "id": "grotte-roof-fill",
+    "name": "Cave roof plate",
+    "kind": "roof",
+    "theme": "grotte",
+    "themeLabel": "Cave",
+    "themeColor": "#74d1c7",
+    "tags": [
+      "grotte",
+      "tilable",
+      "roof"
+    ],
+    "description": "Dark cave kit with rough rock, crystal inlays and mineral ridges. Repeating 2\u00d72 roof plate used to cover houses and halls.",
+    "glb": "3d/procedural/grotte/glb/grotte-roof-fill.glb",
+    "bytes": 7508
   },
   {
     "id": "grotte-stairs",
@@ -509,7 +557,7 @@
     ],
     "description": "Dark cave kit with rough rock, crystal inlays and mineral ridges. Four-step stair module for entrances and raised areas.",
     "glb": "3d/procedural/grotte/glb/grotte-stairs.glb",
-    "bytes": 14032
+    "bytes": 10464
   },
   {
     "id": "grotte-altar",
@@ -525,7 +573,7 @@
     ],
     "description": "Dark cave kit with rough rock, crystal inlays and mineral ridges. Boss/treasure room focal prop with crystal and ember crown.",
     "glb": "3d/procedural/grotte/glb/grotte-altar.glb",
-    "bytes": 11344
+    "bytes": 9360
   },
   {
     "id": "foret-floor",
@@ -541,7 +589,7 @@
     ],
     "description": "Mossy forest ruin kit with bark pillars, leaf cover and amber details. A 2\u00d72 modular floor tile.",
     "glb": "3d/procedural/foret/glb/foret-floor.glb",
-    "bytes": 7180
+    "bytes": 5204
   },
   {
     "id": "foret-floor-ornate",
@@ -557,7 +605,7 @@
     ],
     "description": "Mossy forest ruin kit with bark pillars, leaf cover and amber details. Decorated floor tile with inset trim and a colored center.",
     "glb": "3d/procedural/foret/glb/foret-floor-ornate.glb",
-    "bytes": 11748
+    "bytes": 8664
   },
   {
     "id": "foret-wall",
@@ -573,7 +621,7 @@
     ],
     "description": "Mossy forest ruin kit with bark pillars, leaf cover and amber details. Straight 2-unit wall segment with capstone and inset details.",
     "glb": "3d/procedural/foret/glb/foret-wall.glb",
-    "bytes": 14164
+    "bytes": 12072
   },
   {
     "id": "foret-wall-corner",
@@ -589,7 +637,7 @@
     ],
     "description": "Mossy forest ruin kit with bark pillars, leaf cover and amber details. L-shaped corner module replacing two meeting wall segments.",
     "glb": "3d/procedural/foret/glb/foret-wall-corner.glb",
-    "bytes": 18788
+    "bytes": 17244
   },
   {
     "id": "foret-door",
@@ -605,7 +653,7 @@
     ],
     "description": "Mossy forest ruin kit with bark pillars, leaf cover and amber details. Open doorway with lintel and accent trim.",
     "glb": "3d/procedural/foret/glb/foret-door.glb",
-    "bytes": 11768
+    "bytes": 8684
   },
   {
     "id": "foret-pillar",
@@ -621,7 +669,7 @@
     ],
     "description": "Mossy forest ruin kit with bark pillars, leaf cover and amber details. Full vertical support with base, shaft and capital.",
     "glb": "3d/procedural/foret/glb/foret-pillar.glb",
-    "bytes": 16292
+    "bytes": 14252
   },
   {
     "id": "foret-pillar-broken",
@@ -637,7 +685,7 @@
     ],
     "description": "Mossy forest ruin kit with bark pillars, leaf cover and amber details. Ruined support variant with rubble.",
     "glb": "3d/procedural/foret/glb/foret-pillar-broken.glb",
-    "bytes": 11032
+    "bytes": 7408
   },
   {
     "id": "foret-roof-edge",
@@ -653,7 +701,7 @@
     ],
     "description": "Mossy forest ruin kit with bark pillars, leaf cover and amber details. Straight sloped roof edge sized for a 2-unit wall segment.",
     "glb": "3d/procedural/foret/glb/foret-roof-edge.glb",
-    "bytes": 9276
+    "bytes": 6164
   },
   {
     "id": "foret-roof-corner",
@@ -669,7 +717,23 @@
     ],
     "description": "Mossy forest ruin kit with bark pillars, leaf cover and amber details. Pyramidal corner cap joining two roof edges.",
     "glb": "3d/procedural/foret/glb/foret-roof-corner.glb",
-    "bytes": 9140
+    "bytes": 6024
+  },
+  {
+    "id": "foret-roof-fill",
+    "name": "Forest roof plate",
+    "kind": "roof",
+    "theme": "foret",
+    "themeLabel": "Forest",
+    "themeColor": "#79b96b",
+    "tags": [
+      "foret",
+      "tilable",
+      "roof"
+    ],
+    "description": "Mossy forest ruin kit with bark pillars, leaf cover and amber details. Repeating 2\u00d72 roof plate used to cover houses and halls.",
+    "glb": "3d/procedural/foret/glb/foret-roof-fill.glb",
+    "bytes": 7520
   },
   {
     "id": "foret-stairs",
@@ -685,7 +749,7 @@
     ],
     "description": "Mossy forest ruin kit with bark pillars, leaf cover and amber details. Four-step stair module for entrances and raised areas.",
     "glb": "3d/procedural/foret/glb/foret-stairs.glb",
-    "bytes": 14080
+    "bytes": 10468
   },
   {
     "id": "foret-altar",
@@ -701,7 +765,7 @@
     ],
     "description": "Mossy forest ruin kit with bark pillars, leaf cover and amber details. Boss/treasure room focal prop with crystal and ember crown.",
     "glb": "3d/procedural/foret/glb/foret-altar.glb",
-    "bytes": 11392
+    "bytes": 9360
   },
   {
     "id": "village-floor",
@@ -717,7 +781,7 @@
     ],
     "description": "Timber-and-plaster village kit with terracotta roofs and cobbled floors. A 2\u00d72 modular floor tile.",
     "glb": "3d/procedural/village/glb/village-floor.glb",
-    "bytes": 7208
+    "bytes": 5216
   },
   {
     "id": "village-floor-ornate",
@@ -733,7 +797,7 @@
     ],
     "description": "Timber-and-plaster village kit with terracotta roofs and cobbled floors. Decorated floor tile with inset trim and a colored center.",
     "glb": "3d/procedural/village/glb/village-floor-ornate.glb",
-    "bytes": 11776
+    "bytes": 8676
   },
   {
     "id": "village-wall",
@@ -749,7 +813,7 @@
     ],
     "description": "Timber-and-plaster village kit with terracotta roofs and cobbled floors. Straight 2-unit wall segment with capstone and inset details.",
     "glb": "3d/procedural/village/glb/village-wall.glb",
-    "bytes": 15352
+    "bytes": 13280
   },
   {
     "id": "village-wall-corner",
@@ -765,7 +829,7 @@
     ],
     "description": "Timber-and-plaster village kit with terracotta roofs and cobbled floors. L-shaped corner module replacing two meeting wall segments.",
     "glb": "3d/procedural/village/glb/village-wall-corner.glb",
-    "bytes": 19980
+    "bytes": 18420
   },
   {
     "id": "village-door",
@@ -781,7 +845,7 @@
     ],
     "description": "Timber-and-plaster village kit with terracotta roofs and cobbled floors. Open doorway with lintel and accent trim.",
     "glb": "3d/procedural/village/glb/village-door.glb",
-    "bytes": 12928
+    "bytes": 10328
   },
   {
     "id": "village-pillar",
@@ -797,7 +861,7 @@
     ],
     "description": "Timber-and-plaster village kit with terracotta roofs and cobbled floors. Full vertical support with base, shaft and capital.",
     "glb": "3d/procedural/village/glb/village-pillar.glb",
-    "bytes": 14052
+    "bytes": 11476
   },
   {
     "id": "village-pillar-broken",
@@ -813,7 +877,7 @@
     ],
     "description": "Timber-and-plaster village kit with terracotta roofs and cobbled floors. Ruined support variant with rubble.",
     "glb": "3d/procedural/village/glb/village-pillar-broken.glb",
-    "bytes": 11060
+    "bytes": 7420
   },
   {
     "id": "village-roof-edge",
@@ -829,7 +893,7 @@
     ],
     "description": "Timber-and-plaster village kit with terracotta roofs and cobbled floors. Straight sloped roof edge sized for a 2-unit wall segment.",
     "glb": "3d/procedural/village/glb/village-roof-edge.glb",
-    "bytes": 8176
+    "bytes": 5020
   },
   {
     "id": "village-roof-corner",
@@ -845,7 +909,23 @@
     ],
     "description": "Timber-and-plaster village kit with terracotta roofs and cobbled floors. Pyramidal corner cap joining two roof edges.",
     "glb": "3d/procedural/village/glb/village-roof-corner.glb",
-    "bytes": 9168
+    "bytes": 6012
+  },
+  {
+    "id": "village-roof-fill",
+    "name": "Village roof plate",
+    "kind": "roof",
+    "theme": "village",
+    "themeLabel": "Village",
+    "themeColor": "#d69b64",
+    "tags": [
+      "village",
+      "tilable",
+      "roof"
+    ],
+    "description": "Timber-and-plaster village kit with terracotta roofs and cobbled floors. Repeating 2\u00d72 roof plate used to cover houses and halls.",
+    "glb": "3d/procedural/village/glb/village-roof-fill.glb",
+    "bytes": 7508
   },
   {
     "id": "village-stairs",
@@ -861,7 +941,7 @@
     ],
     "description": "Timber-and-plaster village kit with terracotta roofs and cobbled floors. Four-step stair module for entrances and raised areas.",
     "glb": "3d/procedural/village/glb/village-stairs.glb",
-    "bytes": 14108
+    "bytes": 10488
   },
   {
     "id": "village-altar",
@@ -877,6 +957,6 @@
     ],
     "description": "Timber-and-plaster village kit with terracotta roofs and cobbled floors. Boss/treasure room focal prop with crystal and ember crown.",
     "glb": "3d/procedural/village/glb/village-altar.glb",
-    "bytes": 11420
+    "bytes": 9388
   }
 ]

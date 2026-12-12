@@ -362,9 +362,11 @@ plus a **Download .glb** button (built from the embedded GLB, so it also works o
 The **3D procédurale** tab (`#/proc3d`) contains modular kits designed to be assembled by
 generation algorithms. Five themed tilesets are included on the same 2-unit grid —
 **temple**, **castle**, **cave**, **forest** and **village** — each with straight walls,
-corners, floor and ornate floor tiles, roof edges/corners, doors, pillars, broken pillars,
-stairs and altars. The main view has one assembled dungeon card per theme; opening a card
-shows the generated scene and the complete list of kit pieces inside the drawer.
+corners, floor and ornate floor tiles, roof edges/corners/fill plates, doors, pillars,
+broken pillars, stairs and altars. The main view has one assembled card per theme; opening
+a card shows the generated scene and the complete list of kit pieces inside the drawer.
+Temple and castle assemble graph dungeons, while cave, forest and village assemble organic
+biome-style maps rather than room-and-corridor dungeons.
 
 `tools/build_temple_tiles.py` writes the GLB modules directly (no Blender dependency) and
 `tools/build.mjs` embeds them in `web/data/temple3d.js` as `window.TEMPLE3D_MANIFEST`.
@@ -374,13 +376,16 @@ python3 tools/build_temple_tiles.py
 node tools/build.mjs
 ```
 
-Each theme card reuses `ALGO.dungeonGenerate` (`web/js/algos/dungeon.js`) and converts
+Temple and castle cards reuse `ALGO.dungeonGenerate` (`web/js/algos/dungeon.js`) and convert
 the generated grid into GLB placements: floor modules on carved cells, wall modules on floor/void
 boundaries, corner and roof modules on room outlines, door frames at corridor crossings, plus
-pillars, stairs and altars in special rooms. Clean rectangular corners replace the two meeting
-straight segments with the L-shaped corner module, while roof strips remain continuous and hip
-caps cover the turns. **Random** rolls a new seed; sliders control room count, corridor width,
-pillar density, roof edges and ornate floors. Ornate slabs stay inside room interiors,
+pillars, stairs and altars in special rooms. Cave uses cellular noise plus random walkers for an
+organic cave network; forest downsamples the existing seeded forest biome generator; village
+reuses the village tilemap generator, stamping house walls, doors and repeating `roof-fill`
+plates directly onto a terrain map. Terrain tints turn each floor module into grass, paths,
+water, dirt, farms, snow, cave floor or rock while preserving the same modular GLB kit.
+**Random** rolls a new seed; sliders control room/landmark count, corridor/path width,
+pillar/tree/rock density, roof edges and ornate accents. Ornate slabs stay inside room interiors,
 clear of walls, doors and pillars; pillars also keep one tile of clearance around doorways.
 
 Agent-facing API:
@@ -392,7 +397,7 @@ const model = Proc3DLab.composeModels(scene.placements); // renderable by GLB.re
 const data = Proc3DLab.serialize(scene);                 // grid + world-space placements
 ```
 
-Each placement is `{ asset, position: [x,y,z], rotationY, role }`; asset ids are prefixed by
+Each placement is `{ asset, position: [x,y,z], rotationY, role, tint? }`; asset ids are prefixed by
 theme (`temple-floor`, `chateau-wall`, `grotte-door`, `foret-pillar`, `village-roof-edge`, …).
 Assets are downloadable GLBs and
 can also be instanced in three.js, Unity, Godot or Unreal.

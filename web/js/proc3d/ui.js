@@ -42,6 +42,20 @@
     return themes.filter(function (t) { return t.id === id; })[0] || themes[0] || { id: id, label: id, color: '#e7c37d', tiles: [] };
   }
 
+  function themeKind(meta) {
+    if (meta.id === 'village') return 'map';
+    if (meta.id === 'foret' || meta.id === 'grotte') return 'biome';
+    return 'dungeon';
+  }
+
+  function themeTitle(meta) {
+    return meta.label + ' ' + themeKind(meta);
+  }
+
+  function themeSubtitle(meta) {
+    return themeKind(meta) === 'dungeon' ? 'graph dungeon → modular GLB assembly' : 'procedural biome map → modular GLB assembly';
+  }
+
   function themeTiles(id) {
     return themeMeta(id).tiles || window.Proc3DLab.tiles().filter(function (tile) { return tile.theme === id; });
   }
@@ -92,7 +106,7 @@
     cardCanvas.height = 270;
     window.GLB.render(cardCanvas, model, { yaw: -0.72, pitch: 1.02, dist: fit(model) * 1.03, shadow: false });
     var stats = cardStats[themeId];
-    if (stats) stats.textContent = sc.stats.rooms + ' rooms · ' + sc.stats.floorCells + ' floor tiles · ' + sc.stats.modules + ' modules';
+    if (stats) stats.textContent = sc.stats.rooms + ' ' + (sc.stats.spaceLabel || 'rooms') + ' · ' + sc.stats.floorCells + ' floor tiles · ' + sc.stats.modules + ' modules';
   }
 
   function drawAllCards() {
@@ -108,8 +122,8 @@
     art.innerHTML =
       '<div class="card__stage proc3d-hero-stage"><canvas width="480" height="270" aria-hidden="true"></canvas>' +
       '<div class="card__badges"><span class="badge badge--cat" style="--c:' + esc(color) + '"><i class="dot" style="--c:' + esc(color) + '"></i>' + esc(String(theme.label || theme.id).toUpperCase()) + '</span><span class="badge badge--dur">RANDOM</span></div></div>' +
-      '<div class="card__body"><h3 class="card__name">' + esc(theme.label) + ' dungeon</h3><p class="card__id">graph dungeon → modular GLB assembly</p>' +
-      '<p class="card__tags"><span>top-down 3D</span><span>rooms</span><span>corridors</span></p>' +
+      '<div class="card__body"><h3 class="card__name">' + esc(themeTitle(theme)) + '</h3><p class="card__id">' + esc(themeSubtitle(theme)) + '</p>' +
+      '<p class="card__tags"><span>top-down 3D</span><span>' + esc(themeKind(theme)) + '</span><span>seeded</span></p>' +
       '<p class="mono dim proc3d-card-stats">—</p>' +
       '<div class="world-card-actions"><button class="btn btn--sm proc3d-card-random" type="button">Random</button><button class="btn btn--sm proc3d-card-open" type="button">Open composer</button></div></div>';
     cardCanvases[theme.id] = art.querySelector('canvas');
@@ -172,13 +186,13 @@
     el('pc3-name').textContent = title;
     el('pc3-desc').textContent = desc || '';
     el('pc3-label').textContent = label;
-    el('pc3-id').textContent = state.mode === 'tile' && state.tile ? state.tile.id : currentTheme + '-dungeon';
+    el('pc3-id').textContent = state.mode === 'tile' && state.tile ? state.tile.id : currentTheme + '-' + themeKind(themeMeta());
     el('pc3-tags').innerHTML = (tags || []).map(function (tag) { return '<span>' + esc(tag) + '</span>'; }).join('');
   }
 
   function updateGeneratorPanels() {
     if (!scene) return;
-    el('pc3-stats').textContent = 'seed ' + scene.seed + ' · ' + scene.stats.rooms + ' rooms · ' + scene.stats.floorCells + ' floor cells · ' + scene.stats.modules + ' placed modules';
+    el('pc3-stats').textContent = 'seed ' + scene.seed + ' · ' + scene.stats.rooms + ' ' + (scene.stats.spaceLabel || 'rooms') + ' · ' + scene.stats.floorCells + ' floor cells · ' + scene.stats.modules + ' placed modules';
     el('pc3-seed-input').value = String(scene.seed);
     var data = window.Proc3DLab.serialize(scene);
     el('pc3-json').textContent = JSON.stringify(data, null, 2);
@@ -234,7 +248,7 @@
     state.dist = fit(sceneModel) * 1.02;
     state.auto = false;
     var meta = themeMeta();
-    setDrawerCommon(meta.label + ' dungeon', 'A graph-generated dungeon assembled from the modular ' + meta.label.toLowerCase() + ' GLB kit. The complete kit pieces are visible below and can be inspected individually.', ['procedural', 'top-down 3D', 'seeded', 'tilable'], 'PROCEDURAL 3D · ' + String(meta.label).toUpperCase());
+    setDrawerCommon(themeTitle(meta), 'A seed-generated ' + themeKind(meta) + ' assembled from the modular ' + meta.label.toLowerCase() + ' GLB kit. The complete kit pieces are visible below and can be inspected individually.', ['procedural', 'top-down 3D', 'seeded', 'tilable'], 'PROCEDURAL 3D · ' + String(meta.label).toUpperCase());
     el('pc3-generator-controls').hidden = false;
     el('pc3-download-glb').hidden = true;
     buildPieces(currentTheme);
