@@ -296,11 +296,6 @@
       }
     }
 
-    ctx.strokeStyle = t.color;
-    ctx.globalAlpha = 0.22;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(ox - 2, oy - 2, map.cols * S + 4, map.rows * S + 4);
-    ctx.globalAlpha = 1;
     drawSpecials(ctx, map, ox, oy, S);
     ctx.restore();
   }
