@@ -381,7 +381,7 @@ the generated grid into GLB placements: floor modules on carved cells, wall modu
 boundaries, corner and roof modules on room outlines, door frames at corridor crossings, plus
 pillars, stairs and altars in special rooms. Cave uses cellular noise plus random walkers for an
 organic cave network, then caps enclosed non-walkable rock masses with continuous `roof-fill`
-plates while exterior rock falls away into void; forest downsamples the existing seeded forest biome
+plates so the full map stays filled with rock; forest downsamples the existing seeded forest biome
 generator, then converts dense vegetation into large closed canopy masses instead of individual trees.
 Terrain tints turn each floor module into grass, paths,
 water, dirt, farms, snow, cave floor or rock while preserving the same modular GLB kit.

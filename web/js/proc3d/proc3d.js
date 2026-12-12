@@ -162,48 +162,8 @@
         y = Math.max(2, Math.min(rows - 3, y));
       }
     }
-    // Separate shell rock from the outside void. Rock fully enclosed by the cave
-    // network is capped; exterior rock more than one cell away from open floor is
-    // omitted, giving the map the irregular black silhouette of classic cave maps.
-    var nearOpen = [];
-    var exterior = [];
-    var qi, qx, qy;
-    for (y = 0; y < rows; y++) {
-      nearOpen.push([]);
-      exterior.push([]);
-      for (x = 0; x < cols; x++) {
-        nearOpen[y].push(false);
-        exterior[y].push(false);
-      }
-    }
-    for (y = 0; y < rows; y++) {
-      for (x = 0; x < cols; x++) {
-        if (grid[y][x]) continue;
-        for (yy = -1; yy <= 1; yy++) {
-          for (xx = -1; xx <= 1; xx++) {
-            var ax = x + xx, ay = y + yy;
-            if (ax >= 0 && ay >= 0 && ax < cols && ay < rows && grid[ay][ax]) nearOpen[y][x] = true;
-          }
-        }
-      }
-    }
-    var queue = [];
-    function pushRock(x, y) {
-      if (x < 0 || y < 0 || x >= cols || y >= rows || grid[y][x] || exterior[y][x]) return;
-      exterior[y][x] = true;
-      queue.push([x, y]);
-    }
-    for (x = 0; x < cols; x++) { pushRock(x, 0); pushRock(x, rows - 1); }
-    for (y = 0; y < rows; y++) { pushRock(0, y); pushRock(cols - 1, y); }
-    for (qi = 0; qi < queue.length; qi++) {
-      qx = queue[qi][0]; qy = queue[qi][1];
-      pushRock(qx + 1, qy); pushRock(qx - 1, qy); pushRock(qx, qy + 1); pushRock(qx, qy - 1);
-    }
-    var terrain = grid.map(function (row, ty) {
-      return row.map(function (v, tx) {
-        if (v) return 'caveFloor';
-        return exterior[ty][tx] && !nearOpen[ty][tx] ? 'rockVoid' : 'rock';
-      });
+    var terrain = grid.map(function (row) {
+      return row.map(function (v) { return v ? 'caveFloor' : 'rock'; });
     });
     return {
       kind: 'cave-biome', cols: cols, rows: rows, grid: grid, terrain: terrain,
@@ -339,7 +299,7 @@
     if (type === 'clay') return [145, 105, 82];
     if (type === 'sand') return [225, 198, 130];
     if (type === 'snow') return [232, 244, 248];
-    if (type === 'rock' || type === 'rockVoid') return [42, 48, 45];
+    if (type === 'rock') return [42, 48, 45];
     if (type === 'caveFloor') return [178, 188, 178];
     if (theme === 'foret') return [92, 190, 95];
     return [150, 155, 150];
@@ -595,9 +555,9 @@
         if (open) {
           var crystalFloor = (hash2(x, y, seed + 53) % 100) < p.ornate * 0.22;
           emit(crystalFloor ? A('floor-ornate') : A('floor'), c.x, c.z, 0, 0, { cell: [x, y], role: 'floor', tint: terrainTint(type, theme) });
-        } else if (type !== 'rockVoid') {
+        } else {
           // Solid cave rock is not a walkable outdoor tile: close each enclosed
-          // mass with a continuous rocky roof plate, while exterior void stays empty.
+          // mass with a continuous rocky roof plate, keeping the full map filled.
           emit(A('roof-fill'), c.x, c.z, (hash2(x, y, seed + 61) % 4) * Math.PI / 2, 1.43, { cell: [x, y], role: 'roof' });
         }
       }
