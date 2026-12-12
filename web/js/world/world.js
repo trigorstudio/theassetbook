@@ -397,11 +397,6 @@
         ctx.setLineDash([4, 3]);
         ctx.strokeRect(ox + dungeon.x * scale - 2, oy + dungeon.y * scale - 2, dungeon.width * scale + 4, dungeon.height * scale + 4);
         ctx.restore();
-        (dungeon.specials || []).forEach(function (sp) {
-          var color = sp.type === 'boss' ? '#ef5b51' : sp.type === 'treasure' ? '#f3c852' : '#71dc91';
-          var letter = sp.type === 'boss' ? 'B' : sp.type === 'treasure' ? 'T' : 'E';
-          drawMarker(ctx, ox + (sp.x + 0.5) * scale, oy + (sp.y + 0.5) * scale, color, letter);
-        });
       } else {
         drawMarker(ctx, ox + (dungeon.x + 0.5) * scale, oy + (dungeon.y + 0.5) * scale, '#b989ff', 'D');
       }
