@@ -234,6 +234,82 @@
       tone(329.63, 1.7, 'sine', 0.045, { attack: 0.5, wet: 0.85 });
       tone(440, 1.4, 'triangle', 0.025, { attack: 0.55, wet: 0.8 });
       noiseHit(1.5, 'lowpass', 600, 240, 0.05, { attack: 0.5, wet: 0.5 });
+    },
+
+    'ui-click': function () {
+      tone(920, 0.055, 'triangle', 0.12, { f1: 720, attack: 0.001 });
+      noiseHit(0.025, 'highpass', 2800, 1800, 0.045, { attack: 0.001 });
+    },
+
+    'ui-hover': function () {
+      tone(620, 0.045, 'sine', 0.045, { f1: 760, attack: 0.002 });
+    },
+
+    'ui-confirm': function () {
+      tone(660, 0.09, 'triangle', 0.11, { attack: 0.003 });
+      tone(990, 0.13, 'triangle', 0.1, { delay: 0.07, attack: 0.004, wet: 0.2 });
+    },
+
+    'ui-cancel': function () {
+      tone(520, 0.08, 'triangle', 0.09, { f1: 410, attack: 0.003 });
+      tone(330, 0.11, 'sine', 0.07, { delay: 0.06, attack: 0.004 });
+    },
+
+    'ui-error': function () {
+      tone(190, 0.16, 'square', 0.09, { attack: 0.003 });
+      tone(150, 0.18, 'square', 0.075, { delay: 0.12, attack: 0.003 });
+      noiseHit(0.08, 'bandpass', 420, 260, 0.06, { q: 3, attack: 0.002 });
+    },
+
+    'ui-success': function () {
+      melody([523.25, 659.25, 783.99], 0.075, 0.08, 'triangle', { wet: 0.35 });
+      tone(1046.5, 0.22, 'sine', 0.04, { delay: 0.2, attack: 0.006, wet: 0.5 });
+    },
+
+    'ui-open': function () {
+      noiseHit(0.12, 'bandpass', 900, 1700, 0.09, { q: 1.2, attack: 0.01, wet: 0.2 });
+      tone(440, 0.13, 'sine', 0.055, { f1: 680, attack: 0.012, wet: 0.25 });
+    },
+
+    'ui-close': function () {
+      noiseHit(0.1, 'bandpass', 1500, 760, 0.075, { q: 1.2, attack: 0.006, wet: 0.15 });
+      tone(620, 0.11, 'sine', 0.045, { f1: 390, attack: 0.006 });
+    },
+
+    'ui-tab': function () {
+      tone(760, 0.045, 'triangle', 0.075, { attack: 0.001 });
+      tone(1010, 0.06, 'sine', 0.045, { delay: 0.025, attack: 0.002 });
+    },
+
+    'ui-equip': function () {
+      noiseHit(0.08, 'highpass', 2200, 1200, 0.09, { attack: 0.002 });
+      tone(420, 0.11, 'triangle', 0.08, { f1: 300, attack: 0.004 });
+      tone(840, 0.08, 'sine', 0.035, { delay: 0.06, attack: 0.003 });
+    },
+
+    'ui-pickup': function () {
+      tone(720, 0.07, 'triangle', 0.075, { f1: 980, attack: 0.002 });
+      tone(1440, 0.08, 'sine', 0.04, { delay: 0.045, attack: 0.002, wet: 0.25 });
+    },
+
+    'ui-drop': function () {
+      tone(520, 0.08, 'triangle', 0.07, { f1: 290, attack: 0.002 });
+      noiseHit(0.06, 'lowpass', 900, 260, 0.055, { delay: 0.04, attack: 0.002 });
+    },
+
+    'ui-coin': function () {
+      tone(1320, 0.08, 'square', 0.045, { attack: 0.001 });
+      tone(1760, 0.12, 'square', 0.035, { delay: 0.055, attack: 0.001, wet: 0.2 });
+    },
+
+    'ui-levelup': function () {
+      melody([392, 523.25, 659.25, 783.99, 1046.5], 0.085, 0.085, 'triangle', { wet: 0.55 });
+      noiseHit(0.45, 'highpass', 3600, 5200, 0.035, { delay: 0.24, attack: 0.05, wet: 0.6 });
+    },
+
+    'ui-notification': function () {
+      tone(880, 0.11, 'sine', 0.07, { attack: 0.006, wet: 0.35 });
+      tone(1174.66, 0.16, 'sine', 0.055, { delay: 0.09, attack: 0.008, wet: 0.45 });
     }
   };
 
@@ -248,6 +324,11 @@
     unlock: function () { ensure(); },
     setMuted: function (v) { muted = !!v; },
     isMuted: function () { return muted; },
+    setVolume: function (v) {
+      ensure();
+      if (master) master.gain.value = Math.max(0, Math.min(1, Number(v)));
+    },
+    volume: function () { return master ? master.gain.value : 0.32; },
     types: Object.keys(bank)
   };
 })(typeof window !== 'undefined' ? window : this);

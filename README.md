@@ -42,7 +42,7 @@ runs from `file://` as long as the folder layout is preserved.
   icon exports the arrangement as `assetbook-levels.json`.
 - Live canvas previews driven by a single rAF; only visible cards animate.
 - Tabs: **2D effects**, **Transitions**, **Particles**, **Level design**, **Voxels & sprites**, **3D props**,
-  **Algorithms**, **Noise**, **Full World**, **3D procédurale**, **Shaders**, **Icons** and **Mobs** (10 enemies + 10 bosses).
+  **Algorithms**, **Noise**, **Sounds**, **Full World**, **3D procédurale**, **Shaders**, **Icons** and **Mobs** (10 enemies + 10 bosses).
 - Detail drawer: speed, two-colour palette, background, loop, hit count, spread, damage text,
   SFX toggle, integration snippet, deep link `#/fx/<id>`. Status effects add a Full / Start / Loop /
   End preview picker.
@@ -63,6 +63,7 @@ web/js/dungeons/            # themed 2D dungeon tilemaps, built on the dungeon g
 web/js/biomes/              # full-map biome generation: Perlin terrain, Voronoi zones, connected POIs
 web/js/algos/              # algorithm playground (noise, maze, dungeon, WFC)
 web/js/noise/               # seeded noise field library: Perlin, Simplex, fBm, Voronoi and UI
+web/js/sounds/              # sound library UI: attack-effect and UX WebAudio cards
 web/js/world/               # global multi-biome world generator: noise climate regions + dungeon/village modes
 web/js/villages/            # seeded village/town tilemaps used as world entrances or open-world stamps
 web/                       # the gallery (static, no framework)
@@ -586,9 +587,15 @@ drawer with a plains backdrop, **← / →** navigation (buttons and arrow keys)
 
 ## Sounds
 
-`web/js/sfx.js` synthesizes one-shots with WebAudio (oscillator chords, melodies, filtered noise and a generated reverb), so there are
-no audio files to ship. The gallery's "♪ Son" toggle is off by default. To mute everywhere:
-`EffectLabSFX.setMuted(true)`.
+The **Sounds** tab (`#/sounds`) exposes the procedural WebAudio bank as browsable cards:
+12 attack layers matching the 2D effect `sfx` types (`slash`, `impact`, `weapon`, `fire`, `ice`,
+`thunder`, `holy`, `heal`, `dark`, `nature`, `utility`, `ambient`) plus 15 UX/interface cues
+(`ui-click`, `ui-confirm`, `ui-error`, `ui-open`, `ui-equip`, `ui-coin`, `ui-levelup`, …).
+
+`web/js/sfx.js` synthesizes one-shots with oscillators, melodies, filtered noise and generated
+reverb, so there are no audio files to ship. Use `EffectLabSFX.play(type)` in a game,
+`EffectLabSFX.setVolume(0…1)` for master volume and `EffectLabSFX.setMuted(true)` to mute
+everywhere. The gallery's per-effect SFX toggle remains off by default.
 
 ## Deploy
 

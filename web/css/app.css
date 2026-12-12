@@ -1727,3 +1727,115 @@ body.view-proc3d .modeswitch { display: none !important; }
   background: transparent;
 }
 .proc3d-hero .proc3d-card-stats { margin: 0; }
+
+/* Sounds library */
+.sounds-bar {
+  align-items: center;
+  gap: 18px;
+}
+.sounds-master {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+.sounds-volume-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font: 11px/1 var(--mono, monospace);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+.sounds-volume-label b {
+  color: var(--text);
+  min-width: 34px;
+  text-align: right;
+}
+#sounds-volume {
+  width: 110px;
+  accent-color: #f7df5e;
+}
+.sounds-sections {
+  display: grid;
+  gap: 28px;
+}
+.sound-section__title {
+  margin: 0 0 12px;
+  color: var(--text);
+  font-size: 18px;
+  letter-spacing: -.01em;
+}
+.sound-card .card__stage {
+  aspect-ratio: 32 / 13;
+}
+.sound-stage {
+  position: relative;
+}
+.sound-stage canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.sound-play {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: #09101c;
+  background: rgba(255,255,255,.88);
+  box-shadow: 0 8px 24px rgba(0,0,0,.28);
+  cursor: pointer;
+  transition: transform .16s ease, background .16s ease;
+}
+.sound-card:hover .sound-play,
+.sound-card:focus-visible .sound-play {
+  transform: scale(1.08);
+  background: #f7df5e;
+}
+.sound-card.is-playing .sound-play {
+  background: #8fe3a7;
+  animation: soundPulse .46s ease-in-out infinite alternate;
+}
+.sound-card.is-playing .sound-stage canvas {
+  animation: soundWaveGlow .46s ease-in-out infinite alternate;
+}
+.sound-desc {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.sound-usage {
+  margin: 8px 0 0;
+  color: rgba(222,230,242,.58);
+  font-size: 10px;
+  line-height: 1.4;
+}
+.sound-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 11px;
+}
+@keyframes soundPulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.13); }
+}
+@keyframes soundWaveGlow {
+  from { filter: brightness(1); }
+  to { filter: brightness(1.35) saturate(1.2); }
+}
+body.view-sounds .resultbar,
+body.view-sounds #grid,
+body.view-sounds #empty,
+body.view-sounds .search,
+body.view-sounds .leveler,
+body.view-sounds #motion,
+body.view-sounds .modeswitch { display: none !important; }
