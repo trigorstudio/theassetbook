@@ -112,6 +112,48 @@
     };
   }
 
+  function organicCorners(layout) {
+    var skip = {};
+    var placements = [];
+    var candidates = [];
+    var keyUse = {};
+    for (var gy = 0; gy <= layout.rows; gy++) {
+      for (var gx = 0; gx <= layout.cols; gx++) {
+        var nw = isFloor(layout, gx - 1, gy - 1);
+        var ne = isFloor(layout, gx, gy - 1);
+        var se = isFloor(layout, gx, gy);
+        var sw = isFloor(layout, gx - 1, gy);
+        var openCount = (nw ? 1 : 0) + (ne ? 1 : 0) + (se ? 1 : 0) + (sw ? 1 : 0);
+        if (openCount !== 1 && openCount !== 3) continue;
+        var corner = null;
+        if (openCount === 1) {
+          // Convex tip of the walkable space.
+          if (se) corner = { gx: gx, gy: gy, rot: 0, keys: ['n' + gx + ',' + gy, 'w' + gx + ',' + gy] };
+          else if (sw) corner = { gx: gx, gy: gy, rot: Math.PI / 2, keys: ['n' + (gx - 1) + ',' + gy, 'e' + (gx - 1) + ',' + gy] };
+          else if (nw) corner = { gx: gx, gy: gy, rot: Math.PI, keys: ['s' + (gx - 1) + ',' + (gy - 1), 'e' + (gx - 1) + ',' + (gy - 1)] };
+          else if (ne) corner = { gx: gx, gy: gy, rot: -Math.PI / 2, keys: ['s' + gx + ',' + (gy - 1), 'w' + gx + ',' + (gy - 1)] };
+        } else {
+          // Convex corner of the solid canopy/rock mass: the two wall strips are
+          // owned by the two walkable cells touching that solid quadrant.
+          if (!nw) corner = { gx: gx, gy: gy, rot: Math.PI, keys: ['n' + (gx - 1) + ',' + gy, 'w' + gx + ',' + (gy - 1)] };
+          else if (!ne) corner = { gx: gx, gy: gy, rot: -Math.PI / 2, keys: ['n' + gx + ',' + gy, 'e' + (gx - 1) + ',' + (gy - 1)] };
+          else if (!se) corner = { gx: gx, gy: gy, rot: 0, keys: ['s' + gx + ',' + (gy - 1), 'e' + (gx - 1) + ',' + gy] };
+          else if (!sw) corner = { gx: gx, gy: gy, rot: Math.PI / 2, keys: ['s' + (gx - 1) + ',' + (gy - 1), 'w' + gx + ',' + gy] };
+        }
+        candidates.push(corner);
+        corner.keys.forEach(function (key) { keyUse[key] = (keyUse[key] || 0) + 1; });
+      }
+    }
+    // In a staircase corner two vertices can share the same short wall strip.
+    // Leave those strips straight instead of overlapping two full L modules.
+    candidates.forEach(function (corner) {
+      if (corner.keys.some(function (key) { return keyUse[key] > 1; })) return;
+      corner.keys.forEach(function (key) { skip[key] = 1; });
+      placements.push(corner);
+    });
+    return { skip: skip, placements: placements };
+  }
+
   function isBiomeTheme(theme) {
     return theme === 'grotte' || theme === 'foret';
   }
@@ -518,20 +560,21 @@
           emit(accent ? A('floor-ornate') : A('floor'), c.x, c.z, 0, 0, { cell: [x, y], role: 'floor', tint: tint });
         }
       }
+      var forestCorners = organicCorners(layout);
       for (y = 0; y < layout.rows; y++) {
         for (x = 0; x < layout.cols; x++) {
           if (!isFloor(layout, x, y)) continue;
           type = layout.terrain[y][x];
           c = cellCenter(layout, x, y);
           var edges = [
-            { dx: 0, dy: -1, ox: 0, oz: -TILE / 2, rot: 0, salt: 112 },
-            { dx: 0, dy: 1, ox: 0, oz: TILE / 2, rot: 0, salt: 122 },
-            { dx: -1, dy: 0, ox: -TILE / 2, oz: 0, rot: Math.PI / 2, salt: 132 },
-            { dx: 1, dy: 0, ox: TILE / 2, oz: 0, rot: Math.PI / 2, salt: 142 }
+            { dx: 0, dy: -1, ox: 0, oz: -TILE / 2, rot: 0, salt: 112, side: 'n' },
+            { dx: 0, dy: 1, ox: 0, oz: TILE / 2, rot: 0, salt: 122, side: 's' },
+            { dx: -1, dy: 0, ox: -TILE / 2, oz: 0, rot: Math.PI / 2, salt: 132, side: 'w' },
+            { dx: 1, dy: 0, ox: TILE / 2, oz: 0, rot: Math.PI / 2, salt: 142, side: 'e' }
           ];
           edges.forEach(function (edge) {
             if (isFloor(layout, x + edge.dx, y + edge.dy)) return;
-            emit(A('wall'), c.x + edge.ox, c.z + edge.oz, edge.rot, 0, { cell: [x, y], role: 'canopy-wall', tint: [82, 128, 68] });
+            if (!forestCorners.skip[edge.side + x + ',' + y]) emit(A('wall'), c.x + edge.ox, c.z + edge.oz, edge.rot, 0, { cell: [x, y], role: 'canopy-wall', tint: [82, 128, 68] });
             if ((hash2(x, y, seed + edge.salt) % 100) < p.roof) emit(A('roof-edge'), c.x + edge.ox, c.z + edge.oz, edge.rot, 1.43, { cell: [x, y], role: 'canopy-edge' });
           });
           h = hash2(x, y, seed + 91) % 100;
@@ -542,6 +585,11 @@
           }
         }
       }
+      forestCorners.placements.forEach(function (corner) {
+        var gp = gridPoint(layout, corner.gx, corner.gy);
+        emit(A('wall-corner'), gp.x, gp.z, corner.rot, 0, { role: 'canopy-corner', tint: [82, 128, 68] });
+        if (p.roof > 20) emit(A('roof-corner'), gp.x, gp.z, corner.rot, 1.43, { role: 'canopy-corner-roof' });
+      });
       return true;
     }
 
@@ -562,19 +610,20 @@
         }
       }
     }
+    var caveCorners = organicCorners(layout);
     for (y = 0; y < layout.rows; y++) {
       for (x = 0; x < layout.cols; x++) {
         if (!isFloor(layout, x, y)) continue;
         c = cellCenter(layout, x, y);
         var boundaries = [
-          { dx: 0, dy: -1, ox: 0, oz: -TILE / 2, rot: 0, salt: 12 },
-          { dx: 0, dy: 1, ox: 0, oz: TILE / 2, rot: 0, salt: 22 },
-          { dx: -1, dy: 0, ox: -TILE / 2, oz: 0, rot: Math.PI / 2, salt: 32 },
-          { dx: 1, dy: 0, ox: TILE / 2, oz: 0, rot: Math.PI / 2, salt: 42 }
+          { dx: 0, dy: -1, ox: 0, oz: -TILE / 2, rot: 0, salt: 12, side: 'n' },
+          { dx: 0, dy: 1, ox: 0, oz: TILE / 2, rot: 0, salt: 22, side: 's' },
+          { dx: -1, dy: 0, ox: -TILE / 2, oz: 0, rot: Math.PI / 2, salt: 32, side: 'w' },
+          { dx: 1, dy: 0, ox: TILE / 2, oz: 0, rot: Math.PI / 2, salt: 42, side: 'e' }
         ];
         boundaries.forEach(function (b) {
           if (isFloor(layout, x + b.dx, y + b.dy)) return;
-          emit(A('wall'), c.x + b.ox, c.z + b.oz, b.rot, 0, { cell: [x, y], role: 'wall' });
+          if (!caveCorners.skip[b.side + x + ',' + y]) emit(A('wall'), c.x + b.ox, c.z + b.oz, b.rot, 0, { cell: [x, y], role: 'wall' });
           if ((hash2(x, y, seed + b.salt) % 100) < p.roof) emit(A('roof-edge'), c.x + b.ox, c.z + b.oz, b.rot, 1.43, { cell: [x, y], role: 'roof' });
         });
         var interior = isFloor(layout, x - 1, y) && isFloor(layout, x + 1, y) && isFloor(layout, x, y - 1) && isFloor(layout, x, y + 1);
@@ -584,6 +633,11 @@
         }
       }
     }
+    caveCorners.placements.forEach(function (corner) {
+      var gp = gridPoint(layout, corner.gx, corner.gy);
+      emit(A('wall-corner'), gp.x, gp.z, corner.rot, 0, { role: 'wall-corner' });
+      if (p.roof > 20) emit(A('roof-corner'), gp.x, gp.z, corner.rot, 1.43, { role: 'roof-corner' });
+    });
     var centerX = Math.floor(layout.cols / 2), centerY = Math.floor(layout.rows / 2);
     if (isFloor(layout, centerX, centerY)) {
       var cc = cellCenter(layout, centerX, centerY);
