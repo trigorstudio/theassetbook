@@ -152,6 +152,27 @@ void main() {
   gl_FragColor = vec4(mix(backdrop(vUv), col, inside * alpha), 1.0);
 }
 `,
+  stretchImpact: `
+uniform float uStrength;
+uniform vec3 uColor;
+void main() {
+  float cyc = mod(uTime, 1.6);
+  float flash = smoothstep(0.22, 0.0, cyc);
+  flash *= flash * uStrength;
+  float bob = sin(uTime * 2.3);
+  vec2 p = fitUv(vUv);
+  float sy = 1.0 + 0.07 * bob - flash * 0.18;
+  float sx = 1.0 - 0.06 * bob + flash * 0.10;
+  p.y = p.y / sy;
+  p.x = 0.5 + (p.x - 0.5) / sx;
+  p += vec2(sin(uTime * 92.0), cos(uTime * 77.0)) * flash * 0.006;
+  float inside = step(0.0, p.x) * step(p.x, 1.0) * step(0.0, p.y) * step(p.y, 1.0);
+  vec4 tex = texture2D(uTex, clamp(p, 0.0, 1.0));
+  float a = tex.a;
+  vec3 col = mix(tex.rgb, uColor, flash * a);
+  gl_FragColor = vec4(mix(backdrop(vUv), col, inside * a), 1.0);
+}
+`,
   breathing: `
 void main() {
   vec2 p = fitUv(vUv);
@@ -304,20 +325,6 @@ const A_HUE = function (t, p, u) {
 
 export const TYPES2D = [
   {
-    id: 'ui-grayscale', file: 'js/shaders3d/two-d.js', name: 'Grayscale', badge: 'UI EFFECT', kind: 'color',
-    tags: ['desaturate', 'grayscale', 'ui-effect'],
-    description: 'UIEffect-style desaturation on the cave troll sprite, pulsing gently.',
-    params: [{ key: 'strength', label: 'Strength', min: 0, max: 1, step: 0.01, value: 1 }],
-    create: function () { return make2D(FRAGS.grayscale, baseUniforms(), this.params, A_GRAY); }
-  },
-  {
-    id: 'ui-sepia', file: 'js/shaders3d/two-d.js', name: 'Sepia', badge: 'UI EFFECT', kind: 'color',
-    tags: ['sepia', 'tone', 'ui-effect'],
-    description: 'Warm sepia grade over the cave troll, breathing with a slow pulse.',
-    params: [{ key: 'strength', label: 'Strength', min: 0, max: 1, step: 0.01, value: 1 }],
-    create: function () { return make2D(FRAGS.sepia, baseUniforms(), this.params, A_SEPIA); }
-  },
-  {
     id: 'ui-dissolve', file: 'js/shaders3d/two-d.js', name: 'Dissolve', badge: 'UI EFFECT', kind: 'transition',
     tags: ['dissolve', 'threshold', 'burn', 'ui-effect'],
     description: 'Loop: 0% for 0.5 s, then lerps to 100% with a burning pixel edge.',
@@ -368,9 +375,9 @@ export const TYPES2D = [
     create: function () { return make2D(FRAGS.stretch, baseUniforms(), this.params); }
   },
   {
-    id: 'ui-impact', file: 'js/shaders3d/two-d.js', name: 'Impact (White)', badge: 'UI EFFECT', kind: 'hit',
-    tags: ['impact', 'flash', 'white', 'hit', 'ui-effect'],
-    description: 'Hit flash: the troll pops white, shakes and punches for a moment every 1.6 s.',
+    id: 'ui-impact', file: 'js/shaders3d/two-d.js', name: 'Impact', badge: 'UI EFFECT', kind: 'hit',
+    tags: ['impact', 'flash', 'hit', 'ui-effect'],
+    description: 'Hit flash: the troll flashes, shakes and punches for a moment every 1.6 s.',
     params: [
       { key: 'strength', label: 'Strength', min: 0, max: 1, step: 0.01, value: 1 },
       { key: 'color', label: 'Flash color', type: 'color', value: '#ffffff' }
@@ -378,25 +385,15 @@ export const TYPES2D = [
     create: function () { return make2D(FRAGS.impact, baseUniforms(), this.params); }
   },
   {
-    id: 'ui-impact-red', file: 'js/shaders3d/two-d.js', name: 'Impact (Red)', badge: 'UI EFFECT', kind: 'hit',
-    tags: ['impact', 'flash', 'red', 'damage', 'ui-effect'],
-    description: 'Damage flash: the troll blinks red with the same pop and shake, every 1.6 s.',
+    id: 'ui-stretch-impact', file: 'js/shaders3d/two-d.js', name: 'Stretch Impact', badge: 'UI EFFECT', kind: 'hit',
+    tags: ['impact', 'flash', 'stretch', 'squash', 'hit', 'ui-effect'],
+    description: 'Hit flash combined with stretch and squash: the troll squashes on impact, then wobbles back.',
     params: [
       { key: 'strength', label: 'Strength', min: 0, max: 1, step: 0.01, value: 1 },
-      { key: 'color', label: 'Flash color', type: 'color', value: '#ff2b2b' }
+      { key: 'color', label: 'Flash color', type: 'color', value: '#ffffff' }
     ],
-    create: function () { return make2D(FRAGS.impact, baseUniforms(), this.params); }
+    create: function () { return make2D(FRAGS.stretchImpact, baseUniforms(), this.params); }
   },
-  {
-    id: 'ui-hue', file: 'js/shaders3d/two-d.js', name: 'Hue / Saturation', badge: 'UI EFFECT', kind: 'color',
-    tags: ['hue', 'saturation', 'grading', 'ui-effect'],
-    description: 'Hue rotation and saturation breathing around the sprite, UIEffect style.',
-    params: [
-      { key: 'hue', label: 'Hue', min: -180, max: 180, step: 1, value: 35 },
-      { key: 'saturation', label: 'Saturation', min: 0, max: 2, step: 0.01, value: 1.25 }
-    ],
-    create: function () { return make2D(FRAGS.hue, baseUniforms(), this.params, A_HUE); }
-  }
 ];
 
 export default TYPES2D;
