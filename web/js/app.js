@@ -467,8 +467,8 @@
       if (window.PropsLab) window.PropsLab.setActive(true);
     } else if (proc3d) {
       $('#view-title').textContent = '3D procédurale';
-      $('#view-sub').textContent = 'Modular procedural 3D kits — temple walls, corners, roofs, floors, doors and pillars assembled into seeded top-down dungeons.';
-      $('#rail-note').textContent = (window.Proc3DUI ? Proc3DUI.count() : 0) + ' cards · temple kit · GLB';
+      $('#view-sub').textContent = 'Modular procedural 3D kits — temple, castle, cave, forest and village pieces assembled into seeded top-down dungeons.';
+      $('#rail-note').textContent = (window.Proc3DUI ? Proc3DUI.count() : 0) + ' themes · modular kits · GLB';
       players.forEach(function (p) { p.pause(); });
       if (window.VoxelLab) window.VoxelLab.setActive(false);
       if (window.PropsLab) window.PropsLab.setActive(false);

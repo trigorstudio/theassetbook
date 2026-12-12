@@ -4,15 +4,21 @@
 
   var el = function (id) { return document.getElementById(id); };
   var mounted = false;
-  var seed = 7311;
   var params = null;
-  var scene = null;
-  var sceneModel = null;
-  var cardCanvas = null;
   var canvas = null;
   var drawer = null;
-  var state = { mode: null, tile: null, yaw: -0.72, pitch: 1.02, dist: 8, auto: false };
   var raf = null;
+
+  var themes = [];
+  var currentTheme = 'temple';
+  var seeds = {};
+  var scenes = {};
+  var sceneModels = {};
+  var cardCanvases = {};
+  var cardStats = {};
+  var scene = null;
+  var sceneModel = null;
+  var state = { mode: null, tile: null, yaw: -0.72, pitch: 1.02, dist: 8, auto: false };
 
   function esc(str) {
     return String(str).replace(/[&<>"']/g, function (c) {
@@ -31,11 +37,44 @@
 
   function fit(model) { return model ? model.radius * 2.9 : 8; }
 
-  function makeScene() {
-    params = window.Proc3DLab.paramsIn(params || window.Proc3DLab.defaults());
-    scene = window.Proc3DLab.generate(seed, params);
-    sceneModel = window.Proc3DLab.composeModels(scene.placements);
+  function themeMeta(id) {
+    id = id || currentTheme;
+    return themes.filter(function (t) { return t.id === id; })[0] || themes[0] || { id: id, label: id, color: '#e7c37d', tiles: [] };
+  }
+
+  function themeTiles(id) {
+    return themeMeta(id).tiles || window.Proc3DLab.tiles().filter(function (tile) { return tile.theme === id; });
+  }
+
+  function initialSeed(themeId) {
+    return 7311 + themes.findIndex(function (t) { return t.id === themeId; }) * 977;
+  }
+
+  function ensureScene(themeId) {
+    themeId = themeId || currentTheme;
+    if (!seeds[themeId]) seeds[themeId] = initialSeed(themeId);
+    if (!scenes[themeId]) {
+      scenes[themeId] = window.Proc3DLab.generate(seeds[themeId], params, themeId);
+      sceneModels[themeId] = window.Proc3DLab.composeModels(scenes[themeId].placements);
+    }
+    return scenes[themeId];
+  }
+
+  function useScene(themeId) {
+    currentTheme = themeId || currentTheme;
+    scene = ensureScene(currentTheme);
+    sceneModel = sceneModels[currentTheme];
     return scene;
+  }
+
+  function invalidateAll() {
+    scenes = {};
+    sceneModels = {};
+  }
+
+  function invalidateTheme(themeId) {
+    delete scenes[themeId || currentTheme];
+    delete sceneModels[themeId || currentTheme];
   }
 
   function renderModel(target, model, yaw, pitch, dist) {
@@ -43,31 +82,49 @@
     window.GLB.render(target, model, { yaw: yaw, pitch: pitch, dist: dist || fit(model) });
   }
 
-  function drawGeneratorCard() {
+  function drawGeneratorCard(themeId) {
+    themeId = themeId || currentTheme;
+    var cardCanvas = cardCanvases[themeId];
     if (!cardCanvas) return;
+    var sc = ensureScene(themeId);
+    var model = sceneModels[themeId];
     cardCanvas.width = 480;
     cardCanvas.height = 270;
-    window.GLB.render(cardCanvas, sceneModel, { yaw: -0.72, pitch: 1.02, dist: fit(sceneModel) * 1.03, shadow: false });
-    var stats = el('pc3-card-stats');
-    if (stats && scene) stats.textContent = scene.stats.rooms + ' rooms · ' + scene.stats.floorCells + ' floor tiles · ' + scene.stats.modules + ' modules';
+    window.GLB.render(cardCanvas, model, { yaw: -0.72, pitch: 1.02, dist: fit(model) * 1.03, shadow: false });
+    var stats = cardStats[themeId];
+    if (stats) stats.textContent = sc.stats.rooms + ' rooms · ' + sc.stats.floorCells + ' floor tiles · ' + sc.stats.modules + ' modules';
   }
 
-  function tileCard(tile) {
+  function drawAllCards() {
+    themes.forEach(function (theme, index) { setTimeout(function () { drawGeneratorCard(theme.id); }, index * 120); });
+  }
+
+  function heroCard(theme) {
     var art = document.createElement('article');
-    art.className = 'card prop-card proc3d-tile-card';
+    art.className = 'card prop-card proc3d-hero';
     art.tabIndex = 0;
     art.setAttribute('role', 'button');
+    var color = theme.color || '#e7c37d';
     art.innerHTML =
-      '<div class="card__stage"><canvas width="320" height="180" aria-hidden="true"></canvas>' +
-      '<div class="card__badges"><span class="badge badge--cat" style="--c:#e7c37d"><i class="dot" style="--c:#e7c37d"></i>TEMPLE</span><span class="badge badge--dur">' + esc(tile.kind || 'module') + '</span></div></div>' +
-      '<div class="card__body"><h3 class="card__name">' + esc(tile.name) + '</h3><p class="card__id">' + esc(tile.id) + '</p>' +
-      '<p class="card__tags">' + (tile.tags || []).slice(0, 3).map(function (tag) { return '<span>' + esc(tag) + '</span>'; }).join('') + '</p></div>';
-    var c = art.querySelector('canvas');
-    var model = window.Proc3DLab.models[tile.id];
-    if (model) renderModel(c, model, -0.65, 0.36, fit(model));
-    art.addEventListener('click', function () { openTile(tile); });
+      '<div class="card__stage proc3d-hero-stage"><canvas width="480" height="270" aria-hidden="true"></canvas>' +
+      '<div class="card__badges"><span class="badge badge--cat" style="--c:' + esc(color) + '"><i class="dot" style="--c:' + esc(color) + '"></i>' + esc(String(theme.label || theme.id).toUpperCase()) + '</span><span class="badge badge--dur">RANDOM</span></div></div>' +
+      '<div class="card__body"><h3 class="card__name">' + esc(theme.label) + ' dungeon</h3><p class="card__id">graph dungeon → modular GLB assembly</p>' +
+      '<p class="card__tags"><span>top-down 3D</span><span>rooms</span><span>corridors</span></p>' +
+      '<p class="mono dim proc3d-card-stats">—</p>' +
+      '<div class="world-card-actions"><button class="btn btn--sm proc3d-card-random" type="button">Random</button><button class="btn btn--sm proc3d-card-open" type="button">Open composer</button></div></div>';
+    cardCanvases[theme.id] = art.querySelector('canvas');
+    cardStats[theme.id] = art.querySelector('.proc3d-card-stats');
+    art.addEventListener('click', function () { openGenerator(theme.id); });
     art.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openTile(tile); }
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openGenerator(theme.id); }
+    });
+    art.querySelector('.proc3d-card-random').addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      randomizeTheme(theme.id);
+    });
+    art.querySelector('.proc3d-card-open').addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      openGenerator(theme.id);
     });
     return art;
   }
@@ -76,52 +133,21 @@
     var grid = el('proc3d-grid');
     if (!grid) return;
     grid.innerHTML = '';
-
-    var hero = document.createElement('article');
-    hero.className = 'card prop-card proc3d-hero';
-    hero.tabIndex = 0;
-    hero.setAttribute('role', 'button');
-    hero.innerHTML =
-      '<div class="card__stage proc3d-hero-stage"><canvas id="pc3-card-canvas" width="480" height="270" aria-hidden="true"></canvas>' +
-      '<div class="card__badges"><span class="badge badge--cat" style="--c:#e7c37d"><i class="dot" style="--c:#e7c37d"></i>PROCEDURAL TEMPLE</span><span class="badge badge--dur">RANDOM</span></div></div>' +
-      '<div class="card__body"><h3 class="card__name">Temple dungeon</h3><p class="card__id">graph dungeon → modular GLB assembly</p>' +
-      '<p class="card__tags"><span>top-down 3D</span><span>rooms</span><span>corridors</span></p>' +
-      '<p class="mono dim" id="pc3-card-stats">—</p>' +
-      '<div class="world-card-actions"><button class="btn btn--sm" type="button" id="pc3-card-random">Random</button><button class="btn btn--sm" type="button" id="pc3-card-open">Open composer</button></div></div>';
-    grid.appendChild(hero);
-    cardCanvas = hero.querySelector('#pc3-card-canvas');
-    hero.addEventListener('click', function (ev) {
-      if (ev.target && ev.target.id === 'pc3-card-random') return;
-      openGenerator();
-    });
-    hero.querySelector('#pc3-card-random').addEventListener('click', function (ev) {
-      ev.stopPropagation();
-      randomize();
-    });
-    hero.querySelector('#pc3-card-open').addEventListener('click', function (ev) {
-      ev.stopPropagation();
-      openGenerator();
-    });
-
-    var head = document.createElement('div');
-    head.className = 'theme-head';
-    head.innerHTML = '<span class="theme-head__dot" style="--c:#e7c37d"></span><h3>Temple modules</h3><span class="theme-head__count">' + window.Proc3DLab.tiles().length + '</span><p>Tilable walls, corners, roofs, floors, doors and pillars used by the generated dungeon.</p>';
-    grid.appendChild(head);
-
-    var row = document.createElement('div');
-    row.className = 'props-row proc3d-tiles';
-    window.Proc3DLab.tiles().forEach(function (tile) { row.appendChild(tileCard(tile)); });
-    grid.appendChild(row);
-
-    drawGeneratorCard();
+    cardCanvases = {};
+    cardStats = {};
+    themes.forEach(function (theme) { grid.appendChild(heroCard(theme)); });
+    drawAllCards();
   }
 
   function updateCounts() {
-    var n = window.Proc3DLab.tiles().length + 1;
+    var n = themes.length;
+    var modules = window.Proc3DLab.tiles().length;
     var nav = el('nav-proc3d-count');
     if (nav) nav.textContent = String(n);
     var count = el('proc3d-count');
-    if (count) count.textContent = n + ' cards · 11 temple modules · 1 assembled dungeon';
+    if (count) count.textContent = n + ' theme cards · ' + modules + ' modular GLB pieces';
+    var rail = el('rail-note');
+    if (rail && document.body.classList.contains('view-proc3d')) rail.textContent = n + ' themes · ' + modules + ' pieces · GLB';
   }
 
   function renderDrawer() {
@@ -146,7 +172,7 @@
     el('pc3-name').textContent = title;
     el('pc3-desc').textContent = desc || '';
     el('pc3-label').textContent = label;
-    el('pc3-id').textContent = state.mode === 'tile' && state.tile ? state.tile.id : 'temple-dungeon';
+    el('pc3-id').textContent = state.mode === 'tile' && state.tile ? state.tile.id : currentTheme + '-dungeon';
     el('pc3-tags').innerHTML = (tags || []).map(function (tag) { return '<span>' + esc(tag) + '</span>'; }).join('');
   }
 
@@ -175,19 +201,43 @@
     }
     var quick = drawer ? drawer.querySelector('.drawer-quick-actions') : null;
     if (quick) quick.style.display = state.mode === 'generator' ? '' : 'none';
+    var back = el('pc3-back-row');
+    if (back) back.hidden = state.mode !== 'tile';
   }
 
-  function openGenerator() {
+  function pieceButton(tile) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pc3-piece';
+    btn.title = tile.name;
+    btn.innerHTML = '<canvas width="112" height="76" aria-hidden="true"></canvas><span>' + esc(tile.name.replace(/^.*? /, '')) + '</span>';
+    var model = window.Proc3DLab.models[tile.id];
+    renderModel(btn.querySelector('canvas'), model, -0.65, 0.36, fit(model));
+    btn.addEventListener('click', function () { openTile(tile); });
+    return btn;
+  }
+
+  function buildPieces(themeId) {
+    var wrap = el('pc3-pieces');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    themeTiles(themeId).forEach(function (tile) { wrap.appendChild(pieceButton(tile)); });
+  }
+
+  function openGenerator(themeId) {
     if (!drawer) return;
+    useScene(themeId || currentTheme);
     state.mode = 'generator';
     state.tile = null;
     state.yaw = -0.72;
     state.pitch = 1.02;
     state.dist = fit(sceneModel) * 1.02;
     state.auto = false;
-    setDrawerCommon('Temple dungeon', 'A graph-generated dungeon assembled from the modular temple GLB kit: floors, walls, corners, roofs, doors, pillars, stairs and altars.', ['procedural', 'top-down 3D', 'seeded', 'tilable'], 'PROCEDURAL 3D · TEMPLE');
+    var meta = themeMeta();
+    setDrawerCommon(meta.label + ' dungeon', 'A graph-generated dungeon assembled from the modular ' + meta.label.toLowerCase() + ' GLB kit. The complete kit pieces are visible below and can be inspected individually.', ['procedural', 'top-down 3D', 'seeded', 'tilable'], 'PROCEDURAL 3D · ' + String(meta.label).toUpperCase());
     el('pc3-generator-controls').hidden = false;
     el('pc3-download-glb').hidden = true;
+    buildPieces(currentTheme);
     updateGeneratorPanels();
     syncParamControls();
     syncChrome();
@@ -205,13 +255,13 @@
     state.pitch = 0.36;
     state.dist = fit(model);
     state.auto = true;
-    setDrawerCommon(tile.name, tile.description, tile.tags, 'TEMPLE MODULE · ' + String(tile.kind || 'module').toUpperCase());
+    var meta = themeMeta(tile.theme);
+    setDrawerCommon(tile.name, tile.description, tile.tags, String(meta.label).toUpperCase() + ' MODULE · ' + String(tile.kind || 'module').toUpperCase());
     el('pc3-generator-controls').hidden = true;
     el('pc3-download-glb').hidden = false;
     el('pc3-stats').textContent = tile.id + ' · ' + Math.round((tile.bytes || 0) / 1024) + ' KB GLB · 2-unit modular grid';
-    el('pc3-json').textContent = JSON.stringify({ id: tile.id, glb: tile.glbPath, tileSize: window.Proc3DLab.TILE, pivot: 'center', tags: tile.tags }, null, 2);
+    el('pc3-json').textContent = JSON.stringify({ id: tile.id, theme: tile.theme, glb: tile.glbPath, tileSize: window.Proc3DLab.TILE, pivot: 'center', tags: tile.tags }, null, 2);
     syncChrome();
-    openDrawerShell();
     renderDrawer();
     startLoop();
   }
@@ -235,12 +285,14 @@
     raf = null;
   }
 
-  function randomize(openAfter) {
-    seed = 1 + Math.floor(Math.random() * 999999);
-    makeScene();
-    drawGeneratorCard();
+  function randomizeTheme(themeId, openAfter) {
+    currentTheme = themeId || currentTheme;
+    seeds[currentTheme] = 1 + Math.floor(Math.random() * 999999);
+    invalidateTheme(currentTheme);
+    useScene(currentTheme);
+    drawGeneratorCard(currentTheme);
     if (state.mode === 'generator' || openAfter) {
-      if (openAfter) openGenerator();
+      if (openAfter) openGenerator(currentTheme);
       else {
         state.dist = fit(sceneModel) * 1.02;
         updateGeneratorPanels();
@@ -249,9 +301,13 @@
     }
   }
 
+  function randomize(openAfter) {
+    randomizeTheme(currentTheme, openAfter);
+  }
+
   function regenerate() {
-    makeScene();
-    drawGeneratorCard();
+    useScene(currentTheme);
+    drawGeneratorCard(currentTheme);
     state.dist = fit(sceneModel) * 1.02;
     updateGeneratorPanels();
     renderDrawer();
@@ -274,6 +330,7 @@
       var key = d[0];
       el('pc3-' + key).addEventListener('input', function (ev) {
         params[key] = Number(ev.target.value);
+        invalidateAll();
         regenerate();
       });
     });
@@ -307,15 +364,18 @@
     el('pc3-random').addEventListener('click', function () { randomize(false); });
     el('pc3-quick-random').addEventListener('click', function () { randomize(false); });
     el('pc3-generate').addEventListener('click', regenerate);
+    var back = el('pc3-back');
+    if (back) back.addEventListener('click', function () { openGenerator(currentTheme); });
     el('pc3-seed-input').addEventListener('change', function (ev) {
-      seed = Math.max(1, Number(ev.target.value) || seed);
+      seeds[currentTheme] = Math.max(1, Number(ev.target.value) || seeds[currentTheme]);
+      invalidateTheme(currentTheme);
       regenerate();
     });
     el('pc3-copy-json').addEventListener('click', function () {
       copyText(el('pc3-json').textContent, 'JSON copied');
     });
     el('pc3-download-json').addEventListener('click', function () {
-      download('temple-dungeon-' + seed + '.json', new Blob([el('pc3-json').textContent], { type: 'application/json' }));
+      download(currentTheme + '-dungeon-' + seeds[currentTheme] + '.json', new Blob([el('pc3-json').textContent], { type: 'application/json' }));
     });
     el('pc3-download-glb').addEventListener('click', function () {
       if (!state.tile || !state.tile.glb) return;
@@ -397,7 +457,12 @@
     params = window.Proc3DLab.paramsIn(window.Proc3DLab.defaults());
     wire();
     window.Proc3DLab.load().then(function () {
-      makeScene();
+      themes = window.Proc3DLab.themes();
+      if (!themes.length) {
+        themes = [{ id: 'temple', label: 'Temple', color: '#e7c37d', tiles: window.Proc3DLab.tiles() }];
+      }
+      currentTheme = themes[0].id;
+      useScene(currentTheme);
       buildGrid();
       buildParams();
       updateCounts();
@@ -414,6 +479,6 @@
     setActive: setActive,
     regenerate: regenerate,
     randomize: randomize,
-    count: function () { return window.Proc3DLab.tiles().length + 1; }
+    count: function () { return themes.length || 1; }
   };
 })();

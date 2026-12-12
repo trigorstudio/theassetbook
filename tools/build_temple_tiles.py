@@ -16,8 +16,7 @@ import struct
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT_DIR = os.path.join(ROOT, '3d', 'temple', 'glb')
-os.makedirs(OUT_DIR, exist_ok=True)
+PROC_ROOT = os.path.join(ROOT, '3d', 'procedural')
 
 
 def hex_rgb(h):
@@ -371,42 +370,144 @@ def asset_altar():
     return b
 
 
-ASSETS = [
-    ('temple-floor', 'Temple floor tile', 'floor', 'A 2×2 stone floor module for grid temple layouts.', asset_floor),
-    ('temple-floor-ornate', 'Ornate temple floor', 'floor', 'Decorated 2×2 floor tile with gold trim and a lapis center.', asset_floor_ornate),
-    ('temple-wall', 'Temple wall straight', 'wall', 'Straight 2-unit wall segment with capstone and blue insets.', asset_wall),
-    ('temple-wall-corner', 'Temple wall corner', 'wall', 'Inside corner wall module for turning temple enclosures.', asset_corner),
-    ('temple-door', 'Temple door frame', 'door', 'Open ceremonial doorway with lintel and gold trim.', asset_door),
-    ('temple-pillar', 'Temple pillar', 'pillar', 'Full pillar with base, shaft, capital and gold top.', asset_pillar),
-    ('temple-pillar-broken', 'Broken temple pillar', 'pillar', 'Ruined pillar variant with rubble for aged temples.', asset_pillar_broken),
-    ('temple-roof-edge', 'Temple roof edge', 'roof', 'Straight sloped roof edge sized for a 2-unit wall segment.', asset_roof_edge),
-    ('temple-roof-corner', 'Temple roof corner', 'roof', 'Pyramidal corner cap joining two roof edges.', asset_roof_corner),
-    ('temple-stairs', 'Temple stairs', 'floor', 'Four-step stair module for entrances and raised sanctums.', asset_stairs),
-    ('temple-altar', 'Temple altar', 'decor', 'Boss/treasure room altar with lapis crystal and ember crown.', asset_altar),
+THEMES = {
+    'temple': {
+        'label': 'Temple',
+        'color': '#e7c37d',
+        'description': 'Sandstone ceremonial temple kit with lapis and gold accents.',
+        'mats': {
+            'stone': '#8f958d', 'stone-dark': '#59625f', 'sand': '#c8b784',
+            'gold': '#d9a84e', 'lapis': '#2f6f91', 'shadow': '#343b42',
+            'roof': '#4e8790', 'roof-dark': '#31565f', 'ember': '#e37c45'
+        }
+    },
+    'chateau': {
+        'label': 'Castle',
+        'color': '#9ba8bc',
+        'description': 'Grey stone castle kit with slate roofs, battlements and red banners.',
+        'mats': {
+            'stone': '#858e96', 'stone-dark': '#535d68', 'sand': '#b2b8bd',
+            'gold': '#b84646', 'lapis': '#355f8d', 'shadow': '#303844',
+            'roof': '#5b7596', 'roof-dark': '#3c516c', 'ember': '#e38b45'
+        }
+    },
+    'grotte': {
+        'label': 'Cave',
+        'color': '#74d1c7',
+        'description': 'Dark cave kit with rough rock, crystal inlays and mineral ridges.',
+        'mats': {
+            'stone': '#70766d', 'stone-dark': '#454a44', 'sand': '#858171',
+            'gold': '#8fc8d6', 'lapis': '#58c9bd', 'shadow': '#262b28',
+            'roof': '#59625c', 'roof-dark': '#3a413d', 'ember': '#a76be8'
+        }
+    },
+    'foret': {
+        'label': 'Forest',
+        'color': '#79b96b',
+        'description': 'Mossy forest ruin kit with bark pillars, leaf cover and amber details.',
+        'mats': {
+            'stone': '#718065', 'stone-dark': '#46543d', 'sand': '#9a835a',
+            'gold': '#d2ad55', 'lapis': '#4b9a58', 'shadow': '#3a3128',
+            'roof': '#587e3f', 'roof-dark': '#38572f', 'ember': '#eda44b'
+        }
+    },
+    'village': {
+        'label': 'Village',
+        'color': '#d69b64',
+        'description': 'Timber-and-plaster village kit with terracotta roofs and cobbled floors.',
+        'mats': {
+            'stone': '#b5a783', 'stone-dark': '#6c513e', 'sand': '#d0bd91',
+            'gold': '#c78342', 'lapis': '#547c9d', 'shadow': '#463326',
+            'roof': '#9c5b40', 'roof-dark': '#67392d', 'ember': '#eaa84f'
+        }
+    }
+}
+
+BASE_ASSETS = [
+    ('floor', 'floor tile', 'floor', 'A 2×2 modular floor tile.', asset_floor),
+    ('floor-ornate', 'ornate floor', 'floor', 'Decorated floor tile with inset trim and a colored center.', asset_floor_ornate),
+    ('wall', 'straight wall', 'wall', 'Straight 2-unit wall segment with capstone and inset details.', asset_wall),
+    ('wall-corner', 'wall corner', 'wall', 'L-shaped corner module replacing two meeting wall segments.', asset_corner),
+    ('door', 'door frame', 'door', 'Open doorway with lintel and accent trim.', asset_door),
+    ('pillar', 'pillar', 'pillar', 'Full vertical support with base, shaft and capital.', asset_pillar),
+    ('pillar-broken', 'broken pillar', 'pillar', 'Ruined support variant with rubble.', asset_pillar_broken),
+    ('roof-edge', 'roof edge', 'roof', 'Straight sloped roof edge sized for a 2-unit wall segment.', asset_roof_edge),
+    ('roof-corner', 'roof corner', 'roof', 'Pyramidal corner cap joining two roof edges.', asset_roof_corner),
+    ('stairs', 'stairs', 'floor', 'Four-step stair module for entrances and raised areas.', asset_stairs),
+    ('altar', 'altar', 'decor', 'Boss/treasure room focal prop with crystal and ember crown.', asset_altar),
 ]
+
+
+def decorate_theme(b, theme, base):
+    """Small shape accents so each palette reads as a real kit, not only a recolor."""
+    if theme == 'chateau':
+        if base == 'wall':
+            for x in (-.72, 0, .72):
+                b.cube('stone-dark', (x, 1.56, 0), (.28, .28, .46))
+        elif base == 'wall-corner':
+            for x in (.35, 1.15, 1.85):
+                b.cube('stone-dark', (x, 1.56, 0), (.26, .26, .46))
+            for z in (.35, 1.15, 1.85):
+                b.cube('stone-dark', (0, 1.56, z), (.46, .26, .26))
+        elif base == 'door':
+            b.cube('gold', (0, .92, .245), (.34, .58, .035))
+    elif theme == 'grotte':
+        if base in ('wall', 'wall-corner'):
+            b.cylinder('lapis', (-.46, .62, .22), .09, .5, segments=5, radius_top=.02)
+            b.cylinder('gold', (.5, .48, .22), .07, .34, segments=5, radius_top=.02)
+        elif base == 'roof-edge':
+            for x in (-.62, 0, .62):
+                b.cylinder('stone-dark', (x, .36, -.12), .13, .46, segments=5, radius_top=.02)
+        elif base in ('pillar', 'pillar-broken'):
+            b.cylinder('lapis', (.34, .25, -.24), .08, .46, segments=5, radius_top=.02)
+    elif theme == 'foret':
+        if base in ('wall', 'wall-corner'):
+            b.cube('roof', (-.48, 1.05, .2), (.52, .16, .05))
+            b.cube('roof', (.42, .74, .2), (.38, .14, .05))
+        elif base == 'pillar':
+            b.cube('roof', (0, 1.72, 0), (1.0, .32, 1.0))
+            b.cube('roof', (0, 1.93, 0), (.68, .2, .68))
+        elif base == 'roof-edge':
+            b.cube('roof', (0, .53, 0), (1.75, .16, .72))
+    elif theme == 'village':
+        if base in ('wall', 'wall-corner'):
+            for x in (-.62, .62):
+                b.cube('shadow', (x, .78, .205), (.12, 1.05, .035))
+            b.cube('shadow', (0, 1.17, .205), (1.65, .11, .035))
+        elif base == 'door':
+            b.cube('shadow', (0, 1.05, .245), (1.28, .12, .04))
 
 
 def main():
     entries = []
-    for slug, name, kind, desc, fn in ASSETS:
-        path = os.path.join(OUT_DIR, slug + '.glb')
-        writer = GLBWriter(MATS)
-        writer.write(fn(), path)
-        entries.append({
-            'id': slug,
-            'name': name,
-            'kind': kind,
-            'theme': 'temple',
-            'tags': ['temple', 'tilable', kind],
-            'description': desc,
-            'glb': '3d/temple/glb/' + slug + '.glb',
-            'bytes': os.path.getsize(path)
-        })
-    manifest = os.path.join(ROOT, '3d', 'temple', 'tiles.json')
+    for theme, cfg in THEMES.items():
+        out_dir = os.path.join(PROC_ROOT, theme, 'glb')
+        os.makedirs(out_dir, exist_ok=True)
+        for suffix, label, kind, desc, fn in BASE_ASSETS:
+            slug = theme + '-' + suffix
+            path = os.path.join(out_dir, slug + '.glb')
+            builder = fn()
+            decorate_theme(builder, theme, suffix)
+            writer = GLBWriter(cfg['mats'])
+            writer.write(builder, path)
+            entries.append({
+                'id': slug,
+                'name': cfg['label'] + ' ' + label,
+                'kind': kind,
+                'theme': theme,
+                'themeLabel': cfg['label'],
+                'themeColor': cfg['color'],
+                'tags': [theme, 'tilable', kind],
+                'description': cfg['description'] + ' ' + desc,
+                'glb': '3d/procedural/' + theme + '/glb/' + slug + '.glb',
+                'bytes': os.path.getsize(path)
+            })
+    os.makedirs(PROC_ROOT, exist_ok=True)
+    manifest = os.path.join(PROC_ROOT, 'tiles.json')
     with open(manifest, 'w') as f:
         json.dump(entries, f, indent=2)
         f.write('\n')
-    print('generated %d temple tiles' % len(entries))
+    print('generated %d procedural tiles across %d themes' % (len(entries), len(THEMES)))
 
 
 if __name__ == '__main__':

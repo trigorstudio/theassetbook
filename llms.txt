@@ -154,24 +154,28 @@ Onglet `#/full-world`. Moteur monde : `web/js/world/world.js` (`window.WorldLab`
   `town` (house, car, streetlamp, bench).
 - Régénération : `blender --background --python tools/build_props.py` puis `node tools/build.mjs`.
 
-## 3D procédurale / temple modulaire
+## 3D procédurale / kits modulaires
 
-Onglet `#/proc3d`. Le kit temple contient 11 modules GLB tilables sur grille de 2 unités :
-`temple-floor`, `temple-floor-ornate`, `temple-wall`, `temple-wall-corner`, `temple-door`,
-`temple-pillar`, `temple-pillar-broken`, `temple-roof-edge`, `temple-roof-corner`,
-`temple-stairs`, `temple-altar`.
+Onglet `#/proc3d`. Cinq kits de 11 modules GLB tilables sur grille de 2 unités :
+`temple`, `chateau`, `grotte`, `foret`, `village`. Chaque thème a les mêmes familles
+(`floor`, `floor-ornate`, `wall`, `wall-corner`, `door`, `pillar`, `pillar-broken`,
+`roof-edge`, `roof-corner`, `stairs`, `altar`) avec préfixe `<theme>-`. La vue principale
+contient une carte assemblée par thème ; ouvrir la carte montre les pièces du kit dans la
+colonne.
 
-- Sources : `tools/build_temple_tiles.py` écrit `3d/temple/glb/*.glb` et `3d/temple/tiles.json`.
+- Sources : `tools/build_temple_tiles.py` écrit `3d/procedural/<theme>/glb/*.glb` et
+  `3d/procedural/tiles.json`.
 - Manifest runtime : `web/data/temple3d.js` (`window.TEMPLE3D_MANIFEST`), GLB en base64.
 - Moteur : `web/js/proc3d/proc3d.js` (`window.Proc3DLab`), UI : `web/js/proc3d/ui.js`.
-- La carte **Temple dungeon** réutilise `ALGO.dungeonGenerate` puis convertit la grille en
+- Chaque carte de thème réutilise `ALGO.dungeonGenerate` puis convertit la grille en
   placements monde : sols sur cellules carvees, murs sur frontières vide/sol, coins/toits sur
   salles, portes vers corridors, piliers/escaliers/autels selon les types de salles. Les coins
-  rectangulaires propres remplacent les deux segments droits par `temple-wall-corner` ; les
-  strips de toit restent continus et `temple-roof-corner` couvre la jointure. Les dalles
+  rectangulaires propres remplacent les deux segments droits par `<theme>-wall-corner` ; les
+  strips de toit restent continus et `<theme>-roof-corner` couvre la jointure. Les dalles
   ornées restent à l’intérieur des salles, sans toucher murs/portes/piliers.
 - API agent :
-  `await Proc3DLab.load()` ; `Proc3DLab.generate(seed, params)` ;
+  `await Proc3DLab.load()` ; `Proc3DLab.generate(seed, params, themeId)` (`themeId`
+  optionnel, `temple` par défaut) ;
   `Proc3DLab.composeModels(scene.placements)` pour un mesh compatible `GLB.render` ;
   `Proc3DLab.serialize(scene)` pour exporter grille + placements.
 - Paramètres : `rooms` 5–14, `corridor` 1–3, `pillars`, `roof`, `ornate` en pourcentages.

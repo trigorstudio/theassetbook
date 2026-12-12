@@ -360,9 +360,11 @@ plus a **Download .glb** button (built from the embedded GLB, so it also works o
 ## Procedural 3D
 
 The **3D procédurale** tab (`#/proc3d`) contains modular kits designed to be assembled by
-generation algorithms. The first kit is a **temple** tileset on a 2-unit grid: straight walls,
+generation algorithms. Five themed tilesets are included on the same 2-unit grid —
+**temple**, **castle**, **cave**, **forest** and **village** — each with straight walls,
 corners, floor and ornate floor tiles, roof edges/corners, doors, pillars, broken pillars,
-stairs and altars.
+stairs and altars. The main view has one assembled dungeon card per theme; opening a card
+shows the generated scene and the complete list of kit pieces inside the drawer.
 
 `tools/build_temple_tiles.py` writes the GLB modules directly (no Blender dependency) and
 `tools/build.mjs` embeds them in `web/data/temple3d.js` as `window.TEMPLE3D_MANIFEST`.
@@ -372,7 +374,7 @@ python3 tools/build_temple_tiles.py
 node tools/build.mjs
 ```
 
-The **Temple dungeon** card reuses `ALGO.dungeonGenerate` (`web/js/algos/dungeon.js`) and converts
+Each theme card reuses `ALGO.dungeonGenerate` (`web/js/algos/dungeon.js`) and converts
 the generated grid into GLB placements: floor modules on carved cells, wall modules on floor/void
 boundaries, corner and roof modules on room outlines, door frames at corridor crossings, plus
 pillars, stairs and altars in special rooms. Clean rectangular corners replace the two meeting
@@ -385,12 +387,14 @@ Agent-facing API:
 
 ```js
 await Proc3DLab.load();
-const scene = Proc3DLab.generate(seed, { rooms: 9, corridor: 1, pillars: 78, roof: 100, ornate: 28 });
+const scene = Proc3DLab.generate(seed, { rooms: 9, corridor: 1, pillars: 78, roof: 100, ornate: 28 }, 'temple');
 const model = Proc3DLab.composeModels(scene.placements); // renderable by GLB.render
 const data = Proc3DLab.serialize(scene);                 // grid + world-space placements
 ```
 
-Each placement is `{ asset, position: [x,y,z], rotationY, role }`; assets are downloadable GLBs and
+Each placement is `{ asset, position: [x,y,z], rotationY, role }`; asset ids are prefixed by
+theme (`temple-floor`, `chateau-wall`, `grotte-door`, `foret-pillar`, `village-roof-edge`, …).
+Assets are downloadable GLBs and
 can also be instanced in three.js, Unity, Godot or Unreal.
 
 ## Full World

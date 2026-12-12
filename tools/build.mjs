@@ -301,42 +301,56 @@ if (fs.existsSync(PROPS_JSON)) {
 }
 
 
-/* ------------------------- procedural 3D temple tiles --------------------- */
-const TEMPLE_JSON = path.join(ROOT, '3d', 'temple', 'tiles.json');
-const TEMPLE_MANIFEST = path.join(WEB, 'data', 'temple3d.js');
-let templeTiles = [];
-if (fs.existsSync(TEMPLE_JSON)) {
-  const rawTemple = readJSON(TEMPLE_JSON) || [];
-  for (const tile of rawTemple) {
+/* ------------------------- procedural 3D modular kits -------------------- */
+const PROC3D_JSON = path.join(ROOT, '3d', 'procedural', 'tiles.json');
+const PROC3D_MANIFEST = path.join(WEB, 'data', 'temple3d.js');
+let procTiles = [];
+let procThemes = [];
+if (fs.existsSync(PROC3D_JSON)) {
+  const rawProc = readJSON(PROC3D_JSON) || [];
+  const themeMap = new Map();
+  for (const tile of rawProc) {
     const glbPath = path.join(ROOT, tile.glb || '');
-    if (!tile.id || !tile.name) { fail('3d/temple/tiles.json: entrée sans id/nom'); continue; }
-    if (!fs.existsSync(glbPath)) { fail(`3d/temple/${tile.id}: GLB introuvable (${tile.glb})`); continue; }
+    if (!tile.id || !tile.name) { fail('3d/procedural/tiles.json: entrée sans id/nom'); continue; }
+    if (!fs.existsSync(glbPath)) { fail(`3d/procedural/${tile.id}: GLB introuvable (${tile.glb})`); continue; }
     const bytes = fs.readFileSync(glbPath);
-    templeTiles.push({
+    const packed = {
       id: tile.id,
       name: tile.name,
       kind: tile.kind || 'module',
-      theme: 'temple',
+      theme: tile.theme || 'temple',
+      themeLabel: tile.themeLabel || tile.theme || 'temple',
+      themeColor: tile.themeColor || '#e7c37d',
       tags: tile.tags || [],
       description: tile.description || '',
       glbPath: tile.glb,
       bytes: bytes.length,
       glb: bytes.toString('base64')
-    });
+    };
+    procTiles.push(packed);
+    if (!themeMap.has(packed.theme)) {
+      themeMap.set(packed.theme, {
+        id: packed.theme,
+        label: packed.themeLabel,
+        color: packed.themeColor,
+        description: packed.description,
+        tiles: []
+      });
+    }
+    themeMap.get(packed.theme).tiles.push(packed);
   }
+  procThemes = Array.from(themeMap.values());
   fs.writeFileSync(
-    TEMPLE_MANIFEST,
+    PROC3D_MANIFEST,
     '/* AUTO-GÉNÉRÉ par tools/build.mjs — ne pas éditer à la main. */\n' +
     'window.TEMPLE3D_MANIFEST = ' + JSON.stringify({
       name: 'ASSET BOOK',
       kind: 'procedural3d',
-      theme: 'temple',
-      stats: { tiles: templeTiles.length },
-      tiles: templeTiles
+      stats: { tiles: procTiles.length, themes: procThemes.length },
+      themes: procThemes
     }, null, 2) + ';\n'
   );
 }
-
 
 /* ------------------------------ icons manifest ---------------------------- */
 const ICONS_JSON = path.join(ROOT, 'assets', 'icons', 'icons.json');
@@ -494,8 +508,8 @@ copyDir(path.join(ROOT, 'assets'), path.join(PUBLIC, 'assets'));
 if (fs.existsSync(path.join(ROOT, '3d', 'glb'))) {
   copyDir(path.join(ROOT, '3d', 'glb'), path.join(PUBLIC, '3d', 'glb'));
 }
-if (fs.existsSync(path.join(ROOT, '3d', 'temple', 'glb'))) {
-  copyDir(path.join(ROOT, '3d', 'temple', 'glb'), path.join(PUBLIC, '3d', 'temple', 'glb'));
+if (fs.existsSync(path.join(ROOT, '3d', 'procedural'))) {
+  copyDir(path.join(ROOT, '3d', 'procedural'), path.join(PUBLIC, '3d', 'procedural'));
 }
 for (const file of ['README.md', 'llms.txt', 'LICENSE']) {
   const src = path.join(ROOT, file);
@@ -514,7 +528,7 @@ console.log(`✓ ${stats.effects} effets dans ${stats.categories} catégories �
 console.log(`  manifest : web/data/manifest.js`);
 console.log(`  voxels   : ${blocks.length} blocs — web/data/voxels.js`);
 if (props3d.length) console.log(`  props 3d : ${props3d.length} GLB — web/data/props3d.js + 3d/CATALOG.md`);
-if (templeTiles.length) console.log(`  temple 3d: ${templeTiles.length} modules — web/data/temple3d.js`);
+if (procTiles.length) console.log(`  proc 3d  : ${procTiles.length} modules · ${procThemes.length} themes — web/data/temple3d.js`);
 if (iconList.length) console.log(`  icons    : ${iconList.length} PNG — web/data/icons.js`);
 console.log(`  catalogue: assets/effects/2d/CATALOG.md`);
 console.log(`  index    : ${effects.length} balises <script> injectées`);
