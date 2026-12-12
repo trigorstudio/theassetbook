@@ -159,11 +159,13 @@ void main() {
   float cyc = mod(uTime, 1.6);
   float flash = smoothstep(0.22, 0.0, cyc);
   flash *= flash * uStrength;
-  float bob = sin(uTime * 2.3);
+  float hit = exp(-cyc * 8.0) * cos(cyc * 34.0);
+  float bob = sin(uTime * 1.7);
   vec2 p = fitUv(vUv);
-  float sy = 1.0 + 0.07 * bob - flash * 0.18;
-  float sx = 1.0 - 0.06 * bob + flash * 0.10;
-  p.y = p.y / sy;
+  float sy = (1.0 + 0.03 * bob) * (1.0 - 0.26 * hit);
+  float sx = (1.0 - 0.015 * bob) * (1.0 + 0.18 * hit);
+  float anchor = 0.24;
+  p.y = anchor + (p.y - anchor) / sy;
   p.x = 0.5 + (p.x - 0.5) / sx;
   p += vec2(sin(uTime * 92.0), cos(uTime * 77.0)) * flash * 0.006;
   float inside = step(0.0, p.x) * step(p.x, 1.0) * step(0.0, p.y) * step(p.y, 1.0);
@@ -174,16 +176,17 @@ void main() {
 }
 `,
   breathing: `
-void main() {
-  vec2 p = fitUv(vUv);
-  float s = sin(uTime * 1.7);
-  p.y = 0.5 + (p.y - 0.5) / (1.0 + 0.035 * s);
-  p.x = 0.5 + (p.x - 0.5) / (1.0 - 0.018 * s);
-  float inside = step(0.0, p.x) * step(p.x, 1.0) * step(0.0, p.y) * step(p.y, 1.0);
-  vec4 tex = texture2D(uTex, clamp(p, 0.0, 1.0));
-  gl_FragColor = vec4(mix(backdrop(vUv), tex.rgb, inside * tex.a), 1.0);
-}
-`,
+  void main() {
+    vec2 p = fitUv(vUv);
+    float s = sin(uTime * 1.7);
+    float anchor = 0.24;
+    p.y = anchor + (p.y - anchor) / (1.0 + 0.035 * s);
+    p.x = 0.5 + (p.x - 0.5) / (1.0 - 0.018 * s);
+    float inside = step(0.0, p.x) * step(p.x, 1.0) * step(0.0, p.y) * step(p.y, 1.0);
+    vec4 tex = texture2D(uTex, clamp(p, 0.0, 1.0));
+    gl_FragColor = vec4(mix(backdrop(vUv), tex.rgb, inside * tex.a), 1.0);
+  }
+  `,
   stretch: `
 void main() {
   vec2 p = fitUv(vUv);
