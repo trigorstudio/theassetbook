@@ -70,6 +70,10 @@
         <span class="nav__name"><i class="dot" style="--c:#8fe3a7"></i><span data-i18n="nav.noise">Noise</span></span>
         <span class="nav__count" id="nav-noise-count">0</span>
       </button>
+      <button class="nav__item" type="button" id="nav-sounds">
+        <span class="nav__name"><i class="dot" style="--c:#f7df5e"></i><span data-i18n="nav.sounds">Sounds</span></span>
+        <span class="nav__count" id="nav-sounds-count">0</span>
+      </button>
       <button class="nav__item" type="button" id="nav-shaders">
         <span class="nav__name"><i class="dot" style="--c:#8fd6ff"></i><span data-i18n="nav.shaders">Shaders</span></span>
         <span class="nav__count" id="nav-shaders-count">0</span>
@@ -248,6 +252,18 @@
         <p class="mono dim" id="noise-count">—</p>
       </div>
       <div class="algo-grid" id="noise-grid"></div>
+    </section>
+
+    <section class="props" id="sounds-view" hidden>
+      <div class="props__bar sounds-bar">
+        <p class="mono dim" id="sounds-count">—</p>
+        <div class="sounds-master">
+          <label class="sounds-volume-label" for="sounds-volume">Volume <b id="sounds-volume-value">32%</b></label>
+          <input id="sounds-volume" type="range" min="0" max="100" value="32">
+          <button class="toolbtn" id="sounds-mute" type="button" aria-pressed="false">Mute</button>
+        </div>
+      </div>
+      <div class="sounds-sections" id="sounds-grid"></div>
     </section>
 
     <section class="props" id="props-view" hidden>
@@ -1324,6 +1340,7 @@
 <script src="data/voxels.js"></script>
 <script src="js/noise/noise.js"></script>
 <script src="js/noise/ui.js"></script>
+<script src="js/sounds/ui.js"></script>
 <script src="js/villages/villages.js"></script>
 <script src="js/world/world.js"></script>
 <script src="js/fullgame/fullgame.js"></script>
@@ -1332,7 +1349,7 @@
 <script src="js/glb.js?v=2"></script>
 <script src="js/proc3d/proc3d.js?v=16"></script>
 <script src="js/proc3d/ui.js?v=15"></script>
-<script src="js/app.js?v=10"></script>
+<script src="js/app.js?v=11"></script>
 <script src="js/voxel.js"></script>
 <script type="module" src="js/voxel3d.js"></script>
 <script type="module" src="js/leveldesign3d.js"></script>

@@ -303,7 +303,7 @@
 
   /* ----------------------------------------------------------- views --- */
   function setView(name) {
-    state.view = name === 'leveldesign' ? 'leveldesign' : name === 'dungeons' ? 'leveldesign' : (name === 'fullgame' || name === 'fullworld' || name === 'world') ? 'fullgame' : name === 'proc3d' ? 'proc3d' : name === 'voxel' ? 'voxel' : name === '3d' ? '3d' : name === 'algo' ? 'algo' : name === 'noise' ? 'noise' : name === 'shaders' ? 'shaders' : name === 'icons' ? 'icons' : name === 'mobs' ? 'mobs' : name === 'particles' ? 'particles' : name === 'transitions' ? 'transitions' : '2d';
+    state.view = name === 'leveldesign' ? 'leveldesign' : name === 'dungeons' ? 'leveldesign' : (name === 'fullgame' || name === 'fullworld' || name === 'world') ? 'fullgame' : name === 'proc3d' ? 'proc3d' : name === 'voxel' ? 'voxel' : name === '3d' ? '3d' : name === 'algo' ? 'algo' : name === 'noise' ? 'noise' : name === 'sounds' ? 'sounds' : name === 'shaders' ? 'shaders' : name === 'icons' ? 'icons' : name === 'mobs' ? 'mobs' : name === 'particles' ? 'particles' : name === 'transitions' ? 'transitions' : '2d';
     var transitions = state.view === 'transitions';
     var particles = state.view === 'particles';
     var leveldesign = state.view === 'leveldesign';
@@ -314,6 +314,7 @@
     var proc3d = state.view === 'proc3d';
     var algo = state.view === 'algo';
     var noise = state.view === 'noise';
+    var sounds = state.view === 'sounds';
     var shaders = state.view === 'shaders';
     var icons = state.view === 'icons';
     var mobs = state.view === 'mobs';
@@ -327,6 +328,7 @@
     document.body.classList.toggle('view-proc3d', proc3d);
     document.body.classList.toggle('view-algo', algo);
     document.body.classList.toggle('view-noise', noise);
+    document.body.classList.toggle('view-sounds', sounds);
     document.body.classList.toggle('view-shaders', shaders);
     document.body.classList.toggle('view-icons', icons);
     document.body.classList.toggle('view-mobs', mobs);
@@ -351,6 +353,8 @@
     if (algoView) algoView.hidden = !algo;
     var noiseView = $('#noise-view');
     if (noiseView) noiseView.hidden = !noise;
+    var soundsView = $('#sounds-view');
+    if (soundsView) soundsView.hidden = !sounds;
     var shaderView = $('#shader-view');
     if (shaderView) shaderView.hidden = !shaders;
     var iconsView = $('#icons-view');
@@ -364,6 +368,7 @@
     var navProc3d = $('#nav-proc3d');
     var navAlgo = $('#nav-algo');
     var navNoise = $('#nav-noise');
+    var navSounds = $('#nav-sounds');
     var navWorld = $('#nav-world');
     var navFullgame = $('#nav-fullgame');
     var navShaders = $('#nav-shaders');
@@ -373,8 +378,8 @@
     var navParticles = $('#nav-particles');
     var navDungeons = $('#nav-dungeons');
     if (nav2d) {
-      nav2d.classList.toggle('is-active', !transitions && !particles && !leveldesign && !world && !fullgame && !voxel && !three && !proc3d && !algo && !noise && !shaders && !icons && !mobs);
-      if (transitions || particles || leveldesign || world || fullgame || voxel || three || proc3d || algo || noise || shaders || icons || mobs) nav2d.removeAttribute('aria-current'); else nav2d.setAttribute('aria-current', 'page');
+      nav2d.classList.toggle('is-active', !transitions && !particles && !leveldesign && !world && !fullgame && !voxel && !three && !proc3d && !algo && !noise && !sounds && !shaders && !icons && !mobs);
+      if (transitions || particles || leveldesign || world || fullgame || voxel || three || proc3d || algo || noise || sounds || shaders || icons || mobs) nav2d.removeAttribute('aria-current'); else nav2d.setAttribute('aria-current', 'page');
     }
     if (navTransitions) navTransitions.classList.toggle('is-active', transitions);
     if (navParticles) navParticles.classList.toggle('is-active', particles);
@@ -386,6 +391,7 @@
     if (navProc3d) navProc3d.classList.toggle('is-active', proc3d);
     if (navAlgo) navAlgo.classList.toggle('is-active', algo);
     if (navNoise) navNoise.classList.toggle('is-active', noise);
+    if (navSounds) navSounds.classList.toggle('is-active', sounds);
     if (navShaders) navShaders.classList.toggle('is-active', shaders);
     if (navIcons) navIcons.classList.toggle('is-active', icons);
     if (navMobs) navMobs.classList.toggle('is-active', mobs);
@@ -496,6 +502,17 @@
       if (window.ShaderLab) window.ShaderLab.setActive(false);
       if (window.IconsLab) window.IconsLab.setActive(false);
       if (window.MobsLab) window.MobsLab.setActive(false);
+    } else if (sounds) {
+      $('#view-title').textContent = 'Sounds';
+      $('#view-sub').textContent = 'Procedural WebAudio sound effects — one attack sound per 2D effect type, plus game UX and inventory interface cues.';
+      $('#rail-note').textContent = (window.SoundsLabUI ? SoundsLabUI.attackCount() : 0) + ' attack types · ' + (window.SoundsLabUI ? SoundsLabUI.uxCount() : 0) + ' UX cues';
+      players.forEach(function (p) { p.pause(); });
+      if (window.VoxelLab) window.VoxelLab.setActive(false);
+      if (window.PropsLab) window.PropsLab.setActive(false);
+      if (window.AlgoLab) window.AlgoLab.setActive(false);
+      if (window.ShaderLab) window.ShaderLab.setActive(false);
+      if (window.IconsLab) window.IconsLab.setActive(false);
+      if (window.MobsLab) window.MobsLab.setActive(false);
     } else if (shaders) {
       $('#view-title').textContent = 'Shaders';
       $('#view-sub').textContent = 'Shader studies — 3D three.js scenes, plus 2D UI-effect grades (UIEffect-style) on the cave troll sprite.';
@@ -541,10 +558,11 @@
     if (window.ParticlesLabUI) window.ParticlesLabUI.setActive(particles);
     if (window.LevelDesignUI) window.LevelDesignUI.setActive(leveldesign);
     if (window.NoiseLabUI) window.NoiseLabUI.setActive(noise);
+    if (window.SoundsLabUI) window.SoundsLabUI.setActive(sounds);
     if (window.WorldLabUI) window.WorldLabUI.setActive(world);
     if (window.FullGameLabUI) window.FullGameLabUI.setActive(fullgame);
     if (window.Proc3DUI) window.Proc3DUI.setActive(proc3d);
-    var hash = leveldesign ? '#/level-design' : fullgame ? '#/full-world' : world ? '#/full-world' : particles ? '#/particles' : transitions ? '#/transitions' : voxel ? '#/voxel' : three ? '#/3d' : proc3d ? '#/proc3d' : algo ? '#/algo' : noise ? '#/noise' : shaders ? '#/shaders' : icons ? '#/icons' : mobs ? '#/mobs' : '#/';
+    var hash = leveldesign ? '#/level-design' : fullgame ? '#/full-world' : world ? '#/full-world' : particles ? '#/particles' : transitions ? '#/transitions' : voxel ? '#/voxel' : three ? '#/3d' : proc3d ? '#/proc3d' : algo ? '#/algo' : noise ? '#/noise' : sounds ? '#/sounds' : shaders ? '#/shaders' : icons ? '#/icons' : mobs ? '#/mobs' : '#/';
     if (location.hash !== hash) history.replaceState(null, '', hash);
   }
 
@@ -1176,6 +1194,8 @@
   if (navFullgameBtn) navFullgameBtn.addEventListener('click', function () { setView('fullgame'); });
   var navNoiseBtn = $('#nav-noise');
   if (navNoiseBtn) navNoiseBtn.addEventListener('click', function () { setView('noise'); });
+  var navSoundsBtn = $('#nav-sounds');
+  if (navSoundsBtn) navSoundsBtn.addEventListener('click', function () { setView('sounds'); });
   var navShadersBtn = $('#nav-shaders');
   if (navShadersBtn) navShadersBtn.addEventListener('click', function () { setView('shaders'); });
   var navIconsBtn = $('#nav-icons');
@@ -1372,6 +1392,8 @@
     if (fgcount && window.FullGameLabUI) fgcount.textContent = String(FullGameLabUI.count());
     var ncount = $('#nav-noise-count');
     if (ncount && window.NoiseLabUI) ncount.textContent = String(NoiseLabUI.count());
+    var sndcount = $('#nav-sounds-count');
+    if (sndcount && window.SoundsLabUI) sndcount.textContent = String(SoundsLabUI.count());
     var pnav = $('#nav-3d-count');
     if (pnav && window.PROP3D_MANIFEST && PROP3D_MANIFEST.stats) pnav.textContent = String(PROP3D_MANIFEST.stats.props);
     var pc3count = $('#nav-proc3d-count');
@@ -1398,6 +1420,7 @@
     else if (location.hash === '#/voxel') setView('voxel');
     else if (location.hash === '#/algo') setView('algo');
     else if (location.hash === '#/noise') setView('noise');
+    else if (location.hash === '#/sounds' || location.hash === '#/sound') setView('sounds');
     else if (location.hash === '#/shaders') setView('shaders');
     else if (location.hash === '#/icons') setView('icons');
     else if (location.hash === '#/mobs') setView('mobs');

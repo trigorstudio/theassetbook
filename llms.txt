@@ -205,6 +205,21 @@ UI : `web/js/noise/ui.js`.
 - Config sérialisable : `NoiseLab.serialize(type, params, seed)` ; copiable/téléchargeable
   depuis le drawer.
 
+## Sounds
+
+Onglet `#/sounds`. Banque autonome : `web/js/sfx.js` (`window.EffectLabSFX`),
+UI : `web/js/sounds/ui.js`.
+
+- 12 couches d'attaque déjà reliées aux effets 2D : `slash`, `impact`, `weapon`, `fire`,
+  `ice`, `thunder`, `holy`, `heal`, `dark`, `nature`, `utility`, `ambient`.
+- 15 cues UX/interface : `ui-click`, `ui-hover`, `ui-confirm`, `ui-cancel`, `ui-error`,
+  `ui-success`, `ui-open`, `ui-close`, `ui-tab`, `ui-equip`, `ui-pickup`, `ui-drop`,
+  `ui-coin`, `ui-levelup`, `ui-notification`.
+- API agent : `EffectLabSFX.play(type)` après une interaction utilisateur ;
+  `EffectLabSFX.setVolume(0…1)` ; `EffectLabSFX.setMuted(boolean)`. Aucun fichier audio
+  n'est nécessaire : tout est synthétisé en WebAudio.
+- Chaque carte donne les effets 2D associés et un snippet `EffectLabSFX.play('<type>')` copiable.
+
 ## Algorithmes
 
 Onglet `#/algo`, rendu avec les textures voxel (`window.VoxelLab.face(id, side)`).
