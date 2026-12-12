@@ -1622,3 +1622,19 @@ body.view-fullgame .modeswitch { display: none !important; }
 #fg-canvas { touch-action: none; }
 .fullgame-objective { position: absolute; left: 14px; right: 58px; bottom: 14px; z-index: 2; padding: 10px 12px; border: 1px solid rgba(242,207,115,.28); border-radius: 10px; background: rgba(4,7,12,.82); backdrop-filter: blur(8px); color: #f4f0df; font-size: 12px; line-height: 1.35; pointer-events: none; }
 .fullgame-objective b { display: block; color: #f2cf73; margin-bottom: 2px; }
+
+/* Shaders 2D / 3D toggle */
+.shader-mode { display: inline-flex; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: #0d1016; }
+.shader-mode button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 600 11px var(--mono);
+  letter-spacing: .04em;
+  padding: 5px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.shader-mode button.is-on { background: #1c2230; color: var(--ink); }
+.shader-mode button:hover { color: var(--ink); }
