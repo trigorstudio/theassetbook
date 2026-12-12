@@ -166,7 +166,9 @@ Onglet `#/proc3d`. Le kit temple contient 11 modules GLB tilables sur grille de 
 - Moteur : `web/js/proc3d/proc3d.js` (`window.Proc3DLab`), UI : `web/js/proc3d/ui.js`.
 - La carte **Temple dungeon** réutilise `ALGO.dungeonGenerate` puis convertit la grille en
   placements monde : sols sur cellules carvees, murs sur frontières vide/sol, coins/toits sur
-  salles, portes vers corridors, piliers/escaliers/autels selon les types de salles.
+  salles, portes vers corridors, piliers/escaliers/autels selon les types de salles. Les coins
+  rectangulaires propres remplacent les deux segments droits par `temple-wall-corner` ; les
+  strips de toit restent continus et `temple-roof-corner` couvre la jointure.
 - API agent :
   `await Proc3DLab.load()` ; `Proc3DLab.generate(seed, params)` ;
   `Proc3DLab.composeModels(scene.placements)` pour un mesh compatible `GLB.render` ;

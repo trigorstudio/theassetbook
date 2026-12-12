@@ -375,14 +375,16 @@ node tools/build.mjs
 The **Temple dungeon** card reuses `ALGO.dungeonGenerate` (`web/js/algos/dungeon.js`) and converts
 the generated grid into GLB placements: floor modules on carved cells, wall modules on floor/void
 boundaries, corner and roof modules on room outlines, door frames at corridor crossings, plus
-pillars, stairs and altars in special rooms. **Random** rolls a new seed; sliders control room
-count, corridor width, pillar density, roof edges and ornate floors.
+pillars, stairs and altars in special rooms. Clean rectangular corners replace the two meeting
+straight segments with the L-shaped corner module, while roof strips remain continuous and hip
+caps cover the turns. **Random** rolls a new seed; sliders control room count, corridor width,
+pillar density, roof edges and ornate floors.
 
 Agent-facing API:
 
 ```js
 await Proc3DLab.load();
-const scene = Proc3DLab.generate(seed, { rooms: 9, corridor: 1, pillars: 78, roof: 55, ornate: 28 });
+const scene = Proc3DLab.generate(seed, { rooms: 9, corridor: 1, pillars: 78, roof: 100, ornate: 28 });
 const model = Proc3DLab.composeModels(scene.placements); // renderable by GLB.render
 const data = Proc3DLab.serialize(scene);                 // grid + world-space placements
 ```

@@ -11,7 +11,7 @@
     ],
     "description": "A 2\u00d72 stone floor module for grid temple layouts.",
     "glb": "3d/temple/glb/temple-floor.glb",
-    "bytes": 7544
+    "bytes": 7232
   },
   {
     "id": "temple-floor-ornate",
@@ -25,7 +25,7 @@
     ],
     "description": "Decorated 2\u00d72 floor tile with gold trim and a lapis center.",
     "glb": "3d/temple/glb/temple-floor-ornate.glb",
-    "bytes": 12056
+    "bytes": 11744
   },
   {
     "id": "temple-wall",
@@ -39,7 +39,7 @@
     ],
     "description": "Straight 2-unit wall segment with capstone and blue insets.",
     "glb": "3d/temple/glb/temple-wall.glb",
-    "bytes": 12168
+    "bytes": 11856
   },
   {
     "id": "temple-wall-corner",
@@ -53,7 +53,7 @@
     ],
     "description": "Inside corner wall module for turning temple enclosures.",
     "glb": "3d/temple/glb/temple-wall-corner.glb",
-    "bytes": 13332
+    "bytes": 16476
   },
   {
     "id": "temple-door",
@@ -67,7 +67,7 @@
     ],
     "description": "Open ceremonial doorway with lintel and gold trim.",
     "glb": "3d/temple/glb/temple-door.glb",
-    "bytes": 12132
+    "bytes": 11820
   },
   {
     "id": "temple-pillar",
@@ -81,7 +81,7 @@
     ],
     "description": "Full pillar with base, shaft, capital and gold top.",
     "glb": "3d/temple/glb/temple-pillar.glb",
-    "bytes": 14388
+    "bytes": 14076
   },
   {
     "id": "temple-pillar-broken",
@@ -95,7 +95,7 @@
     ],
     "description": "Ruined pillar variant with rubble for aged temples.",
     "glb": "3d/temple/glb/temple-pillar-broken.glb",
-    "bytes": 11396
+    "bytes": 11084
   },
   {
     "id": "temple-roof-edge",
@@ -109,7 +109,7 @@
     ],
     "description": "Straight sloped roof edge sized for a 2-unit wall segment.",
     "glb": "3d/temple/glb/temple-roof-edge.glb",
-    "bytes": 8512
+    "bytes": 8200
   },
   {
     "id": "temple-roof-corner",
@@ -123,7 +123,7 @@
     ],
     "description": "Pyramidal corner cap joining two roof edges.",
     "glb": "3d/temple/glb/temple-roof-corner.glb",
-    "bytes": 9384
+    "bytes": 9192
   },
   {
     "id": "temple-stairs",
@@ -137,7 +137,7 @@
     ],
     "description": "Four-step stair module for entrances and raised sanctums.",
     "glb": "3d/temple/glb/temple-stairs.glb",
-    "bytes": 14444
+    "bytes": 14132
   },
   {
     "id": "temple-altar",
@@ -151,6 +151,6 @@
     ],
     "description": "Boss/treasure room altar with lapis crystal and ember crown.",
     "glb": "3d/temple/glb/temple-altar.glb",
-    "bytes": 11760
+    "bytes": 11444
   }
 ]

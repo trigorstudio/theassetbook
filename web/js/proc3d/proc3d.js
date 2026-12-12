@@ -25,7 +25,7 @@
   }
 
   function defaults() {
-    return { rooms: 9, corridor: 1, pillars: 78, roof: 55, ornate: 28 };
+    return { rooms: 9, corridor: 1, pillars: 78, roof: 100, ornate: 28 };
   }
 
   function paramsIn(p) {
@@ -134,48 +134,76 @@
       }
     }
 
+    // Clean rectangular outside corners replace the two straight wall segments
+    // that meet there. This avoids doubled geometry and lets the L-shaped corner
+    // module own the turn. Corners touching a corridor/opening keep normal walls.
+    var skipWalls = {};
+    var cornerPlacements = [];
+    function cornerCandidate(r, kind) {
+      var x, y;
+      if (kind === 'nw') { x = r.x; y = r.y; return !isFloor(layout, x, y - 1) && !isFloor(layout, x - 1, y); }
+      if (kind === 'ne') { x = r.x + r.w - 1; y = r.y; return !isFloor(layout, x, y - 1) && !isFloor(layout, x + 1, y); }
+      if (kind === 'se') { x = r.x + r.w - 1; y = r.y + r.h - 1; return !isFloor(layout, x, y + 1) && !isFloor(layout, x + 1, y); }
+      x = r.x; y = r.y + r.h - 1;
+      return !isFloor(layout, x, y + 1) && !isFloor(layout, x - 1, y);
+    }
+    (layout.rooms || []).forEach(function (r) {
+      var defs = [
+        { kind: 'nw', gx: r.x, gy: r.y, rot: 0, keys: ['n' + r.x + ',' + r.y, 'w' + r.x + ',' + r.y] },
+        { kind: 'ne', gx: r.x + r.w, gy: r.y, rot: Math.PI / 2, keys: ['n' + (r.x + r.w - 1) + ',' + r.y, 'e' + (r.x + r.w - 1) + ',' + r.y] },
+        { kind: 'se', gx: r.x + r.w, gy: r.y + r.h, rot: Math.PI, keys: ['s' + (r.x + r.w - 1) + ',' + (r.y + r.h - 1), 'e' + (r.x + r.w - 1) + ',' + (r.y + r.h - 1)] },
+        { kind: 'sw', gx: r.x, gy: r.y + r.h, rot: -Math.PI / 2, keys: ['s' + r.x + ',' + (r.y + r.h - 1), 'w' + r.x + ',' + (r.y + r.h - 1)] }
+      ];
+      defs.forEach(function (corner) {
+        if (!cornerCandidate(r, corner.kind)) return;
+        corner.keys.forEach(function (key) { skipWalls[key] = 1; });
+        cornerPlacements.push(corner);
+      });
+    });
+
     // Boundary wall modules. A wall is inserted wherever carved floor touches void.
+    // Roof strips are independent from wall replacement so corners stay fully covered.
     var wallKeys = {};
     for (y = 0; y < layout.rows; y++) {
       for (x = 0; x < layout.cols; x++) {
         if (!isFloor(layout, x, y)) continue;
         var cc = cellCenter(layout, x, y);
         if (!isFloor(layout, x, y - 1)) {
-          wallKeys['n' + x + ',' + y] = 1;
-          add('temple-wall', cc.x, cc.z - TILE / 2, 0, 0, { cell: [x, y], role: 'wall' });
+          if (!skipWalls['n' + x + ',' + y]) {
+            wallKeys['n' + x + ',' + y] = 1;
+            add('temple-wall', cc.x, cc.z - TILE / 2, 0, 0, { cell: [x, y], role: 'wall' });
+          }
           if ((hash2(x, y, seed + 12) % 100) < p.roof) add('temple-roof-edge', cc.x, cc.z - TILE / 2, 0, 1.43, { cell: [x, y], role: 'roof' });
         }
         if (!isFloor(layout, x, y + 1)) {
-          wallKeys['s' + x + ',' + y] = 1;
-          add('temple-wall', cc.x, cc.z + TILE / 2, 0, 0, { cell: [x, y], role: 'wall' });
+          if (!skipWalls['s' + x + ',' + y]) {
+            wallKeys['s' + x + ',' + y] = 1;
+            add('temple-wall', cc.x, cc.z + TILE / 2, 0, 0, { cell: [x, y], role: 'wall' });
+          }
           if ((hash2(x, y, seed + 22) % 100) < p.roof) add('temple-roof-edge', cc.x, cc.z + TILE / 2, 0, 1.43, { cell: [x, y], role: 'roof' });
         }
         if (!isFloor(layout, x - 1, y)) {
-          wallKeys['w' + x + ',' + y] = 1;
-          add('temple-wall', cc.x - TILE / 2, cc.z, Math.PI / 2, 0, { cell: [x, y], role: 'wall' });
+          if (!skipWalls['w' + x + ',' + y]) {
+            wallKeys['w' + x + ',' + y] = 1;
+            add('temple-wall', cc.x - TILE / 2, cc.z, Math.PI / 2, 0, { cell: [x, y], role: 'wall' });
+          }
           if ((hash2(x, y, seed + 32) % 100) < p.roof) add('temple-roof-edge', cc.x - TILE / 2, cc.z, Math.PI / 2, 1.43, { cell: [x, y], role: 'roof' });
         }
         if (!isFloor(layout, x + 1, y)) {
-          wallKeys['e' + x + ',' + y] = 1;
-          add('temple-wall', cc.x + TILE / 2, cc.z, Math.PI / 2, 0, { cell: [x, y], role: 'wall' });
+          if (!skipWalls['e' + x + ',' + y]) {
+            wallKeys['e' + x + ',' + y] = 1;
+            add('temple-wall', cc.x + TILE / 2, cc.z, Math.PI / 2, 0, { cell: [x, y], role: 'wall' });
+          }
           if ((hash2(x, y, seed + 42) % 100) < p.roof) add('temple-roof-edge', cc.x + TILE / 2, cc.z, Math.PI / 2, 1.43, { cell: [x, y], role: 'roof' });
         }
       }
     }
 
-    // Room corners get the dedicated corner module; rotations point the two wings inward.
-    (layout.rooms || []).forEach(function (r) {
-      var corners = [
-        { gx: r.x, gy: r.y, rot: 0 },
-        { gx: r.x + r.w, gy: r.y, rot: Math.PI / 2 },
-        { gx: r.x + r.w, gy: r.y + r.h, rot: Math.PI },
-        { gx: r.x, gy: r.y + r.h, rot: -Math.PI / 2 }
-      ];
-      corners.forEach(function (corner) {
-        var gp = gridPoint(layout, corner.gx, corner.gy);
-        add('temple-wall-corner', gp.x, gp.z, corner.rot, 0, { role: 'wall-corner' });
-        if (p.roof > 20) add('temple-roof-corner', gp.x, gp.z, corner.rot, 1.43, { role: 'roof-corner' });
-      });
+    // Dedicated L-shaped corner modules own every clean room corner.
+    cornerPlacements.forEach(function (corner) {
+      var gp = gridPoint(layout, corner.gx, corner.gy);
+      add('temple-wall-corner', gp.x, gp.z, corner.rot, 0, { role: 'wall-corner' });
+      if (p.roof > 20) add('temple-roof-corner', gp.x, gp.z, corner.rot, 1.43, { role: 'roof-corner' });
     });
 
     // Door frames face the corridor attached to each room boundary.

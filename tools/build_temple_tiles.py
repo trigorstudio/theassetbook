@@ -33,7 +33,7 @@ def texture_png(hexcol, seed):
     blocks = {}
     for by in range(8):
         for bx in range(8):
-            blocks[(bx, by)] = 1.0 + (rnd.random() - 0.5) * 0.28
+            blocks[(bx, by)] = 1.0 + (rnd.random() - 0.5) * 0.14
     for y in range(32):
         for x in range(32):
             f = blocks[(x // 4, y // 4)]
@@ -91,14 +91,14 @@ class Builder:
             indices.extend([base, base + 1, base + 2, base, base + 2, base + 3])
         self.add_part(mat, positions, uvs, indices)
 
-    def cylinder(self, mat, center, radius, height, segments=10, radius_top=None):
+    def cylinder(self, mat, center, radius, height, segments=10, radius_top=None, phase=0):
         cx, cy, cz = center
         rt = radius if radius_top is None else radius_top
         y0, y1 = cy - height / 2, cy + height / 2
         positions, uvs, indices = [], [], []
         for i in range(segments):
-            a0 = i * math.pi * 2 / segments
-            a1 = (i + 1) * math.pi * 2 / segments
+            a0 = phase + i * math.pi * 2 / segments
+            a1 = phase + (i + 1) * math.pi * 2 / segments
             x00, z00 = cx + math.cos(a0) * radius, cz + math.sin(a0) * radius
             x01, z01 = cx + math.cos(a1) * radius, cz + math.sin(a1) * radius
             x10, z10 = cx + math.cos(a0) * rt, cz + math.sin(a0) * rt
@@ -288,15 +288,20 @@ def asset_wall():
 
 def asset_corner():
     b = Builder()
-    b.cube('stone', (.35, .68, 0), (1.3, 1.28, .34))
-    b.cube('stone', (0, .68, .35), (.34, 1.28, 1.3))
-    b.cube('stone-dark', (.34, .18, .0), (1.34, .28, .42))
-    b.cube('stone-dark', (0, .18, .34), (.42, .28, 1.34))
-    b.cube('sand', (.35, 1.38, 0), (1.42, .16, .44))
-    b.cube('sand', (0, 1.38, .35), (.44, .16, 1.42))
-    b.cube('gold', (0, .82, 0), (.48, 1.0, .48))
+    # Canonical outside corner at the grid intersection, with two full 2-unit
+    # wings extending toward +X and +Z. Rotating the module makes it replace the
+    # two straight wall segments meeting at a room corner without overlap.
+    b.cube('stone', (1.0, .68, 0), (2.0, 1.28, .34))
+    b.cube('stone', (0, .68, 1.0), (.34, 1.28, 2.0))
+    b.cube('stone', (0, .68, 0), (.48, 1.32, .48))
+    b.cube('stone-dark', (1.0, .18, 0), (2.04, .28, .42))
+    b.cube('stone-dark', (0, .18, 1.0), (.42, .28, 2.04))
+    b.cube('sand', (1.0, 1.38, 0), (2.08, .16, .44))
+    b.cube('sand', (0, 1.38, 1.0), (.44, .16, 2.08))
+    b.cube('gold', (0, 1.42, 0), (.52, .2, .52))
+    b.cube('lapis', (1.0, .92, .181), (.12, .34, .025))
+    b.cube('lapis', (.181, .92, 1.0), (.025, .34, .12))
     return b
-
 
 def asset_door():
     b = Builder()
@@ -339,8 +344,8 @@ def asset_roof_edge():
 def asset_roof_corner():
     b = Builder()
     b.cube('roof-dark', (0, .06, 0), (1.25, .12, 1.25))
-    b.cylinder('roof', (0, .34, 0), .78, .5, segments=4, radius_top=.12)
-    b.cylinder('gold', (0, .62, 0), .1, .12, segments=4)
+    b.cylinder('roof', (0, .34, 0), .78, .5, segments=4, radius_top=.12, phase=math.pi / 4)
+    b.cylinder('gold', (0, .62, 0), .1, .12, segments=4, phase=math.pi / 4)
     return b
 
 
