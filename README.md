@@ -378,7 +378,8 @@ boundaries, corner and roof modules on room outlines, door frames at corridor cr
 pillars, stairs and altars in special rooms. Clean rectangular corners replace the two meeting
 straight segments with the L-shaped corner module, while roof strips remain continuous and hip
 caps cover the turns. **Random** rolls a new seed; sliders control room count, corridor width,
-pillar density, roof edges and ornate floors.
+pillar density, roof edges and ornate floors. Ornate slabs stay inside room interiors,
+clear of walls, doors and pillars; pillars also keep one tile of clearance around doorways.
 
 Agent-facing API:
 

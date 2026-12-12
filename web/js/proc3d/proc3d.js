@@ -124,12 +124,54 @@
       });
     }
 
-    // Floor modules cover every carved cell; ornate variants are deterministic accents.
+    function cellKey(x, y) { return x + ',' + y; }
+    function nearCellList(cells, x, y, radius) {
+      for (var ci = 0; ci < cells.length; ci++) {
+        if (Math.max(Math.abs(cells[ci][0] - x), Math.abs(cells[ci][1] - y)) <= radius) return true;
+      }
+      return false;
+    }
+
+    var doorCells = Object.keys(layout.doors || {}).map(function (key) {
+      var parts = key.split(',');
+      return [Number(parts[1]), Number(parts[0])];
+    });
+
+    // Resolve pillar positions before floors so decorative slabs never occupy
+    // the same tile. Pillars also keep one tile of clearance around doorways.
+    var pillarPlacements = [];
+    var pillarKeys = {};
+    (layout.rooms || []).forEach(function (r) {
+      if (r.w < 5 || r.h < 5) return;
+      var spots = [
+        [r.x + 1, r.y + 1],
+        [r.x + r.w - 2, r.y + 1],
+        [r.x + 1, r.y + r.h - 2],
+        [r.x + r.w - 2, r.y + r.h - 2]
+      ];
+      spots.forEach(function (spot, index) {
+        if ((hash2(spot[0], spot[1], seed + r.id * 37) % 100) >= p.pillars) return;
+        if (!isFloor(layout, spot[0], spot[1])) return;
+        if (nearCellList(doorCells, spot[0], spot[1], 1)) return;
+        pillarKeys[cellKey(spot[0], spot[1])] = 1;
+        pillarPlacements.push({ room: r, spot: spot, index: index });
+      });
+    });
+
+    // Floor modules cover every carved cell. Ornate slabs are interior room accents
+    // only: one tile clear of walls and doorways, and never merged into pillars.
     for (var y = 0; y < layout.rows; y++) {
       for (var x = 0; x < layout.cols; x++) {
         if (!isFloor(layout, x, y)) continue;
         var c = cellCenter(layout, x, y);
-        var ornate = (hash2(x, y, seed) % 100) < p.ornate;
+        var type = layout.type && layout.type[y * layout.cols + x];
+        var innerRoomTile = type !== 'corridor' &&
+          isFloor(layout, x, y - 1) && isFloor(layout, x, y + 1) &&
+          isFloor(layout, x - 1, y) && isFloor(layout, x + 1, y);
+        var ornate = innerRoomTile &&
+          !pillarKeys[cellKey(x, y)] &&
+          !nearCellList(doorCells, x, y, 1) &&
+          (hash2(x, y, seed) % 100) < p.ornate;
         add(ornate ? 'temple-floor-ornate' : 'temple-floor', c.x, c.z, 0, 0, { cell: [x, y], role: 'floor' });
       }
     }
@@ -236,19 +278,12 @@
       if (r.type === 'entrance') add('temple-stairs', center.x, center.z, Math.PI, 0, { role: 'entrance' });
       if (r.type === 'boss' || r.type === 'treasure') add('temple-altar', center.x, center.z, 0, 0, { role: r.type });
 
-      if (r.w < 5 || r.h < 5) return;
-      var spots = [
-        [r.x + 1, r.y + 1],
-        [r.x + r.w - 2, r.y + 1],
-        [r.x + 1, r.y + r.h - 2],
-        [r.x + r.w - 2, r.y + r.h - 2]
-      ];
-      spots.forEach(function (spot, index) {
-        if ((hash2(spot[0], spot[1], seed + r.id * 37) % 100) >= p.pillars) return;
-        if (!isFloor(layout, spot[0], spot[1])) return;
+      pillarPlacements.forEach(function (placement) {
+        if (placement.room !== r) return;
+        var spot = placement.spot;
         var pc = cellCenter(layout, spot[0], spot[1]);
         var broken = rnd() < 0.18 || (hash2(spot[0], spot[1], seed + 77) % 100) < 12;
-        add(broken ? 'temple-pillar-broken' : 'temple-pillar', pc.x, pc.z, index * Math.PI / 2, 0, { cell: spot, role: 'pillar' });
+        add(broken ? 'temple-pillar-broken' : 'temple-pillar', pc.x, pc.z, placement.index * Math.PI / 2, 0, { cell: spot, role: 'pillar' });
       });
     });
 

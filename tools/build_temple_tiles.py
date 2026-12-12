@@ -270,7 +270,9 @@ def asset_floor():
 def asset_floor_ornate():
     b = Builder()
     b.cube('stone', (0, 0.08, 0), (2, 0.16, 2))
-    for x, z, sx, sz in [(0, -0.86, 1.65, .08), (0, .86, 1.65, .08), (-.86, 0, .08, 1.65), (.86, 0, .08, 1.65)]:
+    # Keep the gold inlay clearly inside the tile so it never disappears
+    # into neighboring walls, doors or pillars.
+    for x, z, sx, sz in [(0, -0.72, 1.38, .07), (0, .72, 1.38, .07), (-.72, 0, .07, 1.38), (.72, 0, .07, 1.38)]:
         b.cube('gold', (x, .19, z), (sx, .05, sz))
     b.cube('lapis', (0, .205, 0), (.34, .055, .34))
     return b

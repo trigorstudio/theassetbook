@@ -168,7 +168,8 @@ Onglet `#/proc3d`. Le kit temple contient 11 modules GLB tilables sur grille de 
   placements monde : sols sur cellules carvees, murs sur frontières vide/sol, coins/toits sur
   salles, portes vers corridors, piliers/escaliers/autels selon les types de salles. Les coins
   rectangulaires propres remplacent les deux segments droits par `temple-wall-corner` ; les
-  strips de toit restent continus et `temple-roof-corner` couvre la jointure.
+  strips de toit restent continus et `temple-roof-corner` couvre la jointure. Les dalles
+  ornées restent à l’intérieur des salles, sans toucher murs/portes/piliers.
 - API agent :
   `await Proc3DLab.load()` ; `Proc3DLab.generate(seed, params)` ;
   `Proc3DLab.composeModels(scene.placements)` pour un mesh compatible `GLB.render` ;
