@@ -28,6 +28,10 @@ let time = 0;
 let playing = true;
 let last = 0;
 let renderTimer = null;
+let gridViewer = null;
+let cardInstances = {};
+let cardRaf = 0;
+let cardLast = 0;
 
 function defaults(type) {
   if (!values[type.id]) {
@@ -97,7 +101,51 @@ function buildGrid() {
   buildGridNow();
 }
 
+function stopCardLoop() {
+  if (cardRaf) cancelAnimationFrame(cardRaf);
+  cardRaf = 0;
+  Object.keys(cardInstances).forEach(function (id) {
+    if (cardInstances[id] && cardInstances[id].dispose) cardInstances[id].dispose();
+  });
+  cardInstances = {};
+  if (gridViewer) { gridViewer.dispose(); gridViewer = null; }
+}
+
+function startCardLoop() {
+  if (!Object.keys(cards).length) return;
+  const tmp = document.createElement('canvas');
+  tmp.width = 320;
+  tmp.height = 180;
+  gridViewer = new Viewer(tmp, false);
+  gridViewer.renderer.toneMapping = THREE.NoToneMapping;
+  const list = TYPES2D;
+  list.forEach(function (t) {
+    const inst = t.create();
+    inst.resize(320, 180);
+    cardInstances[t.id] = inst;
+  });
+  cardLast = 0;
+  function tick(now) {
+    if (mode !== '2d' || !gridViewer) return;
+    cardRaf = requestAnimationFrame(tick);
+    if (drawer && drawer.classList.contains('is-open')) return;
+    if (now - cardLast < 66) return;
+    cardLast = now;
+    const t = now / 1000;
+    list.forEach(function (type) {
+      const inst = cardInstances[type.id];
+      const cv = cards[type.id];
+      if (!inst || !cv) return;
+      gridViewer.setInstance(inst, defaults(type));
+      gridViewer.render(t);
+      cv.getContext('2d').drawImage(gridViewer.canvas, 0, 0, 320, 180);
+    });
+  }
+  cardRaf = requestAnimationFrame(tick);
+}
+
 function buildGridNow() {
+  stopCardLoop();
   const grid = el('shader-grid');
   if (!grid) return;
   grid.innerHTML = '';
@@ -110,11 +158,15 @@ function buildGridNow() {
   viewer.dispose();
   viewer = null;
 
-  const list = activeTypes();
+  if (mode === '2d') startCardLoop();
+
+  const total = TYPES.length + TYPES2D.length;
   const count = el('shader-count');
-  if (count) count.textContent = list.length + ' shaders · ' + (mode === '2d' ? '2D UI effects · cave troll' : 'three.js');
+  if (count) count.textContent = total + ' shaders · ' + TYPES.length + ' 3D + ' + TYPES2D.length + ' 2D';
   const rail = el('nav-shaders-count');
-  if (rail) rail.textContent = String(list.length);
+  if (rail) rail.textContent = String(total);
+  const note = el('rail-note');
+  if (note) note.textContent = total + ' shaders · ' + (mode === '2d' ? '2D UI · cave troll' : 'three.js');
   const seg = el('s-mode');
   if (seg) seg.querySelectorAll('button').forEach(function (b) { b.classList.toggle('is-on', b.dataset.smode === mode); });
 }
@@ -126,15 +178,27 @@ function paramsUI(type) {
   (type.params || []).forEach(p => {
     const row = document.createElement('label');
     row.className = 'ctl';
-    row.innerHTML = '<span><span>' + p.label + '</span> <b>' + v[p.key] + '</b></span>' +
-      '<input type="range" min="' + p.min + '" max="' + p.max + '" step="' + p.step + '" value="' + v[p.key] + '">';
-    const input = row.querySelector('input');
-    const out = row.querySelector('b');
-    input.addEventListener('input', () => {
-      v[p.key] = Number(input.value);
-      out.textContent = input.value;
-      if (playing) draw();
-    });
+    if (p.type === 'color') {
+      row.innerHTML = '<span><span>' + p.label + '</span> <b>' + v[p.key] + '</b></span>' +
+        '<input type="color" value="' + v[p.key] + '">';
+      const input = row.querySelector('input');
+      const out = row.querySelector('b');
+      input.addEventListener('input', () => {
+        v[p.key] = input.value;
+        out.textContent = input.value;
+        if (playing) draw();
+      });
+    } else {
+      row.innerHTML = '<span><span>' + p.label + '</span> <b>' + v[p.key] + '</b></span>' +
+        '<input type="range" min="' + p.min + '" max="' + p.max + '" step="' + p.step + '" value="' + v[p.key] + '">';
+      const input = row.querySelector('input');
+      const out = row.querySelector('b');
+      input.addEventListener('input', () => {
+        v[p.key] = Number(input.value);
+        out.textContent = input.value;
+        if (playing) draw();
+      });
+    }
     box.appendChild(row);
   });
 }
@@ -294,14 +358,19 @@ function mount() {
 }
 
 function setActive(on) {
-  if (on) mount();
-  else close();
+  if (on) {
+    mount();
+    if (mode === '2d' && !cardRaf) startCardLoop();
+  } else {
+    close();
+    stopCardLoop();
+  }
 }
 
 window.ShaderLab = {
   mount,
   setActive,
   open,
-  count: () => activeTypes().length,
+  count: () => TYPES.length + TYPES2D.length,
   list: () => activeTypes().map(t => t.id), mode: () => mode
 };

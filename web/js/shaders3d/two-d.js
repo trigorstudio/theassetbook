@@ -5,6 +5,7 @@ const TEX_URL = new URL('../../../assets/mobs/transparent/cave-troll.png', impor
 
 let texture = null;
 let loading = null;
+export let TEX_ASPECT = 1.074;
 
 export function ready() {
   if (texture) return Promise.resolve(texture);
@@ -13,6 +14,7 @@ export function ready() {
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.onload = () => {
+        TEX_ASPECT = img.width / img.height;
         const t = new THREE.Texture(img);
         t.colorSpace = THREE.SRGBColorSpace;
         t.minFilter = THREE.LinearFilter;
@@ -27,8 +29,6 @@ export function ready() {
   }
   return loading;
 }
-
-export const TEX_ASPECT = 702 / 1513;
 
 const VERT = `
 varying vec2 vUv;
@@ -73,8 +73,7 @@ void main() {
   vec4 tex = texture2D(uTex, clamp(p, 0.0, 1.0));
   float g = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
   vec3 col = mix(tex.rgb, vec3(g), uStrength);
-  vec3 bg = backdrop(vUv);
-  gl_FragColor = vec4(mix(bg, col, inside * tex.a), 1.0);
+  gl_FragColor = vec4(mix(backdrop(vUv), col, inside * tex.a), 1.0);
 }
 `,
   sepia: `
@@ -86,24 +85,38 @@ void main() {
   mat3 m = mat3(0.393, 0.349, 0.272, 0.769, 0.686, 0.534, 0.189, 0.168, 0.131);
   vec3 sep = clamp(m * tex.rgb, 0.0, 1.0);
   vec3 col = mix(tex.rgb, sep, uStrength);
-  vec3 bg = backdrop(vUv);
-  gl_FragColor = vec4(mix(bg, col, inside * tex.a), 1.0);
+  gl_FragColor = vec4(mix(backdrop(vUv), col, inside * tex.a), 1.0);
 }
 `,
   dissolve: `
-uniform float uThreshold;
+uniform float uProgress;
 uniform float uBurn;
 void main() {
   vec2 p = fitUv(vUv);
   float inside = step(0.0, p.x) * step(p.x, 1.0) * step(0.0, p.y) * step(p.y, 1.0);
   vec4 tex = texture2D(uTex, clamp(p, 0.0, 1.0));
   float n = hash21(floor(p * 160.0));
-  float edge = smoothstep(uThreshold - 0.06, uThreshold, n);
-  if (n < uThreshold) tex.a = 0.0;
+  if (n < uProgress) tex.a = 0.0;
+  float edge = smoothstep(uProgress - 0.08, uProgress, n) * (1.0 - smoothstep(uProgress, uProgress + 0.02, n));
   vec3 burnCol = vec3(1.0, 0.55, 0.12);
-  vec3 col = mix(tex.rgb, burnCol, edge * uBurn * tex.a);
-  vec3 bg = backdrop(vUv);
-  gl_FragColor = vec4(mix(bg, col, inside * tex.a), 1.0);
+  vec3 col = mix(tex.rgb, burnCol, edge * uBurn);
+  gl_FragColor = vec4(mix(backdrop(vUv), col, inside * tex.a), 1.0);
+}
+`,
+  disperse: `
+uniform float uProgress;
+uniform float uBurn;
+void main() {
+  vec2 p = fitUv(vUv);
+  float inside = step(0.0, p.x) * step(p.x, 1.0) * step(0.0, p.y) * step(p.y, 1.0);
+  float n = hash21(floor(p * 130.0));
+  vec2 dir = vec2(hash21(floor(p * 90.0) + 7.0) - 0.5, 0.35 + 0.65 * hash21(floor(p * 90.0) + 19.0));
+  vec2 q = p + dir * uProgress * 0.16;
+  vec4 tex = texture2D(uTex, clamp(q, 0.0, 1.0));
+  tex.a *= 1.0 - smoothstep(0.1, 1.0, uProgress);
+  if (n < uProgress * 1.15) tex.a *= 0.12;
+  vec3 col = tex.rgb + vec3(0.6, 0.65, 0.75) * (1.0 - tex.a) * uBurn * 0.25;
+  gl_FragColor = vec4(mix(backdrop(vUv), col, inside * tex.a), 1.0);
 }
 `,
   shine: `
@@ -116,13 +129,13 @@ void main() {
   vec4 tex = texture2D(uTex, clamp(p, 0.0, 1.0));
   float sweep = fract((p.x + p.y * 0.55) - uTime * uSpeed);
   float band = smoothstep(0.0, uWidth, sweep) * smoothstep(uWidth * 2.0, uWidth, sweep);
-  vec3 col = tex.rgb + vec3(1.0, 0.96, 0.86) * band * uStrength * 1.6;
-  vec3 bg = backdrop(vUv);
-  gl_FragColor = vec4(mix(bg, col, inside * tex.a), 1.0);
+  vec3 col = tex.rgb + vec3(1.0, 0.96, 0.86) * band * uStrength * 1.8;
+  gl_FragColor = vec4(mix(backdrop(vUv), col, inside * tex.a), 1.0);
 }
 `,
   outline: `
 uniform float uThickness;
+uniform vec3 uColor;
 uniform float uDark;
 void main() {
   vec2 p = fitUv(vUv);
@@ -134,10 +147,9 @@ void main() {
   float aD = texture2D(uTex, clamp(p - vec2(0.0, uThickness), 0.0, 1.0)).a;
   float edge = max(max(aL, aR), max(aU, aD));
   float rim = clamp(edge - tex.a, 0.0, 1.0) * inside;
-  vec3 col = mix(tex.rgb, vec3(0.02, 0.02, 0.03), rim * uDark);
+  vec3 col = mix(tex.rgb, uColor, rim * uDark);
   float alpha = max(tex.a, rim);
-  vec3 bg = backdrop(vUv);
-  gl_FragColor = vec4(mix(bg, col, inside * alpha), 1.0);
+  gl_FragColor = vec4(mix(backdrop(vUv), col, inside * alpha), 1.0);
 }
 `,
   hue: `
@@ -164,13 +176,18 @@ void main() {
   hsv.x = fract(hsv.x + uHue / 360.0);
   hsv.y = clamp(hsv.y * uSaturation, 0.0, 1.0);
   vec3 col = hsv2rgb(hsv);
-  vec3 bg = backdrop(vUv);
-  gl_FragColor = vec4(mix(bg, col, inside * tex.a), 1.0);
+  gl_FragColor = vec4(mix(backdrop(vUv), col, inside * tex.a), 1.0);
 }
 `
 };
 
-function make2D(fragment, uniforms, params) {
+function hexToVec3(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || '#ffffff');
+  const n = m ? parseInt(m[1], 16) : 0xffffff;
+  return new THREE.Vector3(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
+}
+
+function make2D(fragment, uniforms, params, anim) {
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 10);
   camera.position.z = 1;
@@ -193,19 +210,18 @@ function make2D(fragment, uniforms, params) {
     params: params,
     update: function (t, p) {
       uniforms.uTime.value = t;
+      uniforms.uTexAspect.value = TEX_ASPECT;
       for (var i = 0; i < params.length; i++) {
         var key = params[i].key;
         var u = uniforms['u' + key.charAt(0).toUpperCase() + key.slice(1)];
-        if (u && p && p[key] !== undefined) u.value = Number(p[key]);
+        if (!u || !p || p[key] === undefined) continue;
+        if (params[i].type === 'color') u.value.copy(hexToVec3(p[key]));
+        else u.value = Number(p[key]);
       }
+      if (anim) anim(t, p, uniforms);
     },
-    resize: function (w, h) {
-      uniforms.uAspect.value = w / h;
-    },
-    dispose: function () {
-      mesh.geometry.dispose();
-      material.dispose();
-    }
+    resize: function (w, h) { uniforms.uAspect.value = w / h; },
+    dispose: function () { mesh.geometry.dispose(); material.dispose(); }
   };
 }
 
@@ -216,46 +232,69 @@ function baseUniforms() {
     uAspect: { value: 16 / 9 },
     uTexAspect: { value: TEX_ASPECT },
     uStrength: { value: 1 },
-    uThreshold: { value: 0.45 },
+    uProgress: { value: 0 },
     uBurn: { value: 1 },
     uSpeed: { value: 0.35 },
     uWidth: { value: 0.09 },
-    uThickness: { value: 0.012 },
+    uThickness: { value: 0.03 },
+    uColor: { value: hexToVec3('#ffffff') },
     uDark: { value: 1 },
     uHue: { value: 35 },
     uSaturation: { value: 1.25 }
   };
 }
 
+function pulse(amp, phase) { return 1 - amp + amp * (0.5 + 0.5 * Math.sin(phase)); }
+function loopProgress(t, hold, ramp, cycle) {
+  var c = t % cycle;
+  if (c < hold) return 0;
+  var k = Math.min(1, (c - hold) / ramp);
+  return k * k * (3 - 2 * k);
+}
+
+const A_GRAY = function (t, p, u) { u.uStrength.value = Number(p.strength) * pulse(0.45, t * 1.6); };
+const A_SEPIA = function (t, p, u) { u.uStrength.value = Number(p.strength) * pulse(0.45, t * 1.3 + 1.2); };
+const A_DISSOLVE = function (t, p, u) { u.uProgress.value = loopProgress(t, 0.5, 1.6, 2.6); };
+const A_DISPERSE = function (t, p, u) { u.uProgress.value = loopProgress(t + 0.8, 0.5, 2.0, 3.2); };
+const A_OUTLINE = function (t, p, u) { u.uThickness.value = Number(p.thickness) * pulse(0.12, t * 2.2 + 0.4); };
+const A_HUE = function (t, p, u) {
+  u.uHue.value = Number(p.hue) + Math.sin(t * 0.55) * 28;
+  u.uSaturation.value = Number(p.saturation) * pulse(0.18, t * 0.9 + 2.0);
+};
+
 export const TYPES2D = [
   {
     id: 'ui-grayscale', file: 'js/shaders3d/two-d.js', name: 'Grayscale', badge: 'UI EFFECT', kind: 'color',
     tags: ['desaturate', 'grayscale', 'ui-effect'],
-    description: 'UIEffect-style desaturation on the cave troll sprite: luminance blend with a strength slider.',
+    description: 'UIEffect-style desaturation on the cave troll sprite, pulsing gently.',
     params: [{ key: 'strength', label: 'Strength', min: 0, max: 1, step: 0.01, value: 1 }],
-    create: function () { return make2D(FRAGS.grayscale, baseUniforms(), this.params); }
+    create: function () { return make2D(FRAGS.grayscale, baseUniforms(), this.params, A_GRAY); }
   },
   {
     id: 'ui-sepia', file: 'js/shaders3d/two-d.js', name: 'Sepia', badge: 'UI EFFECT', kind: 'color',
     tags: ['sepia', 'tone', 'ui-effect'],
-    description: 'Warm sepia grade over the cave troll, like UIEffect\'s color tone effect.',
+    description: 'Warm sepia grade over the cave troll, breathing with a slow pulse.',
     params: [{ key: 'strength', label: 'Strength', min: 0, max: 1, step: 0.01, value: 1 }],
-    create: function () { return make2D(FRAGS.sepia, baseUniforms(), this.params); }
+    create: function () { return make2D(FRAGS.sepia, baseUniforms(), this.params, A_SEPIA); }
   },
   {
     id: 'ui-dissolve', file: 'js/shaders3d/two-d.js', name: 'Dissolve', badge: 'UI EFFECT', kind: 'transition',
     tags: ['dissolve', 'threshold', 'burn', 'ui-effect'],
-    description: 'Pixel-noise dissolve with a burning edge, straight from UIEffect\'s dissolve transition.',
-    params: [
-      { key: 'threshold', label: 'Threshold', min: 0, max: 1, step: 0.01, value: 0.45 },
-      { key: 'burn', label: 'Burn edge', min: 0, max: 1, step: 0.01, value: 1 }
-    ],
-    create: function () { return make2D(FRAGS.dissolve, baseUniforms(), this.params); }
+    description: 'Loop: 0% for 0.5 s, then lerps to 100% with a burning pixel edge.',
+    params: [{ key: 'burn', label: 'Burn edge', min: 0, max: 1, step: 0.01, value: 1 }],
+    create: function () { return make2D(FRAGS.dissolve, baseUniforms(), this.params, A_DISSOLVE); }
+  },
+  {
+    id: 'ui-disperse', file: 'js/shaders3d/two-d.js', name: 'Dissolve + Disperse', badge: 'UI EFFECT', kind: 'transition',
+    tags: ['dissolve', 'disperse', 'evaporate', 'ui-effect'],
+    description: 'The troll evaporates: pixels dissolve, drift upward and fade out, then loop.',
+    params: [{ key: 'burn', label: 'Glow', min: 0, max: 1, step: 0.01, value: 0.6 }],
+    create: function () { return make2D(FRAGS.disperse, baseUniforms(), this.params, A_DISPERSE); }
   },
   {
     id: 'ui-shine', file: 'js/shaders3d/two-d.js', name: 'Shine', badge: 'UI EFFECT', kind: 'transition',
     tags: ['shine', 'sweep', 'glint', 'ui-effect'],
-    description: 'Diagonal light sweep across the sprite — UIEffect\'s shine effect with speed and width.',
+    description: 'Animated diagonal light sweep across the sprite, UIEffect shine style.',
     params: [
       { key: 'speed', label: 'Speed', min: 0, max: 1.2, step: 0.01, value: 0.35 },
       { key: 'width', label: 'Band width', min: 0.02, max: 0.3, step: 0.005, value: 0.09 },
@@ -266,22 +305,23 @@ export const TYPES2D = [
   {
     id: 'ui-outline', file: 'js/shaders3d/two-d.js', name: 'Outline', badge: 'UI EFFECT', kind: 'stylize',
     tags: ['outline', 'rim', 'ui-effect'],
-    description: 'Alpha-based outline around the cave troll silhouette, UIEffect outline style.',
+    description: 'Thick white outline around the silhouette by default; colour and thickness are live.',
     params: [
-      { key: 'thickness', label: 'Thickness', min: 0.002, max: 0.04, step: 0.001, value: 0.012 },
-      { key: 'dark', label: 'Darkness', min: 0, max: 1, step: 0.01, value: 1 }
+      { key: 'thickness', label: 'Thickness', min: 0.004, max: 0.08, step: 0.001, value: 0.03 },
+      { key: 'color', label: 'Color', type: 'color', value: '#ffffff' },
+      { key: 'dark', label: 'Opacity', min: 0, max: 1, step: 0.01, value: 1 }
     ],
-    create: function () { return make2D(FRAGS.outline, baseUniforms(), this.params); }
+    create: function () { return make2D(FRAGS.outline, baseUniforms(), this.params, A_OUTLINE); }
   },
   {
     id: 'ui-hue', file: 'js/shaders3d/two-d.js', name: 'Hue / Saturation', badge: 'UI EFFECT', kind: 'color',
     tags: ['hue', 'saturation', 'grading', 'ui-effect'],
-    description: 'Hue rotation and saturation boost on the sprite, UIEffect hue/saturation style.',
+    description: 'Hue rotation and saturation breathing around the sprite, UIEffect style.',
     params: [
       { key: 'hue', label: 'Hue', min: -180, max: 180, step: 1, value: 35 },
       { key: 'saturation', label: 'Saturation', min: 0, max: 2, step: 0.01, value: 1.25 }
     ],
-    create: function () { return make2D(FRAGS.hue, baseUniforms(), this.params); }
+    create: function () { return make2D(FRAGS.hue, baseUniforms(), this.params, A_HUE); }
   }
 ];
 
