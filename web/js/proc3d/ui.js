@@ -492,6 +492,9 @@
     setActive: setActive,
     regenerate: regenerate,
     randomize: randomize,
-    count: function () { return themes.length || 1; }
+    count: function () {
+      var pack = window.TEMPLE3D_MANIFEST || {};
+      return themes.length || (pack.stats && pack.stats.themes) || (pack.themes || []).length || 1;
+    }
   };
 })();

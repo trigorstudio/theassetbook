@@ -1375,7 +1375,10 @@
     var pnav = $('#nav-3d-count');
     if (pnav && window.PROP3D_MANIFEST && PROP3D_MANIFEST.stats) pnav.textContent = String(PROP3D_MANIFEST.stats.props);
     var pc3count = $('#nav-proc3d-count');
-    if (pc3count && window.Proc3DUI) pc3count.textContent = String(Proc3DUI.count());
+    if (pc3count) {
+      var pc3manifest = window.TEMPLE3D_MANIFEST && window.TEMPLE3D_MANIFEST.stats;
+      pc3count.textContent = String((pc3manifest && pc3manifest.themes) || (window.Proc3DUI ? Proc3DUI.count() : 0));
+    }
     var shcount = $('#nav-shaders-count');
     if (shcount && window.ShaderLab) shcount.textContent = String(ShaderLab.count());
     var icount = $('#nav-icons-count');
