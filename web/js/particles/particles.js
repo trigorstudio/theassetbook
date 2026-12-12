@@ -14,6 +14,7 @@
   'use strict';
 
   var TAU = Math.PI * 2;
+  var EFFECT_SCALE = 1.7;
   var DEG = Math.PI / 180;
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -417,7 +418,7 @@
     if (this.particles.length >= cfg.maxParticles) this.particles.shift();
     var center = { x: cfg.origin.x * w, y: cfg.origin.y * h };
     var pos = spawnPosition(cfg, w, h, this.rng);
-    var unit = Math.min(w, h);
+    var unit = Math.min(w, h) * EFFECT_SCALE;
     var life = range(cfg.life, [1, 1]);
     var speed = range(cfg.speed, [0.2, 0.2]);
     var size = range(cfg.size, [0.02, 0.02]);
@@ -463,7 +464,7 @@
       }
     }
 
-    var unit = Math.min(w, h);
+    var unit = Math.min(w, h) * EFFECT_SCALE;
     var center = { x: cfg.origin.x * w, y: cfg.origin.y * h };
     for (var i = this.particles.length - 1; i >= 0; i--) {
       var p = this.particles[i];
@@ -516,7 +517,7 @@
       var alpha = clamp((cfg.alpha == null ? 1 : cfg.alpha) * curve(cfg.alphaCurve, n), 0, 1);
       if (alpha <= 0.004) continue;
       var scale = Math.max(0.02, curve(cfg.scaleCurve, n));
-      var size = Math.max(1.2, p.size * scale * 1.35);
+      var size = Math.max(1.2, p.size * scale * 1.1);
       var img = p.img;
       if (!img) { img = p.img = tinted(cfg.sprite, p.color); }
       var rotation = p.rot;

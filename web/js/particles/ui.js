@@ -100,8 +100,9 @@
       '<p class="card__tags">' + preset.tags.map(function (tag) { return '<span>' + esc(tag) + '</span>'; }).join('') + '</p></div></div>';
     var cv = art.querySelector('canvas');
     var cardCfg = deepClone(preset.config);
-    cardCfg.maxParticles = Math.min(70, cardCfg.maxParticles || 70);
-    if (cardCfg.burst) cardCfg.burst = Math.min(40, cardCfg.burst);
+    cardCfg.maxParticles = Math.min(45, cardCfg.maxParticles || 45);
+    if (cardCfg.burst) cardCfg.burst = Math.min(24, cardCfg.burst);
+    if (cardCfg.rate) cardCfg.rate = Math.min(30, cardCfg.rate);
     var em = window.ParticleLab.create(cardCfg, { seed: 1000 + index * 97 });
     var warm = 70 + ((index * 17) % 80);
     for (var i = 0; i < warm; i++) em.update(1 / 30, cv.width, cv.height);
