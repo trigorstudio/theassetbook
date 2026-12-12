@@ -157,7 +157,7 @@
     ],
     "description": "Sandstone ceremonial temple kit with lapis and gold accents. Repeating 2\u00d72 roof plate used to cover houses and halls.",
     "glb": "3d/procedural/temple/glb/temple-roof-fill.glb",
-    "bytes": 7560
+    "bytes": 5856
   },
   {
     "id": "temple-stairs",
@@ -349,7 +349,7 @@
     ],
     "description": "Grey stone castle kit with slate roofs, battlements and red banners. Repeating 2\u00d72 roof plate used to cover houses and halls.",
     "glb": "3d/procedural/chateau/glb/chateau-roof-fill.glb",
-    "bytes": 7504
+    "bytes": 5860
   },
   {
     "id": "chateau-stairs",
@@ -541,7 +541,7 @@
     ],
     "description": "Dark cave kit with rough rock, crystal inlays and mineral ridges. Repeating 2\u00d72 roof plate used to cover houses and halls.",
     "glb": "3d/procedural/grotte/glb/grotte-roof-fill.glb",
-    "bytes": 7508
+    "bytes": 5824
   },
   {
     "id": "grotte-stairs",
@@ -733,7 +733,7 @@
     ],
     "description": "Mossy forest ruin kit with bark pillars, leaf cover and amber details. Repeating 2\u00d72 roof plate used to cover houses and halls.",
     "glb": "3d/procedural/foret/glb/foret-roof-fill.glb",
-    "bytes": 7520
+    "bytes": 5836
   },
   {
     "id": "foret-stairs",
@@ -925,7 +925,7 @@
     ],
     "description": "Timber-and-plaster village kit with terracotta roofs and cobbled floors. Repeating 2\u00d72 roof plate used to cover houses and halls.",
     "glb": "3d/procedural/village/glb/village-roof-fill.glb",
-    "bytes": 7508
+    "bytes": 5848
   },
   {
     "id": "village-stairs",

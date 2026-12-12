@@ -356,7 +356,6 @@ def asset_roof_fill():
     # Shingle/ridge lines keep the tile readable when repeated over a house or hall.
     for z in (-.62, 0, .62):
         b.cube('roof-dark', (0, .175, z), (1.96, .045, .09))
-    b.cube('gold', (0, .2, 0), (.12, .05, 1.82))
     return b
 
 

@@ -380,7 +380,8 @@ Temple and castle cards reuse `ALGO.dungeonGenerate` (`web/js/algos/dungeon.js`)
 the generated grid into GLB placements: floor modules on carved cells, wall modules on floor/void
 boundaries, corner and roof modules on room outlines, door frames at corridor crossings, plus
 pillars, stairs and altars in special rooms. Cave uses cellular noise plus random walkers for an
-organic cave network; forest downsamples the existing seeded forest biome generator; village
+organic cave network, then caps enclosed non-walkable rock masses with continuous `roof-fill`
+plates while exterior rock falls away into void; forest downsamples the existing seeded forest biome generator; village
 reuses the village tilemap generator, stamping house walls, doors and repeating `roof-fill`
 plates directly onto a terrain map. Terrain tints turn each floor module into grass, paths,
 water, dirt, farms, snow, cave floor or rock while preserving the same modular GLB kit.
