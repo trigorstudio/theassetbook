@@ -169,7 +169,7 @@
     if (!activeGame) return;
     resetPlay(activeGame);
     play.active = true;
-    play.outfit = activeGame.story.genre === 'dark-fantasy' ? '#b989ff' : activeGame.story.genre === 'sci-fi' ? '#74d7ff' : activeGame.story.genre === 'polar' ? '#f0ead8' : '#ef5b51';
+    play.outfit = activeGame.story.genre === 'dark-fantasy' ? '#b989ff' : activeGame.story.genre === 'sci-fi' ? '#74d7ff' : '#ef5b51';
     var btn = el('fg-play');
     if (btn) {
       btn.classList.add('is-on');

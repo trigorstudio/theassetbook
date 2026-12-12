@@ -131,39 +131,6 @@
         { type: 'mystery', title: 'Nine missing seconds', objective: 'Investigate why every camera lost the same nine seconds.' }
       ]
     },
-    {
-      id: 'polar', label: 'Polar / Noir', color: '#ef8f6b',
-      titles: ['The {place} File', 'Blood on the {relic}', 'A Witness in {place}', 'The Last Confession'],
-      places: ['Port Haze', 'the Old Quarter', 'Marengo City', 'the Docks', 'Bellmore'],
-      allies: ['a disillusioned reporter', 'the coroner', 'an informant in a jazz club', 'the victim\'s sibling'],
-      villains: ['the Commissioner', 'a shipping magnate', 'the Red Room syndicate', 'a beloved mayor'],
-      creatures: ['the night stalker', 'the smiling killer', 'the phantom courier', 'the dockside butcher'],
-      relics: ['Missing Ledger', 'Silver Lighter', 'Frozen Negative', 'Blackmail Tape'],
-      threats: ['a corruption ring reaching city hall', 'a serial case everyone wants buried', 'a witness-protection leak', 'a dockworkers\' cover-up'],
-      openings: [
-        { type: 'call', title: 'Take the impossible case', objective: 'Accept a case the police refuse to file.' },
-        { type: 'meet', title: 'Question {ally}', objective: 'Find {ally} before someone pays for their silence.' }
-      ],
-      middles: [
-        { type: 'investigate', title: 'Follow the money', objective: 'Trace payments hidden inside a charity gala.' },
-        { type: 'rescue', title: 'Protect the witness', objective: 'Move a witness before {villain} finds them.' },
-        { type: 'relic', title: 'Recover the {relic}', objective: 'Steal back the {relic} from a locked evidence room.' },
-        { type: 'tail', title: 'Tail the courier', objective: 'Follow the courier through {place} without being seen.' },
-        { type: 'revelation', title: 'Break the alibi', objective: 'Find the contradiction in the perfect alibi.' },
-        { type: 'ally', title: 'Convince {ally}', objective: 'Earn the trust of {ally} with evidence only they understand.' }
-      ],
-      finales: [
-        { type: 'final', title: 'The deposition', objective: 'Force {villain} into the open before the evidence disappears.' },
-        { type: 'final', title: 'Midnight at {place}', objective: 'Expose {threat} and survive the final ambush.' }
-      ],
-      sides: [
-        { type: 'investigate', title: 'The pawnshop receipt', objective: 'Identify who pawned a victim\'s missing watch.' },
-        { type: 'rescue', title: 'A debtor in room 9', objective: 'Get a frightened debtor out of a mob-controlled hotel.' },
-        { type: 'delivery', title: 'The envelope job', objective: 'Deliver evidence to a judge who may be compromised.' },
-        { type: 'tail', title: 'Blue car, no plates', objective: 'Follow a blue car through the rain without losing it.' },
-        { type: 'mystery', title: 'The wrong body', objective: 'Discover why the corpse in the morgue is not the victim.' }
-      ]
-    }
   ];
 
   function defaults() {
@@ -415,8 +382,7 @@
   var GENRE_GRADES = {
     fantasy: { saturation: 1.42, brightness: 1.1, contrast: 1.05, r: 5, g: 10, b: 2 },
     'dark-fantasy': { saturation: 0.48, brightness: 0.68, contrast: 1.13, r: 8, g: -8, b: 20 },
-    'sci-fi': { saturation: 0.82, brightness: 0.92, contrast: 1.12, r: -16, g: 12, b: 34 },
-    polar: { saturation: 0.54, brightness: 0.86, contrast: 1.24, r: 24, g: 4, b: -20 }
+    'sci-fi': { saturation: 0.82, brightness: 0.92, contrast: 1.12, r: -16, g: 12, b: 34 }
   };
 
 
@@ -432,10 +398,6 @@
     'sci-fi': {
       plains: [0, 166, 154, 0.2], desert: [42, 151, 197, 0.18], forest: [0, 122, 174, 0.22],
       snow: [86, 220, 255, 0.17], swamp: [0, 190, 128, 0.22]
-    },
-    polar: {
-      plains: [164, 107, 47, 0.22], desert: [197, 116, 49, 0.18], forest: [103, 84, 39, 0.25],
-      snow: [172, 160, 136, 0.16], swamp: [88, 111, 69, 0.24]
     }
   };
 
@@ -471,7 +433,7 @@
           var key = biomeKeys[world.regions[ty * world.width + tx]];
           if (key) {
             var base = biomeColor(key);
-            var cohesion = genre === 'dark-fantasy' ? 0.28 : genre === 'sci-fi' ? 0.24 : genre === 'polar' ? 0.26 : 0.22;
+            var cohesion = genre === 'dark-fantasy' ? 0.28 : genre === 'sci-fi' ? 0.24 : 0.22;
             r = r * (1 - cohesion) + base[0] * cohesion;
             g = g * (1 - cohesion) + base[1] * cohesion;
             b = b * (1 - cohesion) + base[2] * cohesion;
@@ -727,7 +689,7 @@
     }
     var wash = game.story.genre === 'dark-fantasy' ? 'rgba(30,16,54,.16)' :
       game.story.genre === 'sci-fi' ? 'rgba(0,120,170,.09)' :
-      game.story.genre === 'polar' ? 'rgba(125,75,22,.1)' : 'rgba(70,190,80,.045)';
+      'rgba(70,190,80,.045)';
     if (!rawWorld) {
       ctx.fillStyle = wash;
       ctx.fillRect(0, 0, W, H);

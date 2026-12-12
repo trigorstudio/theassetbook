@@ -498,8 +498,8 @@
       if (window.MobsLab) window.MobsLab.setActive(false);
     } else if (shaders) {
       $('#view-title').textContent = 'Shaders';
-      $('#view-sub').textContent = 'Animated Canvas 2D shaders — water, clouds, terrain, toon, cel, PBR, lava and hologram.';
-      $('#rail-note').textContent = (window.ShaderLab ? ShaderLab.count() : 0) + ' shaders · three.js';
+      $('#view-sub').textContent = 'Shader studies — 3D three.js scenes, plus 2D UI-effect grades (UIEffect-style) on the cave troll sprite.';
+      $('#rail-note').textContent = (window.ShaderLab ? ShaderLab.count() : 0) + ' shaders · ' + (window.ShaderLab && ShaderLab.mode() === '2d' ? '2D / 3D toggle' : 'three.js');
       players.forEach(function (p) { p.pause(); });
       if (window.VoxelLab) window.VoxelLab.setActive(false);
       if (window.PropsLab) window.PropsLab.setActive(false);

@@ -8,8 +8,12 @@ import cel from './cel.js';
 import pbr from './pbr.js';
 import lava from './lava.js?v=2';
 import hologram from './hologram.js';
+import { TYPES2D, ready as ready2D } from './two-d.js';
 
 const TYPES = [water, clouds, terrain, toon, cel, pbr, lava, hologram];
+let mode = '3d';
+try { mode = localStorage.getItem('assetbook:shader-mode') || '3d'; } catch (e) {}
+function activeTypes() { return mode === '2d' ? TYPES2D : TYPES; }
 
 const el = function (id) { return document.getElementById(id); };
 let mounted = false;
@@ -36,6 +40,7 @@ function defaults(type) {
 
 function cardThumb(type) {
   const inst = type.create();
+  if (viewer && viewer.renderer) viewer.renderer.toneMapping = inst.flat2d ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
   if (inst.resize) inst.resize(320, 180);
   viewer.setInstance(inst, defaults(type));
   viewer.render(1.4);
@@ -58,8 +63,8 @@ function card(type) {
     '<div class="card__stage"><canvas width="320" height="180" aria-hidden="true"></canvas>' +
       '<div class="card__badges"><span class="badge badge--cat" style="--c:#8fd6ff"><i class="dot" style="--c:#8fd6ff"></i>' + type.badge + '</span><span class="badge badge--dur">' + type.kind + '</span></div>' +
     '</div>' +
-    '<div class="card__body"><h3 class="card__name">' + type.name + '</h3><p class="card__id">' + type.id + '</p>' +
-    '<p class="card__tags">' + type.tags.map(t => '<span>' + t + '</span>').join('') + '</p></div>';
+    '<div class="card__body"><div class="card__text"><h3 class="card__name">' + type.name + '</h3><p class="card__id">' + type.id + '</p>' +
+    '<p class="card__tags">' + type.tags.map(t => '<span>' + t + '</span>').join('') + '</p></div></div>';
 
   const cv = art.querySelector('canvas');
   cards[type.id] = cv;
@@ -83,6 +88,16 @@ function card(type) {
 }
 
 function buildGrid() {
+  if (mode === '2d') {
+    ready2D().then(function () {
+      if (mode === '2d') buildGridNow();
+    }).catch(function () {});
+    return;
+  }
+  buildGridNow();
+}
+
+function buildGridNow() {
   const grid = el('shader-grid');
   if (!grid) return;
   grid.innerHTML = '';
@@ -90,15 +105,18 @@ function buildGrid() {
   tmp.width = 320;
   tmp.height = 180;
   viewer = new Viewer(tmp, false);
-  TYPES.forEach(t => grid.appendChild(card(t)));
+  activeTypes().forEach(t => grid.appendChild(card(t)));
   viewer.inst = null;
   viewer.dispose();
   viewer = null;
 
+  const list = activeTypes();
   const count = el('shader-count');
-  if (count) count.textContent = TYPES.length + ' shaders · three.js';
+  if (count) count.textContent = list.length + ' shaders · ' + (mode === '2d' ? '2D UI effects · cave troll' : 'three.js');
   const rail = el('nav-shaders-count');
-  if (rail) rail.textContent = String(TYPES.length);
+  if (rail) rail.textContent = String(list.length);
+  const seg = el('s-mode');
+  if (seg) seg.querySelectorAll('button').forEach(function (b) { b.classList.toggle('is-on', b.dataset.smode === mode); });
 }
 
 function paramsUI(type) {
@@ -149,6 +167,7 @@ function open(type) {
   if (!viewer) viewer = new Viewer(canvas, true);
   else if (viewer.inst) viewer.inst.dispose();
   const inst = type.create();
+  viewer.renderer.toneMapping = inst.flat2d ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
   if (inst.resize) inst.resize(canvas.width, canvas.height);
   viewer.setInstance(inst, defaults(type));
   viewer.resize(canvas.width, canvas.height);
@@ -174,9 +193,10 @@ function loop() {
 }
 
 function step(dir) {
-  const idx = TYPES.indexOf(active);
+  const list = activeTypes();
+  const idx = list.indexOf(active);
   if (idx < 0) return;
-  open(TYPES[(idx + dir + TYPES.length) % TYPES.length]);
+  open(list[(idx + dir + list.length) % list.length]);
 }
 
 function close() {
@@ -196,6 +216,15 @@ function wire() {
   if (!drawer || !canvas) return;
 
   el('s-close').addEventListener('click', close);
+  const modeBox = el('s-mode');
+  if (modeBox) modeBox.addEventListener('click', function (ev) {
+    const b = ev.target.closest('button[data-smode]');
+    if (!b) return;
+    mode = b.dataset.smode;
+    try { localStorage.setItem('assetbook:shader-mode', mode); } catch (e) {}
+    if (drawer && drawer.classList.contains('is-open')) close();
+    buildGrid();
+  });
   el('s-prev').addEventListener('click', () => step(-1));
   el('s-next').addEventListener('click', () => step(1));
   document.addEventListener('keydown', (e) => {
@@ -273,6 +302,6 @@ window.ShaderLab = {
   mount,
   setActive,
   open,
-  count: () => TYPES.length,
-  list: () => TYPES.map(t => t.id)
+  count: () => activeTypes().length,
+  list: () => activeTypes().map(t => t.id), mode: () => mode
 };

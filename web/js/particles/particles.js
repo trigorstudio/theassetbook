@@ -14,6 +14,7 @@
   'use strict';
 
   var TAU = Math.PI * 2;
+  var EFFECT_SCALE = 1.7;
   var DEG = Math.PI / 180;
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -97,7 +98,8 @@
   function softDraw(ctx, s) {
     var g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
     g.addColorStop(0, 'rgba(255,255,255,1)');
-    g.addColorStop(0.32, 'rgba(255,255,255,.82)');
+    g.addColorStop(0.9, 'rgba(255,255,255,1)');
+    g.addColorStop(0.98, 'rgba(255,255,255,.35)');
     g.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, s, s);
@@ -106,9 +108,8 @@
   function dotDraw(ctx, s) {
     ctx.fillStyle = '#fff';
     ctx.beginPath();
-    ctx.arc(s / 2, s / 2, s * 0.24, 0, TAU);
+    ctx.arc(s / 2, s / 2, s * 0.34, 0, TAU);
     ctx.fill();
-    softDraw(ctx, s);
     ctx.globalCompositeOperation = 'lighter';
     ctx.fillStyle = 'rgba(255,255,255,.75)';
     ctx.beginPath();
@@ -122,8 +123,9 @@
       var y = b[1] * s;
       var r = b[2] * s;
       var g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, 'rgba(255,255,255,.62)');
-      g.addColorStop(0.58, 'rgba(255,255,255,.28)');
+      g.addColorStop(0, 'rgba(255,255,255,.92)');
+      g.addColorStop(0.82, 'rgba(255,255,255,.92)');
+      g.addColorStop(0.96, 'rgba(255,255,255,.35)');
       g.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, s, s);
@@ -173,7 +175,6 @@
     ctx.lineTo(s * 0.4, s * 0.4);
     ctx.closePath();
     ctx.fill();
-    softDraw(ctx, s);
   }
 
   function flameDraw(ctx, s) {
@@ -417,7 +418,7 @@
     if (this.particles.length >= cfg.maxParticles) this.particles.shift();
     var center = { x: cfg.origin.x * w, y: cfg.origin.y * h };
     var pos = spawnPosition(cfg, w, h, this.rng);
-    var unit = Math.min(w, h);
+    var unit = Math.min(w, h) * EFFECT_SCALE;
     var life = range(cfg.life, [1, 1]);
     var speed = range(cfg.speed, [0.2, 0.2]);
     var size = range(cfg.size, [0.02, 0.02]);
@@ -463,7 +464,7 @@
       }
     }
 
-    var unit = Math.min(w, h);
+    var unit = Math.min(w, h) * EFFECT_SCALE;
     var center = { x: cfg.origin.x * w, y: cfg.origin.y * h };
     for (var i = this.particles.length - 1; i >= 0; i--) {
       var p = this.particles[i];
@@ -509,25 +510,26 @@
     var cfg = this.config;
     ctx.save();
     ctx.globalCompositeOperation = cfg.blend || 'source-over';
+    ctx.imageSmoothingEnabled = false;
     for (var i = 0; i < this.particles.length; i++) {
       var p = this.particles[i];
       var n = clamp(p.age / p.life, 0, 1);
       var alpha = clamp((cfg.alpha == null ? 1 : cfg.alpha) * curve(cfg.alphaCurve, n), 0, 1);
       if (alpha <= 0.004) continue;
       var scale = Math.max(0.02, curve(cfg.scaleCurve, n));
-      var size = Math.max(1, p.size * scale);
-      var img = tinted(cfg.sprite, p.color);
+      var size = Math.max(1.2, p.size * scale * 1.1);
+      var img = p.img;
+      if (!img) { img = p.img = tinted(cfg.sprite, p.color); }
       var rotation = p.rot;
       if (cfg.orient) rotation += Math.atan2(p.vy, p.vx) + Math.PI / 2;
       var sx = size * (cfg.stretch || 1);
       var sy = size;
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(rotation);
+      var cos = Math.cos(rotation), sin = Math.sin(rotation);
+      ctx.setTransform(cos, sin, -sin, cos, p.x, p.y);
       ctx.globalAlpha = alpha;
       ctx.drawImage(img, -sx / 2, -sy / 2, sx, sy);
-      ctx.restore();
     }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.restore();
   };
 
