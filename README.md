@@ -360,12 +360,12 @@ plus a **Download .glb** button (built from the embedded GLB, so it also works o
 ## Procedural 3D
 
 The **3D procédurale** tab (`#/proc3d`) contains modular kits designed to be assembled by
-generation algorithms. Five themed tilesets are included on the same 2-unit grid —
-**temple**, **castle**, **cave**, **forest** and **village** — each with straight walls,
+generation algorithms. Four themed tilesets are included on the same 2-unit grid —
+**temple**, **castle**, **cave** and **forest** — each with straight walls,
 corners, floor and ornate floor tiles, roof edges/corners/fill plates, doors, pillars,
 broken pillars, stairs and altars. The main view has one assembled card per theme; opening
 a card shows the generated scene and the complete list of kit pieces inside the drawer.
-Temple and castle assemble graph dungeons, while cave, forest and village assemble organic
+Temple and castle assemble graph dungeons, while cave and forest assemble organic
 biome-style maps rather than room-and-corridor dungeons.
 
 `tools/build_temple_tiles.py` writes the GLB modules directly (no Blender dependency) and
@@ -381,12 +381,12 @@ the generated grid into GLB placements: floor modules on carved cells, wall modu
 boundaries, corner and roof modules on room outlines, door frames at corridor crossings, plus
 pillars, stairs and altars in special rooms. Cave uses cellular noise plus random walkers for an
 organic cave network, then caps enclosed non-walkable rock masses with continuous `roof-fill`
-plates while exterior rock falls away into void; forest downsamples the existing seeded forest biome generator; village
-reuses the village tilemap generator, stamping house walls, doors and repeating `roof-fill`
-plates directly onto a terrain map. Terrain tints turn each floor module into grass, paths,
+plates while exterior rock falls away into void; forest downsamples the existing seeded forest biome
+generator, then converts dense vegetation into large closed canopy masses instead of individual trees.
+Terrain tints turn each floor module into grass, paths,
 water, dirt, farms, snow, cave floor or rock while preserving the same modular GLB kit.
 **Random** rolls a new seed; sliders control room/landmark count, corridor/path width,
-pillar/tree/rock density, roof edges and ornate accents. Ornate slabs stay inside room interiors,
+pillar/rock density, roof edges and ornate accents. Ornate slabs stay inside room interiors,
 clear of walls, doors and pillars; pillars also keep one tile of clearance around doorways.
 
 Agent-facing API:
@@ -399,7 +399,7 @@ const data = Proc3DLab.serialize(scene);                 // grid + world-space p
 ```
 
 Each placement is `{ asset, position: [x,y,z], rotationY, role, tint? }`; asset ids are prefixed by
-theme (`temple-floor`, `chateau-wall`, `grotte-door`, `foret-pillar`, `village-roof-edge`, …).
+theme (`temple-floor`, `chateau-wall`, `grotte-door`, `foret-pillar`, …).
 Assets are downloadable GLBs and
 can also be instanced in three.js, Unity, Godot or Unreal.
 

@@ -43,7 +43,6 @@
   }
 
   function themeKind(meta) {
-    if (meta.id === 'village') return 'map';
     if (meta.id === 'foret' || meta.id === 'grotte') return 'biome';
     return 'dungeon';
   }

@@ -113,7 +113,7 @@
   }
 
   function isBiomeTheme(theme) {
-    return theme === 'grotte' || theme === 'foret' || theme === 'village';
+    return theme === 'grotte' || theme === 'foret';
   }
 
   function emptyType(cols, rows, value) {
@@ -259,17 +259,6 @@
     };
   }
 
-  function generateVillageLayout(seed, p) {
-    if (window.VillageLab && window.VillageLab.generate) {
-      var map = window.VillageLab.generate(seed, { size: 40, houses: p.rooms + 2, biome: 'plains-biome' });
-      var layout = sampleTerrain(map, 1);
-      layout.kind = 'village-map';
-      layout.village = map;
-      return layout;
-    }
-    return generateCaveLayout(seed, p);
-  }
-
   function generateForestLayout(seed, p) {
     if (window.BiomeLab && window.BiomeLab.generate) {
       try {
@@ -281,6 +270,47 @@
           water: 45
         });
         var layout = sampleTerrain(map, 3);
+        // Turn vegetation into large non-walkable canopy masses. Cellular majority
+        // smoothing removes noisy single-tree cells while paths, water and POI stay open.
+        var mass = [];
+        var x, y, xx, yy;
+        for (y = 0; y < layout.rows; y++) {
+          mass.push([]);
+          for (x = 0; x < layout.cols; x++) mass[y].push(layout.terrain[y][x] === 'vegetation');
+        }
+        function protectedOpen(type) {
+          return type === 'path' || type === 'water' || type === 'ice' || type === 'poi';
+        }
+        for (var pass = 0; pass < 2; pass++) {
+          var nextMass = [];
+          for (y = 0; y < layout.rows; y++) {
+            nextMass.push([]);
+            for (x = 0; x < layout.cols; x++) {
+              var near = 0;
+              for (yy = -1; yy <= 1; yy++) {
+                for (xx = -1; xx <= 1; xx++) {
+                  var nx = x + xx, ny = y + yy;
+                  if (nx < 0 || ny < 0 || nx >= layout.cols || ny >= layout.rows) near++;
+                  else if (mass[ny][nx]) near++;
+                }
+              }
+              if (mass[y][x]) nextMass[y].push(near >= 3);
+              else nextMass[y].push(near >= 5 && !protectedOpen(layout.terrain[y][x]));
+            }
+          }
+          mass = nextMass;
+        }
+        for (y = 0; y < layout.rows; y++) {
+          for (x = 0; x < layout.cols; x++) {
+            if (mass[y][x]) {
+              layout.terrain[y][x] = 'vegetation';
+              layout.grid[y][x] = 0;
+            } else {
+              if (layout.terrain[y][x] === 'vegetation') layout.terrain[y][x] = 'grass';
+              layout.grid[y][x] = 1;
+            }
+          }
+        }
         layout.kind = 'forest-biome';
         layout.forest = map;
         return layout;
@@ -293,7 +323,6 @@
 
   function generateBiomeLayout(seed, params, theme) {
     var p = paramsIn(params);
-    if (theme === 'village') return generateVillageLayout(seed, p);
     if (theme === 'foret') return generateForestLayout(seed, p);
     return generateCaveLayout(seed, p);
   }
@@ -312,7 +341,6 @@
     if (type === 'snow') return [232, 244, 248];
     if (type === 'rock' || type === 'rockVoid') return [42, 48, 45];
     if (type === 'caveFloor') return [178, 188, 178];
-    if (theme === 'village') return [112, 205, 105];
     if (theme === 'foret') return [92, 190, 95];
     return [150, 155, 150];
   }
@@ -515,50 +543,16 @@
       add(asset, xx, zz, rot, yy, meta);
     }
 
-    if (theme === 'village') {
-      for (y = 0; y < layout.rows; y++) {
-        for (x = 0; x < layout.cols; x++) {
-          type = layout.terrain[y][x];
-          c = cellCenter(layout, x, y);
-          tint = terrainTint(type, theme);
-          var inPlaza = layout.village && layout.village.plaza &&
-            x >= layout.village.plaza.x && x < layout.village.plaza.x + layout.village.plaza.w &&
-            y >= layout.village.plaza.y && y < layout.village.plaza.y + layout.village.plaza.h;
-          var ornate = inPlaza && type !== 'houseWall' && type !== 'houseRoof' && (hash2(x, y, seed + 51) % 100) < p.ornate;
-          emit(ornate ? A('floor-ornate') : A('floor'), c.x, c.z, 0, 0, { cell: [x, y], role: 'floor', tint: tint });
-        }
-      }
-      function villageType(x, y) {
-        return y >= 0 && y < layout.rows && x >= 0 && x < layout.cols ? layout.terrain[y][x] : '';
-      }
-      for (y = 0; y < layout.rows; y++) {
-        for (x = 0; x < layout.cols; x++) {
-          type = layout.terrain[y][x];
-          c = cellCenter(layout, x, y);
-          if (type === 'houseRoof') {
-            emit(A('roof-fill'), c.x, c.z, 0, 1.43, { cell: [x, y], role: 'roof' });
-          } else if (type === 'houseWall') {
-            var horizontal = villageType(x - 1, y) === 'houseWall' || villageType(x + 1, y) === 'houseWall' || villageType(x - 1, y) === 'houseDoor' || villageType(x + 1, y) === 'houseDoor';
-            var vertical = villageType(x, y - 1) === 'houseWall' || villageType(x, y + 1) === 'houseWall' || villageType(x, y - 1) === 'houseDoor' || villageType(x, y + 1) === 'houseDoor';
-            emit(A('wall'), c.x, c.z, horizontal && !vertical ? 0 : Math.PI / 2, 0, { cell: [x, y], role: 'wall' });
-          } else if (type === 'houseDoor') {
-            var horizontalDoor = villageType(x - 1, y) === 'houseWall' || villageType(x + 1, y) === 'houseWall';
-            emit(A('door'), c.x, c.z, horizontalDoor ? Math.PI / 2 : 0, 0, { cell: [x, y], role: 'door' });
-          } else if (type === 'stone') {
-            emit(A('altar'), c.x, c.z, 0, 0, { cell: [x, y], role: 'poi' });
-          } else if (type === 'vegetation' && (hash2(x, y, seed + 83) % 100) < p.pillars * 0.22) {
-            emit(A('pillar-broken'), c.x, c.z, (hash2(x, y, seed) % 4) * Math.PI / 2, 0, { cell: [x, y], role: 'vegetation' });
-          }
-        }
-      }
-      return true;
-    }
-
     if (theme === 'foret') {
       for (y = 0; y < layout.rows; y++) {
         for (x = 0; x < layout.cols; x++) {
           type = layout.terrain[y][x];
           c = cellCenter(layout, x, y);
+          if (type === 'vegetation') {
+            // Dense forest is a large closed canopy mass, not a set of individual trees.
+            emit(A('roof-fill'), c.x, c.z, (hash2(x, y, seed + 71) % 4) * Math.PI / 2, 1.43, { cell: [x, y], role: 'canopy' });
+            continue;
+          }
           tint = terrainTint(type, theme);
           var accent = type === 'poi' || ((type === 'grass' || type === 'dirt') && (hash2(x, y, seed + 52) % 100) < p.ornate * 0.18);
           emit(accent ? A('floor-ornate') : A('floor'), c.x, c.z, 0, 0, { cell: [x, y], role: 'floor', tint: tint });
@@ -566,13 +560,22 @@
       }
       for (y = 0; y < layout.rows; y++) {
         for (x = 0; x < layout.cols; x++) {
+          if (!isFloor(layout, x, y)) continue;
           type = layout.terrain[y][x];
           c = cellCenter(layout, x, y);
+          var edges = [
+            { dx: 0, dy: -1, ox: 0, oz: -TILE / 2, rot: 0, salt: 112 },
+            { dx: 0, dy: 1, ox: 0, oz: TILE / 2, rot: 0, salt: 122 },
+            { dx: -1, dy: 0, ox: -TILE / 2, oz: 0, rot: Math.PI / 2, salt: 132 },
+            { dx: 1, dy: 0, ox: TILE / 2, oz: 0, rot: Math.PI / 2, salt: 142 }
+          ];
+          edges.forEach(function (edge) {
+            if (isFloor(layout, x + edge.dx, y + edge.dy)) return;
+            emit(A('wall'), c.x + edge.ox, c.z + edge.oz, edge.rot, 0, { cell: [x, y], role: 'canopy-wall', tint: [82, 128, 68] });
+            if ((hash2(x, y, seed + edge.salt) % 100) < p.roof) emit(A('roof-edge'), c.x + edge.ox, c.z + edge.oz, edge.rot, 1.43, { cell: [x, y], role: 'canopy-edge' });
+          });
           h = hash2(x, y, seed + 91) % 100;
-          if (type === 'vegetation' && h < p.pillars * 0.62) {
-            var brokenTree = h % 100 < 10;
-            emit(brokenTree ? A('pillar-broken') : A('pillar'), c.x, c.z, (h % 4) * Math.PI / 2, 0, { cell: [x, y], role: 'tree' });
-          } else if (type === 'stone' && h < p.pillars * 0.35) {
+          if (type === 'stone' && h < p.pillars * 0.35) {
             emit(A('pillar-broken'), c.x, c.z, (h % 4) * Math.PI / 2, 0, { cell: [x, y], role: 'rock' });
           } else if (type === 'poi') {
             emit(A('altar'), c.x, c.z, 0, 0, { cell: [x, y], role: 'poi' });
@@ -686,8 +689,8 @@
       layout: layout,
       placements: placements,
       stats: {
-        rooms: (layout.rooms || []).length || (layout.village && layout.village.buildings ? layout.village.buildings.length : 0) || (layout.forest && layout.forest.pois ? layout.forest.pois.length : 0) || (layout.kind === 'cave-biome' ? 1 : 0),
-        spaceLabel: layout.kind === 'village-map' ? 'buildings' : layout.kind === 'forest-biome' ? 'landmarks' : layout.kind === 'cave-biome' ? 'cave network' : 'rooms',
+        rooms: (layout.rooms || []).length || (layout.forest && layout.forest.pois ? layout.forest.pois.length : 0) || (layout.kind === 'cave-biome' ? 1 : 0),
+        spaceLabel: layout.kind === 'forest-biome' ? 'landmarks' : layout.kind === 'cave-biome' ? 'cave network' : 'rooms',
         floorCells: placements.filter(function (it) { return it.role === 'floor'; }).length,
         modules: placements.length,
         trianglesEstimate: placements.length * 90

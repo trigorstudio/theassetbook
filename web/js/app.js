@@ -467,7 +467,7 @@
       if (window.PropsLab) window.PropsLab.setActive(true);
     } else if (proc3d) {
       $('#view-title').textContent = '3D procédurale';
-      $('#view-sub').textContent = 'Modular procedural 3D kits — temple, castle, cave, forest and village pieces assembled into seeded top-down dungeons.';
+      $('#view-sub').textContent = 'Modular procedural 3D kits — temple, castle, cave and forest pieces assembled into seeded top-down scenes.';
       $('#rail-note').textContent = (window.Proc3DUI ? Proc3DUI.count() : 0) + ' themes · modular kits · GLB';
       players.forEach(function (p) { p.pause(); });
       if (window.VoxelLab) window.VoxelLab.setActive(false);

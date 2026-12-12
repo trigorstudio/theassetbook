@@ -156,12 +156,12 @@ Onglet `#/full-world`. Moteur monde : `web/js/world/world.js` (`window.WorldLab`
 
 ## 3D procédurale / kits modulaires
 
-Onglet `#/proc3d`. Cinq kits de 12 modules GLB tilables sur grille de 2 unités :
-`temple`, `chateau`, `grotte`, `foret`, `village`. Chaque thème a les mêmes familles
+Onglet `#/proc3d`. Quatre kits de 12 modules GLB tilables sur grille de 2 unités :
+`temple`, `chateau`, `grotte`, `foret`. Chaque thème a les mêmes familles
 (`floor`, `floor-ornate`, `wall`, `wall-corner`, `door`, `pillar`, `pillar-broken`,
 `roof-edge`, `roof-corner`, `roof-fill`, `stairs`, `altar`) avec préfixe `<theme>-`. La vue principale
 contient une carte assemblée par thème ; ouvrir la carte montre les pièces du kit dans la
-colonne. `temple`/`chateau` sont des donjons à salles ; `grotte`, `foret` et `village` sont
+colonne. `temple`/`chateau` sont des donjons à salles ; `grotte` et `foret` sont
 des cartes-biomes organiques.
 
 - Sources : `tools/build_temple_tiles.py` écrit `3d/procedural/<theme>/glb/*.glb` et
@@ -177,8 +177,8 @@ des cartes-biomes organiques.
 - `grotte` utilise du bruit cellulaire reconnecté par marches aléatoires ; les masses de roche
   non praticables et enfermées sont fermées par des plaques `<theme>-roof-fill`, tandis que la
   roche extérieure profonde devient `rockVoid` (aucun module posé) pour une silhouette organique ; `foret` échantillonne
-  `BiomeLab.generate('forest-biome')` ; `village` échantillonne `VillageLab.generate` et pose
-  murs/portes de maisons plus `<theme>-roof-fill`. Les sols des biomes portent un `tint`
+  `BiomeLab.generate('forest-biome')` ; sa végétation dense est lissée en grandes masses de
+  canopée non praticables fermées par `<theme>-roof-fill`, sans arbres individuels. Les sols des biomes portent un `tint`
   RGB optionnel pour représenter herbe, chemins, eau, terre, fermes, neige, roche ou sol de cave.
 - API agent :
   `await Proc3DLab.load()` ; `Proc3DLab.generate(seed, params, themeId)` (`themeId`

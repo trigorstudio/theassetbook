@@ -420,16 +420,6 @@ THEMES = {
             'roof': '#587e3f', 'roof-dark': '#38572f', 'grass': '#4f9948', 'ember': '#eda44b'
         }
     },
-    'village': {
-        'label': 'Village',
-        'color': '#d69b64',
-        'description': 'Timber-and-plaster village kit with terracotta roofs and cobbled floors.',
-        'mats': {
-            'stone': '#b5a783', 'stone-dark': '#6c513e', 'sand': '#d0bd91',
-            'gold': '#c78342', 'lapis': '#547c9d', 'shadow': '#463326',
-            'roof': '#9c5b40', 'roof-dark': '#67392d', 'grass': '#68a94f', 'ember': '#eaa84f'
-        }
-    }
 }
 
 BASE_ASSETS = [
@@ -453,7 +443,7 @@ def decorate_theme(b, theme, base):
     # Outdoor biome kits use the same floor module as a terrain tile: a thin grass
     # cap makes grass readable, while per-cell tinting turns it into paths, water,
     # dirt, farms and snow without needing extra meshes.
-    if base == 'floor' and theme in ('foret', 'village'):
+    if base == 'floor' and theme == 'foret':
         b.cube('grass', (0, .205, 0), (1.96, .055, 1.96))
     if theme == 'chateau':
         if base == 'wall':
@@ -484,13 +474,6 @@ def decorate_theme(b, theme, base):
             b.cube('roof', (0, 1.93, 0), (.68, .2, .68))
         elif base == 'roof-edge':
             b.cube('roof', (0, .53, 0), (1.75, .16, .72))
-    elif theme == 'village':
-        if base in ('wall', 'wall-corner'):
-            for x in (-.62, .62):
-                b.cube('shadow', (x, .78, .205), (.12, 1.05, .035))
-            b.cube('shadow', (0, 1.17, .205), (1.65, .11, .035))
-        elif base == 'door':
-            b.cube('shadow', (0, 1.05, .245), (1.28, .12, .04))
 
 
 def main():
