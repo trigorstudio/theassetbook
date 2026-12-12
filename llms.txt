@@ -154,6 +154,41 @@ Onglet `#/full-world`. Moteur monde : `web/js/world/world.js` (`window.WorldLab`
   `town` (house, car, streetlamp, bench).
 - Régénération : `blender --background --python tools/build_props.py` puis `node tools/build.mjs`.
 
+## 3D procédurale / kits modulaires
+
+Onglet `#/proc3d`. Quatre kits de 12 modules GLB tilables sur grille de 2 unités :
+`temple`, `chateau`, `grotte`, `foret`. Chaque thème a les mêmes familles
+(`floor`, `floor-ornate`, `wall`, `wall-corner`, `door`, `pillar`, `pillar-broken`,
+`roof-edge`, `roof-corner`, `roof-fill`, `stairs`, `altar`) avec préfixe `<theme>-`. La vue principale
+contient une carte assemblée par thème ; ouvrir la carte montre les pièces du kit dans la
+colonne. `temple`/`chateau` sont des donjons à salles ; `grotte` et `foret` sont
+des cartes-biomes organiques.
+
+- Sources : `tools/build_temple_tiles.py` écrit `3d/procedural/<theme>/glb/*.glb` et
+  `3d/procedural/tiles.json`.
+- Manifest runtime : `web/data/temple3d.js` (`window.TEMPLE3D_MANIFEST`), GLB en base64.
+- Moteur : `web/js/proc3d/proc3d.js` (`window.Proc3DLab`), UI : `web/js/proc3d/ui.js`.
+- `temple`/`chateau` réutilisent `ALGO.dungeonGenerate` puis convertissent la grille en
+  placements monde : sols sur cellules carvees, murs sur frontières vide/sol, coins/toits sur
+  salles, portes vers corridors, piliers/escaliers/autels selon les types de salles. Les coins
+  rectangulaires propres remplacent les deux segments droits par `<theme>-wall-corner` ; les
+  strips de toit restent continus et `<theme>-roof-corner` couvre la jointure. Les dalles
+  ornées restent à l’intérieur des salles, sans toucher murs/portes/piliers.
+- `grotte` utilise du bruit cellulaire reconnecté par marches aléatoires ; les masses de roche
+  non praticables sont fermées par des plaques `<theme>-roof-fill` sur toute la carte, sans vide
+  extérieur, comme la forêt est remplie de canopée ; `foret` échantillonne
+  `BiomeLab.generate('forest-biome')` ; sa végétation dense est lissée en grandes masses de
+  canopée non praticables fermées par `<theme>-roof-fill`, sans arbres individuels. Les sols des biomes portent un `tint`
+  RGB optionnel pour représenter herbe, chemins, eau, terre, fermes, neige, roche ou sol de cave.
+- API agent :
+  `await Proc3DLab.load()` ; `Proc3DLab.generate(seed, params, themeId)` (`themeId`
+  optionnel, `temple` par défaut) ;
+  `Proc3DLab.composeModels(scene.placements)` pour un mesh compatible `GLB.render` ;
+  `Proc3DLab.serialize(scene)` pour exporter grille + placements.
+- Paramètres : `rooms` 5–14, `corridor` 1–3, `pillars`, `roof`, `ornate` en pourcentages.
+- Format placement exporté : `{ asset, position: [x,y,z], rotationY, role, tint? }`. Ne pas présumer
+  qu'un module est orienté comme un autre : appliquer `rotationY` autour de l'axe vertical.
+
 ## Noise
 
 Onglet `#/noise`. Moteur autonome : `web/js/noise/noise.js` (`window.NoiseLab`),

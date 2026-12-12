@@ -58,6 +58,10 @@
         <span class="nav__name"><i class="dot" style="--c:#e7c37d"></i><span data-i18n="nav.3d">3D props</span></span>
         <span class="nav__count" id="nav-3d-count">0</span>
       </button>
+      <button class="nav__item" type="button" id="nav-proc3d">
+        <span class="nav__name"><i class="dot" style="--c:#65d6c8"></i><span data-i18n="nav.proc3d">Procedural 3D</span></span>
+        <span class="nav__count" id="nav-proc3d-count">0</span>
+      </button>
       <button class="nav__item" type="button" id="nav-algo">
         <span class="nav__name"><i class="dot" style="--c:#9db8ff"></i><span data-i18n="nav.algo">Algorithms</span></span>
         <span class="nav__count" id="nav-algo-count">0</span>
@@ -253,11 +257,86 @@
       <div class="props__themes" id="props-grid"></div>
     </section>
 
+    <section class="props" id="proc3d-view" hidden>
+      <div class="props__bar">
+        <p class="mono dim" id="proc3d-count">—</p>
+      </div>
+      <div class="proc3d-grid" id="proc3d-grid"></div>
+    </section>
+
     <footer class="foot">
       <span class="mono" id="foot-stats">—</span>
     </footer>
   </main>
 </div>
+
+<div class="scrim" id="pc3scrim" hidden></div>
+
+<aside class="drawer voxel-drawer proc3d-drawer" id="pc3drawer" aria-hidden="true" aria-labelledby="pc3-name" tabindex="-1">
+  <div class="drawer__top">
+    <span class="mono" id="pc3-label">PROCEDURAL 3D</span>
+    <div class="drawer__nav">
+      <button class="icon-btn" id="pc3-reset" type="button" aria-label="Reset view" title="Reset view">↺</button>
+      <button class="icon-btn" id="pc3-close" type="button" aria-label="Close" title="Close (Esc)">✕</button>
+    </div>
+  </div>
+
+  <div class="drawer__preview">
+    <canvas id="pc3-canvas" width="720" height="405" aria-label="Procedural 3D preview"></canvas>
+    <div class="drawer__hud"><span id="pc3-stats">seed —</span></div>
+    <button class="icon-btn fullbtn" id="pc3-full" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button>
+  </div>
+  <div class="drawer-quick-actions">
+    <button class="btn btn--primary btn--sm" id="pc3-quick-random" type="button">Random</button>
+    <button class="btn btn--sm" id="pc3-generate" type="button">Generate</button>
+  </div>
+
+  <div class="drawer__body">
+    <div class="drawer__heading"><h2 id="pc3-name">—</h2></div>
+    <p class="mono dim" id="pc3-id">—</p>
+    <p class="drawer__desc" id="pc3-desc"></p>
+    <p class="card__tags" id="pc3-tags"></p>
+
+    <div class="drawer__actions pc3-back-row" id="pc3-back-row" hidden>
+      <button class="btn btn--sm" id="pc3-back" type="button">← Back to assembled scene</button>
+    </div>
+
+    <div class="ctl pc3-piece-controls">
+      <span>Kit pieces</span>
+      <div class="pc3-piece-grid" id="pc3-pieces"></div>
+    </div>
+
+    <div id="pc3-generator-controls">
+      <div id="pc3-params"></div>
+      <div class="ctl">
+        <span>Seed</span>
+        <div class="seedrow">
+          <input id="pc3-seed-input" type="number" value="7311" aria-label="Seed">
+          <button class="btn btn--sm" id="pc3-random" type="button">Random</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ctl">
+      <span>Turntable</span>
+      <button class="btn btn--sm" id="pc3-auto" type="button" aria-pressed="false">Auto-rotate</button>
+    </div>
+
+    <div class="drawer__actions">
+      <button class="btn btn--primary" id="pc3-copy-json" type="button">Copy JSON</button>
+      <button class="btn" id="pc3-download-json" type="button">Download JSON</button>
+      <button class="btn" id="pc3-download-glb" type="button" hidden>Download .glb</button>
+    </div>
+
+    <details class="code">
+      <summary>Placement JSON for agents</summary>
+      <pre><code id="pc3-json"></code></pre>
+    </details>
+
+    <p class="mono dim">Drag to orbit · scroll to zoom · modular pieces use a 2-unit grid</p>
+    <p class="drawer__path mono">web/js/proc3d/proc3d.js</p>
+  </div>
+</aside>
 
 <div class="scrim" id="scrim" hidden></div>
 
@@ -1249,7 +1328,11 @@
 <script src="js/world/world.js"></script>
 <script src="js/fullgame/fullgame.js"></script>
 <script src="js/fullgame/ui.js"></script>
-<script src="js/app.js?v=6"></script>
+<script src="data/temple3d.js?v=14"></script>
+<script src="js/glb.js?v=2"></script>
+<script src="js/proc3d/proc3d.js?v=15"></script>
+<script src="js/proc3d/ui.js?v=15"></script>
+<script src="js/app.js?v=10"></script>
 <script src="js/voxel.js"></script>
 <script type="module" src="js/voxel3d.js"></script>
 <script type="module" src="js/leveldesign3d.js"></script>
@@ -1274,7 +1357,6 @@
 <script src="data/mobs.js?v=3"></script>
 <script src="js/mobs.js?v=3"></script>
 <script src="js/icons.js?v=3"></script>
-<script src="js/glb.js"></script>
 <script src="js/props3d.js"></script>
 </body>
 </html>

@@ -211,7 +211,7 @@
     for (var y = 0; y < Hp; y++) {
       var t = y / Hp;
       var r = 26 + t * 6, g = 33 + t * 5, b = 46 + t * 4;
-      if (t > 0.66) { var k = (t - 0.66) / 0.34; r = 22 - k * 12; g = 25 - k * 13; b = 31 - k * 15; }
+      if (t > 0.66 && opts.shadow !== false) { var k = (t - 0.66) / 0.34; r = 22 - k * 12; g = 25 - k * 13; b = 31 - k * 15; }
       for (var x = 0; x < Wp; x++) {
         var i4 = (y * Wp + x) * 4;
         var vx = (x / Wp - 0.5) * 2, vy = (y / Hp - 0.5) * 2;
@@ -221,9 +221,9 @@
       }
     }
 
-    // soft contact shadow
+    // soft contact shadow (optional for large assembled scenes)
     var shx = Wp * 0.5, shy = Hp * 0.8, shr = Wp * 0.34;
-    for (var sy = Math.floor(shy - shr * 0.5); sy < shy + shr * 0.5; sy++) {
+    for (var sy = Math.floor(shy - shr * 0.5); opts.shadow !== false && sy < shy + shr * 0.5; sy++) {
       if (sy < 0 || sy >= Hp) continue;
       for (var sx = Math.floor(shx - shr); sx < shx + shr; sx++) {
         if (sx < 0 || sx >= Wp) continue;

@@ -42,7 +42,7 @@ runs from `file://` as long as the folder layout is preserved.
   icon exports the arrangement as `assetbook-levels.json`.
 - Live canvas previews driven by a single rAF; only visible cards animate.
 - Tabs: **2D effects**, **Transitions**, **Particles**, **Level design**, **Voxels & sprites**, **3D props**,
-  **Algorithms**, **Noise**, **Full World**, **Shaders**, **Icons** and **Mobs** (10 enemies + 10 bosses).
+  **Algorithms**, **Noise**, **Full World**, **3D procédurale**, **Shaders**, **Icons** and **Mobs** (10 enemies + 10 bosses).
 - Detail drawer: speed, two-colour palette, background, loop, hit count, spread, damage text,
   SFX toggle, integration snippet, deep link `#/fx/<id>`. Status effects add a Full / Start / Loop /
   End preview picker.
@@ -356,6 +356,52 @@ The site renders the props with `web/js/glb.js`: a ~350-line GLB parser plus a
 perspective-correct, texture-mapped, z-buffered software rasterizer on Canvas 2D — no WebGL,
 no three.js, no dependency. Cards show a three-quarter render; the drawer adds orbit, zoom, turntable and fullscreen,
 plus a **Download .glb** button (built from the embedded GLB, so it also works offline).
+
+## Procedural 3D
+
+The **3D procédurale** tab (`#/proc3d`) contains modular kits designed to be assembled by
+generation algorithms. Four themed tilesets are included on the same 2-unit grid —
+**temple**, **castle**, **cave** and **forest** — each with straight walls,
+corners, floor and ornate floor tiles, roof edges/corners/fill plates, doors, pillars,
+broken pillars, stairs and altars. The main view has one assembled card per theme; opening
+a card shows the generated scene and the complete list of kit pieces inside the drawer.
+Temple and castle assemble graph dungeons, while cave and forest assemble organic
+biome-style maps rather than room-and-corridor dungeons.
+
+`tools/build_temple_tiles.py` writes the GLB modules directly (no Blender dependency) and
+`tools/build.mjs` embeds them in `web/data/temple3d.js` as `window.TEMPLE3D_MANIFEST`.
+
+```bash
+python3 tools/build_temple_tiles.py
+node tools/build.mjs
+```
+
+Temple and castle cards reuse `ALGO.dungeonGenerate` (`web/js/algos/dungeon.js`) and convert
+the generated grid into GLB placements: floor modules on carved cells, wall modules on floor/void
+boundaries, corner and roof modules on room outlines, door frames at corridor crossings, plus
+pillars, stairs and altars in special rooms. Cave uses cellular noise plus random walkers for an
+organic cave network, then caps enclosed non-walkable rock masses with continuous `roof-fill`
+plates so the full map stays filled with rock; forest downsamples the existing seeded forest biome
+generator, then converts dense vegetation into large closed canopy masses instead of individual trees.
+Terrain tints turn each floor module into grass, paths,
+water, dirt, farms, snow, cave floor or rock while preserving the same modular GLB kit.
+**Random** rolls a new seed; sliders control room/landmark count, corridor/path width,
+pillar/rock density, roof edges and ornate accents. Ornate slabs stay inside room interiors,
+clear of walls, doors and pillars; pillars also keep one tile of clearance around doorways.
+
+Agent-facing API:
+
+```js
+await Proc3DLab.load();
+const scene = Proc3DLab.generate(seed, { rooms: 9, corridor: 1, pillars: 78, roof: 100, ornate: 28 }, 'temple');
+const model = Proc3DLab.composeModels(scene.placements); // renderable by GLB.render
+const data = Proc3DLab.serialize(scene);                 // grid + world-space placements
+```
+
+Each placement is `{ asset, position: [x,y,z], rotationY, role, tint? }`; asset ids are prefixed by
+theme (`temple-floor`, `chateau-wall`, `grotte-door`, `foret-pillar`, …).
+Assets are downloadable GLBs and
+can also be instanced in three.js, Unity, Godot or Unreal.
 
 ## Full World
 
