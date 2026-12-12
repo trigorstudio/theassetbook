@@ -97,7 +97,8 @@
   function softDraw(ctx, s) {
     var g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
     g.addColorStop(0, 'rgba(255,255,255,1)');
-    g.addColorStop(0.32, 'rgba(255,255,255,.82)');
+    g.addColorStop(0.9, 'rgba(255,255,255,1)');
+    g.addColorStop(0.98, 'rgba(255,255,255,.35)');
     g.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, s, s);
@@ -106,9 +107,8 @@
   function dotDraw(ctx, s) {
     ctx.fillStyle = '#fff';
     ctx.beginPath();
-    ctx.arc(s / 2, s / 2, s * 0.24, 0, TAU);
+    ctx.arc(s / 2, s / 2, s * 0.34, 0, TAU);
     ctx.fill();
-    softDraw(ctx, s);
     ctx.globalCompositeOperation = 'lighter';
     ctx.fillStyle = 'rgba(255,255,255,.75)';
     ctx.beginPath();
@@ -122,8 +122,9 @@
       var y = b[1] * s;
       var r = b[2] * s;
       var g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, 'rgba(255,255,255,.62)');
-      g.addColorStop(0.58, 'rgba(255,255,255,.28)');
+      g.addColorStop(0, 'rgba(255,255,255,.92)');
+      g.addColorStop(0.82, 'rgba(255,255,255,.92)');
+      g.addColorStop(0.96, 'rgba(255,255,255,.35)');
       g.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, s, s);
@@ -173,7 +174,6 @@
     ctx.lineTo(s * 0.4, s * 0.4);
     ctx.closePath();
     ctx.fill();
-    softDraw(ctx, s);
   }
 
   function flameDraw(ctx, s) {
@@ -509,13 +509,14 @@
     var cfg = this.config;
     ctx.save();
     ctx.globalCompositeOperation = cfg.blend || 'source-over';
+    ctx.imageSmoothingEnabled = false;
     for (var i = 0; i < this.particles.length; i++) {
       var p = this.particles[i];
       var n = clamp(p.age / p.life, 0, 1);
       var alpha = clamp((cfg.alpha == null ? 1 : cfg.alpha) * curve(cfg.alphaCurve, n), 0, 1);
       if (alpha <= 0.004) continue;
       var scale = Math.max(0.02, curve(cfg.scaleCurve, n));
-      var size = Math.max(1, p.size * scale);
+      var size = Math.max(1.2, p.size * scale * 1.35);
       var img = p.img;
       if (!img) { img = p.img = tinted(cfg.sprite, p.color); }
       var rotation = p.rot;
