@@ -152,6 +152,45 @@ void main() {
   gl_FragColor = vec4(mix(backdrop(vUv), col, inside * alpha), 1.0);
 }
 `,
+  breathing: `
+void main() {
+  vec2 p = fitUv(vUv);
+  float s = sin(uTime * 1.7);
+  p.y = 0.5 + (p.y - 0.5) / (1.0 + 0.035 * s);
+  p.x = 0.5 + (p.x - 0.5) / (1.0 - 0.018 * s);
+  float inside = step(0.0, p.x) * step(p.x, 1.0) * step(0.0, p.y) * step(p.y, 1.0);
+  vec4 tex = texture2D(uTex, clamp(p, 0.0, 1.0));
+  gl_FragColor = vec4(mix(backdrop(vUv), tex.rgb, inside * tex.a), 1.0);
+}
+`,
+  stretch: `
+void main() {
+  vec2 p = fitUv(vUv);
+  float s = sin(uTime * 2.3);
+  p.y = p.y / (1.0 + 0.085 * s);
+  p.x = 0.5 + (p.x - 0.5) / (1.0 - 0.065 * s);
+  float inside = step(0.0, p.x) * step(p.x, 1.0) * step(0.0, p.y) * step(p.y, 1.0);
+  vec4 tex = texture2D(uTex, clamp(p, 0.0, 1.0));
+  gl_FragColor = vec4(mix(backdrop(vUv), tex.rgb, inside * tex.a), 1.0);
+}
+`,
+  impact: `
+uniform float uStrength;
+uniform vec3 uColor;
+void main() {
+  float cyc = mod(uTime, 1.6);
+  float flash = smoothstep(0.22, 0.0, cyc);
+  flash *= flash * uStrength;
+  vec2 p = fitUv(vUv);
+  p += vec2(sin(uTime * 92.0), cos(uTime * 77.0)) * flash * 0.005;
+  p = 0.5 + (p - 0.5) / (1.0 + flash * 0.05);
+  float inside = step(0.0, p.x) * step(p.x, 1.0) * step(0.0, p.y) * step(p.y, 1.0);
+  vec4 tex = texture2D(uTex, clamp(p, 0.0, 1.0));
+  vec3 col = mix(tex.rgb, uColor, flash);
+  float alpha = max(tex.a, flash * 0.55);
+  gl_FragColor = vec4(mix(backdrop(vUv), col, inside * alpha), 1.0);
+}
+`,
   hue: `
 uniform float uHue;
 uniform float uSaturation;
@@ -312,6 +351,40 @@ export const TYPES2D = [
       { key: 'dark', label: 'Opacity', min: 0, max: 1, step: 0.01, value: 1 }
     ],
     create: function () { return make2D(FRAGS.outline, baseUniforms(), this.params, A_OUTLINE); }
+  },
+  {
+    id: 'ui-breathing', file: 'js/shaders3d/two-d.js', name: 'Breathing', badge: 'UI EFFECT', kind: 'motion',
+    tags: ['breathing', 'idle', 'scale', 'ui-effect'],
+    description: 'The cave troll breathes: a slow vertical swell with a subtle horizontal counter-move.',
+    params: [],
+    create: function () { return make2D(FRAGS.breathing, baseUniforms(), this.params); }
+  },
+  {
+    id: 'ui-stretch', file: 'js/shaders3d/two-d.js', name: 'Stretch & Squash', badge: 'UI EFFECT', kind: 'motion',
+    tags: ['stretch', 'squash', 'bounce', 'ui-effect'],
+    description: 'Cartoon stretch and squash anchored on the feet — the sprite bounces and wobbles.',
+    params: [],
+    create: function () { return make2D(FRAGS.stretch, baseUniforms(), this.params); }
+  },
+  {
+    id: 'ui-impact', file: 'js/shaders3d/two-d.js', name: 'Impact (White)', badge: 'UI EFFECT', kind: 'hit',
+    tags: ['impact', 'flash', 'white', 'hit', 'ui-effect'],
+    description: 'Hit flash: the troll pops white, shakes and punches for a moment every 1.6 s.',
+    params: [
+      { key: 'strength', label: 'Strength', min: 0, max: 1, step: 0.01, value: 1 },
+      { key: 'color', label: 'Flash color', type: 'color', value: '#ffffff' }
+    ],
+    create: function () { return make2D(FRAGS.impact, baseUniforms(), this.params); }
+  },
+  {
+    id: 'ui-impact-red', file: 'js/shaders3d/two-d.js', name: 'Impact (Red)', badge: 'UI EFFECT', kind: 'hit',
+    tags: ['impact', 'flash', 'red', 'damage', 'ui-effect'],
+    description: 'Damage flash: the troll blinks red with the same pop and shake, every 1.6 s.',
+    params: [
+      { key: 'strength', label: 'Strength', min: 0, max: 1, step: 0.01, value: 1 },
+      { key: 'color', label: 'Flash color', type: 'color', value: '#ff2b2b' }
+    ],
+    create: function () { return make2D(FRAGS.impact, baseUniforms(), this.params); }
   },
   {
     id: 'ui-hue', file: 'js/shaders3d/two-d.js', name: 'Hue / Saturation', badge: 'UI EFFECT', kind: 'color',
