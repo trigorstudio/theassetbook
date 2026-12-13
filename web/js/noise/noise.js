@@ -370,7 +370,10 @@
   };
   NOISE.curl = function (x, y, params, seed) {
     var type = NOISE.byId('curl-noise');
-    return curlField(x, y, params || (type ? defaults(type) : {}), seed || 0);
+    var p = params || (type ? defaults(type) : {});
+    var c = curlField(x, y, p, seed || 0);
+    var s = p.strength == null ? 0.9 : p.strength;
+    return { x: c.x * s, y: c.y * s };
   };
 
   var fractalParams = [
