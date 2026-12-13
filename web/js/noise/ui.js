@@ -131,6 +131,8 @@
   function updateJSON() {
     var out = el('n-json');
     if (out) out.textContent = jsonText();
+    var code = el('n-code');
+    if (code && active) code.textContent = snippet(active);
   }
 
   function snippet(type) {
