@@ -20,6 +20,7 @@
     { id: 'perlin-noise', label: 'Perlin' },
     { id: 'ridged-noise', label: 'Ridged' },
     { id: 'domain-warp', label: 'Domain warp' },
+    { id: 'curl-noise', label: 'Curl' },
     { id: 'worley-noise', label: 'Worley' },
     { id: 'voronoi-cells', label: 'Voronoi cells' }
   ];

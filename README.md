@@ -462,9 +462,9 @@ Dependencies for data generation: `web/js/algos/core.js`, `web/js/algos/dungeon.
 
 ## Noise
 
-The **Noise** tab (`#/noise`) exposes 11 seeded noise fields used in game development:
+The **Noise** tab (`#/noise`) exposes 12 seeded noise fields used in game development:
 Perlin, Simplex, value noise, fractal Brownian motion, billow, ridged multifractal,
-Worley F1, Voronoi cells, Voronoi F2−F1 cracks, domain-warped fBm and white noise.
+Worley F1, Voronoi cells, Voronoi F2−F1 cracks, domain-warped fBm, curl noise and white noise.
 Cards render deterministic previews; the drawer edits scale, octaves, gain, lacunarity,
 contrast, posterization, palette, inversion and seed, then copies/downloads a serializable
 JSON config.
@@ -473,6 +473,7 @@ Runtime contract:
 
 ```js
 const value = NoiseLab.sample('fbm-noise', u, v, config.params, config.seed); // [0,1]
+const flow = NoiseLab.curl(u, v, config.params, config.seed); // { x, y } divergence-free velocity
 NoiseLab.render(ctx, width, height, NoiseLab.byId('fbm-noise'), config.params, config.seed);
 ```
 
