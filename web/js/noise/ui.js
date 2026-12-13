@@ -131,14 +131,21 @@
   function updateJSON() {
     var out = el('n-json');
     if (out) out.textContent = jsonText();
+    var code = el('n-code');
+    if (code && active) code.textContent = snippet(active);
   }
 
   function snippet(type) {
     var cfg = JSON.stringify(window.NoiseLab.serialize(type, paramsFor(type), seedFor(type)), null, 2);
+    var extra = type.id === 'curl-noise'
+      ? '\n// 2D divergence-free velocity vector { x, y } for particles & fluid flow:\n' +
+        'const flow = NoiseLab.curl(u, v, config.params, config.seed);\n'
+      : '';
     return '<script src="web/js/noise/noise.js"><\/script>\n<script>\n' +
       'const config = ' + cfg + ';\n\n' +
       '// u,v are noise-space coordinates; the result is always in [0,1].\n' +
       'const value = NoiseLab.sample(config.type, u, v, config.params, config.seed);\n' +
+      extra +
       '<\/script>';
   }
 

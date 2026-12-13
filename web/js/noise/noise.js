@@ -40,6 +40,9 @@
     return out;
   }
 
+  var GRAD_X = [1, -1, 1, -1];
+  var GRAD_Y = [1, 1, -1, -1];
+
   function grad2(h, x, y) {
     switch (h & 3) {
       case 0: return x + y;
@@ -61,6 +64,34 @@
       var x1 = lerp(grad2(aa, xf, yf), grad2(ba, xf - 1, yf), u);
       var x2 = lerp(grad2(ab, xf, yf - 1), grad2(bb, xf - 1, yf - 1), u);
       return lerp(x1, x2, v);
+    };
+  }
+
+  function makePerlinGrad(seed) {
+    var p = permTable(seed);
+    return function perlinGrad(x, y, out) {
+      var xi = Math.floor(x), yi = Math.floor(y);
+      var xf = x - xi, yf = y - yi;
+      var X = xi & 255, Y = yi & 255;
+      var u = fade(xf), v = fade(yf);
+      var du = 30 * xf * xf * (xf - 1) * (xf - 1);
+      var dv = 30 * yf * yf * (yf - 1) * (yf - 1);
+      var aa = p[p[X] + Y] & 3, ab = p[p[X] + Y + 1] & 3;
+      var ba = p[p[X + 1] + Y] & 3, bb = p[p[X + 1] + Y + 1] & 3;
+      var gx00 = GRAD_X[aa], gy00 = GRAD_Y[aa];
+      var gx10 = GRAD_X[ba], gy10 = GRAD_Y[ba];
+      var gx01 = GRAD_X[ab], gy01 = GRAD_Y[ab];
+      var gx11 = GRAD_X[bb], gy11 = GRAD_Y[bb];
+      var n00 = gx00 * xf + gy00 * yf;
+      var n10 = gx10 * (xf - 1) + gy10 * yf;
+      var n01 = gx01 * xf + gy01 * (yf - 1);
+      var n11 = gx11 * (xf - 1) + gy11 * (yf - 1);
+      var k1 = n10 - n00;
+      var k2 = n01 - n00;
+      var k3 = n00 - n10 - n01 + n11;
+      out[0] = n00 + k1 * u + k2 * v + k3 * u * v;
+      out[1] = gx00 + (gx10 - gx00) * u + (gx01 - gx00) * v + (gx00 - gx10 - gx01 + gx11) * u * v + du * (k1 + k3 * v);
+      out[2] = gy00 + (gy10 - gy00) * u + (gy01 - gy00) * v + (gy00 - gy10 - gy01 + gy11) * u * v + dv * (k2 + k3 * u);
     };
   }
 
@@ -160,6 +191,30 @@
     if (!typeNoiseCache[key]) typeNoiseCache[key] = makePerlin(seed);
     return typeNoiseCache[key];
   }
+  function perlinGradFor(seed) {
+    var key = 'g' + seed;
+    if (!typeNoiseCache[key]) typeNoiseCache[key] = makePerlinGrad(seed);
+    return typeNoiseCache[key];
+  }
+
+  var gradScratch = [0, 0, 0];
+  function curlField(x, y, p, seed) {
+    var pg = perlinGradFor(seed);
+    var octaves = p.octaves || 4;
+    var gain = p.gain == null ? 0.5 : p.gain;
+    var lacunarity = p.lacunarity == null ? 2 : p.lacunarity;
+    var dx = 0, dy = 0, amp = 0.5, freq = 1, normsum = 0;
+    for (var i = 0; i < octaves; i++) {
+      pg(x * freq, y * freq, gradScratch);
+      dx += gradScratch[1] * amp;
+      dy += gradScratch[2] * amp;
+      normsum += amp;
+      freq *= lacunarity;
+      amp *= gain;
+    }
+    var inv = 1 / (normsum || 1);
+    return { x: dy * inv, y: -dx * inv };
+  }
 
   function sampleType(id, x, y, p, seed) {
     var n, v, cell;
@@ -220,6 +275,19 @@
       var wx = fractal(n, x + 13.7, y + 5.1, 3, 0.5, 2) * p.strength;
       var wy = fractal(n, x + 71.3, y + 41.9, 3, 0.5, 2) * p.strength;
       return norm(fractal(n, x + wx, y + wy, p.octaves, p.gain, p.lacunarity), 0.9);
+    }
+    if (id === 'curl-noise') {
+      var c = curlField(x, y, p, seed);
+      var strength = p.strength == null ? 0.9 : p.strength;
+      if (p.mode === 'magnitude') {
+        return clamp(Math.hypot(c.x, c.y) * strength * 0.72, 0, 1);
+      }
+      if (p.mode === 'direction') {
+        return (Math.atan2(c.y, c.x) / (2 * Math.PI) + 1) % 1;
+      }
+      n = perlinFor(seed);
+      var step = strength * 0.85;
+      return norm(fractal(n, x + c.x * step, y + c.y * step, p.octaves, p.gain, p.lacunarity), 0.9);
     }
     return 0;
   }
@@ -300,6 +368,13 @@
     if (!type) return 0;
     return clamp(type.sample(x, y, params || defaults(type), seed || 0), 0, 1);
   };
+  NOISE.curl = function (x, y, params, seed) {
+    var type = NOISE.byId('curl-noise');
+    var p = params || (type ? defaults(type) : {});
+    var c = curlField(x, y, p, seed || 0);
+    var s = p.strength == null ? 0.9 : p.strength;
+    return { x: c.x * s, y: c.y * s };
+  };
 
   var fractalParams = [
     { key: 'octaves', label: 'Octaves', min: 1, max: 7, step: 1, value: 4 },
@@ -343,6 +418,11 @@
   reg('domain-warp', 'Domain-Warped fBm', ['warp', 'flow', 'fantasy'],
     'fBm sampled through another noise field, bending the domain into flowing shapes for magical terrain, marble and smoke.', fractalParams.concat([
       { key: 'strength', label: 'Warp strength', min: 0, max: 3, step: 0.05, value: 1.15 }
+    ]));
+  reg('curl-noise', 'Curl Noise', ['curl', 'fluid', 'flow'],
+    'Divergence-free 2D curl of a fractal potential field (∂ψ/∂y, −∂ψ/∂x). Produces swirling fluid eddies for smoke, magic trails and turbulence without compression.', fractalParams.concat([
+      { key: 'strength', label: 'Curl strength', min: 0, max: 2.5, step: 0.05, value: 0.9 },
+      { key: 'mode', label: 'Output', type: 'select', value: 'advected', options: ['advected', 'magnitude', 'direction'] }
     ]));
   reg('white-noise', 'White Noise', ['random', 'static', 'dither'],
     'Independent random values with no spatial correlation. Useful as a deterministic hash field, static, dithering or random masks.');
