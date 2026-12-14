@@ -324,12 +324,27 @@
       return clamp(0.5 + 0.5 * Math.sin(dist * 6.2832 * (p.frequency || 0.75)), 0, 1);
     }
     if (id === 'truchet') {
-      var xi = Math.floor(x), yi = Math.floor(y);
-      var fx = x - xi, fy = y - yi;
+      // Truchet « casse » : la grille est deformee par du bruit (comme un domaine
+      // warp) et les arcs sont courbes par un bruit a basse frequence. Sans cela,
+      // le motif ressemble a une repetition mecanique, pas a un champ de bruit.
+      n = perlinFor(seed);
+      var warpT = (p.warp == null ? 0.55 : p.warp);
+      var bx = x + fractal(n, x * 0.6 + 11.3, y * 0.6 + 4.7, 3, 0.5, 2) * warpT;
+      var by = y + fractal(n, x * 0.6 + 57.1, y * 0.6 + 29.9, 3, 0.5, 2) * warpT;
+      var tailleT = Math.max(0.35, p.tile || 1);              // taille de tuile reglable
+      bx /= tailleT; by /= tailleT;
+      var xi = Math.floor(bx), yi = Math.floor(by);
+      var fx = bx - xi, fy = by - yi;
       var retourne = hash2(seed, xi, yi) > 0.5;
       var cx2 = retourne ? fx : 1 - fx;
+      // courbure : le rayon de l'arc derive legerement selon la tuile
+      var rayon = 0.5 + (hash2(seed + 37, xi, yi) - 0.5) * (p.jitter == null ? 0.22 : p.jitter);
       var dT = Math.hypot(cx2 - 0.5, fy - 0.5);
-      return clamp(1 - Math.abs(dT - 0.5) / (p.width || 0.32), 0, 1);
+      var largeur = 0.10 + 0.22 * (p.width == null ? 0.32 : p.width);
+      var arc = clamp(1 - Math.abs(dT - rayon) / largeur, 0, 1);
+      // grain fin : evite l'aspect « cadre vide / trait imprime »
+      var grainT = fractal(n, x * 8.1, y * 8.1, 2, 0.5, 2) * 0.18;
+      return clamp(arc * 0.85 + (arc > 0.02 ? grainT : 0), 0, 1);
     }
     if (id === 'brickwork') {
       var rows = p.rows || 8, cols = p.cols || 16;
@@ -527,8 +542,11 @@
       { key: 'frequency', label: 'Frequency', min: 0.2, max: 3, step: 0.05, value: 0.75 }
     ]);
   reg('truchet', 'Truchet Arcs', ['truchet', 'tiles', 'maze'],
-    'Randomly flipped quarter arcs per tile: scales, shells, pavement, veined marble and maze-like tiling.', [
-      { key: 'width', label: 'Arc width', min: 0.05, max: 0.5, step: 0.01, value: 0.32 }
+    'Noise-warped quarter arcs: the grid is bent by a noise field so the arcs flow like scales, shells, veined marble or worn pavement instead of a rigid pattern.', [
+      { key: 'width', label: 'Arc width', min: 0, max: 1, step: 0.01, value: 0.32 },
+      { key: 'tile', label: 'Tile size', min: 0.5, max: 3, step: 0.05, value: 1 },
+      { key: 'warp', label: 'Grid warp', min: 0, max: 1.5, step: 0.05, value: 0.55 },
+      { key: 'jitter', label: 'Arc jitter', min: 0, max: 0.6, step: 0.01, value: 0.22 }
     ]);
   reg('brickwork', 'Brickwork', ['brick', 'masonry', 'tiles'],
     'Offset brick rows with mortar joints and per-brick brightness variation: walls, floors, castle masonry.', [
