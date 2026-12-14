@@ -70,10 +70,6 @@
         <span class="nav__name"><i class="dot" style="--c:#8fe3a7"></i><span data-i18n="nav.noise">Noise</span></span>
         <span class="nav__count" id="nav-noise-count">0</span>
       </button>
-      <button class="nav__item" type="button" id="nav-noisewarp">
-        <span class="nav__name"><i class="dot" style="--c:#63d6c6"></i><span data-i18n="nav.noisewarp">Noise × Noise</span></span>
-        <span class="nav__count" id="nav-noisewarp-count">0</span>
-      </button>
       <button class="nav__item" type="button" id="nav-sounds">
         <span class="nav__name"><i class="dot" style="--c:#f7df5e"></i><span data-i18n="nav.sounds">Sounds</span></span>
         <span class="nav__count" id="nav-sounds-count">0</span>
@@ -256,13 +252,12 @@
         <p class="mono dim" id="noise-count">—</p>
       </div>
       <div class="algo-grid" id="noise-grid"></div>
-    </section>
 
-    <!-- Noise ameliore par du bruit : les champs de base restent simples, la
-         manipulation des coordonnees vit dans cette section dediee. -->
-    <section class="props" id="noisewarp-view" hidden>
-      <div class="props__bar">
-        <p class="mono dim" id="noisewarp-count">—</p>
+      <!-- Sous-section de Noise : les champs de base restent simples ci-dessus,
+           la manipulation des coordonnees par un autre bruit vit ici. -->
+      <div class="props__bar" style="margin-top:34px">
+        <h2 class="mono" style="margin:0 0 4px;font-size:15px" data-i18n="noise.warptitle">Noise × Noise</h2>
+        <p class="mono dim" id="noisewarp-count" style="margin:0">—</p>
       </div>
       <div class="algo-grid" id="noisewarp-grid"></div>
     </section>

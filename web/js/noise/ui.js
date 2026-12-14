@@ -153,10 +153,9 @@
     }
     var count2 = el('noisewarp-count');
     if (count2) {
-      count2.textContent = liste.length + ' compositions (base field + coordinate warp)';
+      count2.textContent = liste.length
+        + ' compositions — base field above, coordinates warped by another field';
     }
-    var rail2 = el('nav-noisewarp-count');
-    if (rail2) rail2.textContent = String(liste.length);
   }
 
   function paramsUI(type) {

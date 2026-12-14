@@ -303,7 +303,7 @@
 
   /* ----------------------------------------------------------- views --- */
   function setView(name) {
-    state.view = name === 'leveldesign' ? 'leveldesign' : name === 'dungeons' ? 'leveldesign' : (name === 'fullgame' || name === 'fullworld' || name === 'world') ? 'fullgame' : name === 'proc3d' ? 'proc3d' : name === 'voxel' ? 'voxel' : name === '3d' ? '3d' : name === 'algo' ? 'algo' : (name === 'noise' || name === 'noisewarp') ? name : name === 'sounds' ? 'sounds' : name === 'shaders' ? 'shaders' : name === 'icons' ? 'icons' : name === 'mobs' ? 'mobs' : name === 'particles' ? 'particles' : name === 'transitions' ? 'transitions' : '2d';
+    state.view = name === 'leveldesign' ? 'leveldesign' : name === 'dungeons' ? 'leveldesign' : (name === 'fullgame' || name === 'fullworld' || name === 'world') ? 'fullgame' : name === 'proc3d' ? 'proc3d' : name === 'voxel' ? 'voxel' : name === '3d' ? '3d' : name === 'algo' ? 'algo' : name === 'noise' ? 'noise' : name === 'sounds' ? 'sounds' : name === 'shaders' ? 'shaders' : name === 'icons' ? 'icons' : name === 'mobs' ? 'mobs' : name === 'particles' ? 'particles' : name === 'transitions' ? 'transitions' : '2d';
     var transitions = state.view === 'transitions';
     var particles = state.view === 'particles';
     var leveldesign = state.view === 'leveldesign';
@@ -314,7 +314,6 @@
     var proc3d = state.view === 'proc3d';
     var algo = state.view === 'algo';
     var noise = state.view === 'noise';
-    var noisewarp = state.view === 'noisewarp';
     var sounds = state.view === 'sounds';
     var shaders = state.view === 'shaders';
     var icons = state.view === 'icons';
@@ -328,7 +327,7 @@
     document.body.classList.toggle('view-3d', three);
     document.body.classList.toggle('view-proc3d', proc3d);
     document.body.classList.toggle('view-algo', algo);
-    document.body.classList.toggle('view-noise', noise || noisewarp);
+    document.body.classList.toggle('view-noise', noise);
     document.body.classList.toggle('view-sounds', sounds);
     document.body.classList.toggle('view-shaders', shaders);
     document.body.classList.toggle('view-icons', icons);
@@ -354,8 +353,6 @@
     if (algoView) algoView.hidden = !algo;
     var noiseView = $('#noise-view');
     if (noiseView) noiseView.hidden = !noise;
-    var noisewarpView = $('#noisewarp-view');
-    if (noisewarpView) noisewarpView.hidden = !noisewarp;
     var soundsView = $('#sounds-view');
     if (soundsView) soundsView.hidden = !sounds;
     var shaderView = $('#shader-view');
@@ -371,7 +368,6 @@
     var navProc3d = $('#nav-proc3d');
     var navAlgo = $('#nav-algo');
     var navNoise = $('#nav-noise');
-    var navNoiseWarp = $('#nav-noisewarp');
     var navSounds = $('#nav-sounds');
     var navWorld = $('#nav-world');
     var navFullgame = $('#nav-fullgame');
@@ -395,7 +391,6 @@
     if (navProc3d) navProc3d.classList.toggle('is-active', proc3d);
     if (navAlgo) navAlgo.classList.toggle('is-active', algo);
     if (navNoise) navNoise.classList.toggle('is-active', noise);
-    if (navNoiseWarp) navNoiseWarp.classList.toggle('is-active', noisewarp);
     if (navSounds) navSounds.classList.toggle('is-active', sounds);
     if (navShaders) navShaders.classList.toggle('is-active', shaders);
     if (navIcons) navIcons.classList.toggle('is-active', icons);
@@ -562,7 +557,7 @@
     if (window.TransitionsLabUI) window.TransitionsLabUI.setActive(transitions);
     if (window.ParticlesLabUI) window.ParticlesLabUI.setActive(particles);
     if (window.LevelDesignUI) window.LevelDesignUI.setActive(leveldesign);
-    if (window.NoiseLabUI) window.NoiseLabUI.setActive(noise || noisewarp);
+    if (window.NoiseLabUI) window.NoiseLabUI.setActive(noise);
     if (window.SoundsLabUI) window.SoundsLabUI.setActive(sounds);
     if (window.WorldLabUI) window.WorldLabUI.setActive(world);
     if (window.FullGameLabUI) window.FullGameLabUI.setActive(fullgame);
@@ -1199,8 +1194,6 @@
   if (navFullgameBtn) navFullgameBtn.addEventListener('click', function () { setView('fullgame'); });
   var navNoiseBtn = $('#nav-noise');
   if (navNoiseBtn) navNoiseBtn.addEventListener('click', function () { setView('noise'); });
-  var navNoiseWarpBtn = $('#nav-noisewarp');
-  if (navNoiseWarpBtn) navNoiseWarpBtn.addEventListener('click', function () { setView('noisewarp'); });
   var navSoundsBtn = $('#nav-sounds');
   if (navSoundsBtn) navSoundsBtn.addEventListener('click', function () { setView('sounds'); });
   var navShadersBtn = $('#nav-shaders');
@@ -1427,7 +1420,6 @@
     else if (location.hash === '#/voxel') setView('voxel');
     else if (location.hash === '#/algo') setView('algo');
     else if (location.hash === '#/noise') setView('noise');
-    else if (location.hash === '#/noisewarp') setView('noisewarp');
     else if (location.hash === '#/sounds' || location.hash === '#/sound') setView('sounds');
     else if (location.hash === '#/shaders') setView('shaders');
     else if (location.hash === '#/icons') setView('icons');
