@@ -247,6 +247,13 @@
   }
 
   function sampleType(id, x, y, p, seed) {
+    // Manipulation des coordonnees : le champ choisi dans « Warp coords by »
+    // deforme l'espace AVANT le calcul. Un seul point d'entree, donc tous les
+    // champs en profitent sans duplication.
+    if (p && p.warpBy && p.warpBy !== 'none') {
+      var w = warpCoords(x, y, p, seed);
+      x = w.x; y = w.y;
+    }
     var n, v, cell;
     if (id === 'white-noise') {
       return hash2(seed, Math.floor(x * 97), Math.floor(y * 97));
@@ -462,6 +469,15 @@
   NOISE.defaults = defaults;
   NOISE.render = render;
   NOISE.serialize = serialize;
+  // Manipulation des coordonnees par un autre bruit : le meme mecanisme que les
+  // curseurs communs, expose pour que l'UI puisse l'offrir dans une section
+  // separee (« Noise, improved by noise ») sans alourdir chaque carte.
+  NOISE.warpParams = function () { return warpParamsDecl; };
+  NOISE.warpDefaults = function () {
+    var out = {};
+    warpParamsDecl.forEach(function (d) { out[d.key] = d.value; });
+    return out;
+  };
   NOISE.sample = function (id, x, y, params, seed) {
     var type = NOISE.byId(id);
     if (!type) return 0;
@@ -479,6 +495,60 @@
     { key: 'octaves', label: 'Octaves', min: 1, max: 7, step: 1, value: 4 },
     { key: 'gain', label: 'Gain', min: 0.25, max: 0.8, step: 0.01, value: 0.5 },
     { key: 'lacunarity', label: 'Lacunarity', min: 1.4, max: 3.2, step: 0.05, value: 2 }
+  ];
+
+  // ------------------------------------------------- coordonnees UV manipulees
+  // Blender permet de brancher n'importe quel champ dans le Vector d'un autre
+  // champ : c'est ainsi qu'on obtient du marbre, des veines, de la fumee. Ici la
+  // manipulation est declarative (p.warpBy), donc serialisable dans le JSON que
+  // lit un agent — pas de graphe de noeuds a interpreter.
+  function warpCoords(x, y, p, seed) {
+    var id = p.warpBy;
+    if (!id || id === 'none') return { x: x, y: y };
+    var typeWarp = byType(id);
+    if (!typeWarp) return { x: x, y: y };
+    var force = p.warpStrength == null ? 0.6 : p.warpStrength;
+    var ech = p.warpScale == null ? 1 : p.warpScale;
+    var mode = p.warpMode || 'both';
+    var gx = x * ech, gy = y * ech;
+    if (mode === 'x') {
+      return { x: x + (sampleType(id, gx, gy, warpParams(id, seed + 1), seed + 1) - 0.5) * 2 * force, y: y };
+    }
+    if (mode === 'y') {
+      return { x: x, y: y + (sampleType(id, gx, gy, warpParams(id, seed + 2), seed + 2) - 0.5) * 2 * force };
+    }
+    // « both » : deux champs distincts pour X et Y (celui de Y est decale de 41.9)
+    var wx = sampleType(id, gx + 13.7, gy + 5.1, warpParams(id, seed + 1), seed + 1);
+    var wy = sampleType(id, gx + 41.9, gy + 27.3, warpParams(id, seed + 2), seed + 2);
+    return { x: x + (wx - 0.5) * 2 * force, y: y + (wy - 0.5) * 2 * force };
+  }
+
+  var warpParamsCache = {};
+  function byType(id) {
+    for (var i = 0; i < NOISE.types.length; i++) {
+      if (NOISE.types[i].id === id) return NOISE.types[i];
+    }
+    return null;
+  }
+  function warpParams(id, seed) {
+    var cle = id + ':' + seed;
+    if (!warpParamsCache[cle]) {
+      var t = byType(id);
+      warpParamsCache[cle] = t ? defaults(t) : {};
+    }
+    return warpParamsCache[cle];
+  }
+
+  var warpParamsDecl = [
+    { key: 'warpBy', label: 'Warp coords by', type: 'select', value: 'none',
+      options: ['none', 'perlin-noise', 'simplex-noise', 'value-noise', 'fbm-noise',
+        'billow-noise', 'ridged-noise', 'worley-noise', 'voronoi-cells',
+        'voronoi-cracks', 'dune-noise', 'wave-bands', 'wave-rings', 'truchet',
+        'brickwork', 'scratches', 'contours', 'white-noise'] },
+    { key: 'warpMode', label: 'Warp axis', type: 'select', value: 'both',
+      options: ['both', 'x', 'y'] },
+    { key: 'warpStrength', label: 'Warp strength', min: 0, max: 3, step: 0.05, value: 0.6 },
+    { key: 'warpScale', label: 'Warp scale', min: 0.25, max: 4, step: 0.05, value: 1 }
   ];
 
   function reg(id, name, tags, description, params) {
