@@ -149,7 +149,33 @@
     return lerp(lerp(a, b, u), lerp(c, d, u), v) * 2 - 1;
   }
 
-  function voronoi(seed, x, y) {
+  // ---------------------------------------------------------- distances Voronoi
+  // Blender permet de choisir la METRIQUE du Voronoi (Euclidean, Manhattan,
+  // Chebyshev, Minkowski) ; c'est elle qui fait apparaitre des cellules en
+  // losanges, en carres ou en etoiles. On la rend reglable ici.
+  var DISTANCES = {
+    euclidean: function (dx, dy) { return Math.sqrt(dx * dx + dy * dy); },
+    manhattan: function (dx, dy) { return Math.abs(dx) + Math.abs(dy); },
+    chebyshev: function (dx, dy) { return Math.max(Math.abs(dx), Math.abs(dy)); },
+    minkowski: function (dx, dy, p) {
+      var m = p.minkowski || 4;
+      return Math.pow(Math.pow(Math.abs(dx), m) + Math.pow(Math.abs(dy), m), 1 / m);
+    },
+    // m < 1 : etoiles a pointes (les coins de la cellule sont pousses loin)
+    star: function (dx, dy) {
+      return Math.pow(Math.pow(Math.abs(dx), 0.5) + Math.pow(Math.abs(dy), 0.5), 2);
+    },
+    // losange : la metrique de Manhattan vue a 45 degres
+    diamond: function (dx, dy) {
+      var u = (dx + dy) * 0.7071, v = (dx - dy) * 0.7071;
+      return Math.abs(u) + Math.abs(v);
+    }
+  };
+
+  function voronoiDist(seed, x, y, params) {
+    var p = params || {};
+    var mode = p.distance || 'euclidean';
+    var metric = DISTANCES[mode] || DISTANCES.euclidean;
     var xi = Math.floor(x), yi = Math.floor(y);
     var f1 = 99, f2 = 99, id = 0;
     for (var oy = -1; oy <= 1; oy++) {
@@ -157,20 +183,24 @@
         var cx = xi + ox, cy = yi + oy;
         var jx = hash2(seed + 17, cx, cy);
         var jy = hash2(seed + 71, cx, cy);
-        var px = cx + jx, py = cy + jy;
-        var dx = px - x, dy = py - y;
-        var d = Math.sqrt(dx * dx + dy * dy);
-        if (d < f1) {
-          f2 = f1;
-          f1 = d;
-          id = hash2(seed + 131, cx, cy);
-        } else if (d < f2) {
-          f2 = d;
-        }
+        var dx = cx + jx - x, dy = cy + jy - y;
+        var d = metric(dx, dy, p);
+        if (d < f1) { f2 = f1; f1 = d; id = hash2(seed + 131, cx, cy); }
+        else if (d < f2) { f2 = d; }
       }
     }
     return { f1: f1, f2: f2, id: id };
   }
+
+  function voronoi(seed, x, y, params) {
+    return voronoiDist(seed, x, y, params || {});
+  }
+
+  var distanceParams = [
+    { key: 'distance', label: 'Distance', type: 'select', value: 'euclidean',
+      options: ['euclidean', 'manhattan', 'chebyshev', 'minkowski', 'star', 'diamond'] },
+    { key: 'minkowski', label: 'Minkowski', min: 1, max: 8, step: 0.25, value: 4 }
+  ];
 
   function fractal(base, x, y, octaves, gain, lacunarity) {
     var sum = 0, amp = 0.5, freq = 1, norm = 0;
@@ -258,17 +288,71 @@
       return clamp(rs / (rn || 1), 0, 1);
     }
     if (id === 'worley-noise') {
-      cell = voronoi(seed, x, y);
+      cell = voronoi(seed, x, y, p);
       return clamp(cell.f1 * 1.35, 0, 1);
     }
     if (id === 'voronoi-cells') {
-      cell = voronoi(seed, x, y);
+      cell = voronoi(seed, x, y, p);
       v = cell.id;
       return clamp(v * 0.78 + (1 - clamp((cell.f2 - cell.f1) * 6, 0, 1)) * 0.22, 0, 1);
     }
     if (id === 'voronoi-cracks') {
-      cell = voronoi(seed, x, y);
+      cell = voronoi(seed, x, y, p);
       return clamp((cell.f2 - cell.f1) * p.sharpness, 0, 1);
+    }
+    if (id === 'dune-noise') {
+      n = perlinFor(seed);
+      var dWarp = fractal(n, x * 0.45 + 3.1, y * 0.45 + 7.7, 3, 0.5, 2) * (p.wind == null ? 1.6 : p.wind);
+      var pente = x * 0.62 + dWarp;
+      var base = pente - Math.floor(pente);
+      var doux = Math.pow(base, 0.55);                          // versant sous le vent
+      var crete = Math.pow(1 - Math.abs(base * 2 - 1), 3);      // crete vive
+      var grainSable = fractal(n, x * 3.1, y * 3.1, 4, 0.5, 2) * 0.14;
+      var strate = (y / 12 + dWarp * 0.2) % 1;
+      return clamp(doux * 0.62 + crete * 0.3 + grainSable + (strate < 0.04 ? 0.18 : 0), 0, 1);
+    }
+    if (id === 'wave-bands') {
+      n = perlinFor(seed);
+      var dB = fractal(n, x * 0.7, y * 0.7, 3, 0.5, 2) * (p.distortion == null ? 1.2 : p.distortion);
+      var dirB = (p.direction === 'diagonal') ? (x + y) * 0.7071 : x;
+      return clamp(0.5 + 0.5 * Math.sin((dirB + dB) * 6.2832 * (p.frequency || 2)), 0, 1);
+    }
+    if (id === 'wave-rings') {
+      n = perlinFor(seed);
+      var dR = fractal(n, x * 0.8, y * 0.8, 3, 0.5, 2) * (p.distortion == null ? 1.0 : p.distortion);
+      var dist = Math.hypot(x - 16, y - 16) + dR;
+      return clamp(0.5 + 0.5 * Math.sin(dist * 6.2832 * (p.frequency || 0.75)), 0, 1);
+    }
+    if (id === 'truchet') {
+      var xi = Math.floor(x), yi = Math.floor(y);
+      var fx = x - xi, fy = y - yi;
+      var retourne = hash2(seed, xi, yi) > 0.5;
+      var cx2 = retourne ? fx : 1 - fx;
+      var dT = Math.hypot(cx2 - 0.5, fy - 0.5);
+      return clamp(1 - Math.abs(dT - 0.5) / (p.width || 0.32), 0, 1);
+    }
+    if (id === 'brickwork') {
+      var rows = p.rows || 8, cols = p.cols || 16;
+      var rang = Math.floor(y * rows);
+      var decal = (rang % 2) * 0.5;
+      var fb = (x * cols + decal) % 1;
+      var fv = (y * rows) % 1;
+      var joint = p.mortar || 0.12;
+      if (fb < joint || fv < joint * (cols / rows)) return 0;
+      return clamp(0.55 + hash2(seed, Math.floor(x * cols + decal), rang) * 0.45, 0, 1);
+    }
+    if (id === 'scratches') {
+      n = perlinFor(seed);
+      var dS = fractal(n, x * 1.4, y * 1.4, 3, 0.5, 2) * 0.9;
+      var vr = Math.abs(Math.sin((y * (p.density || 14) + dS) * 3.1416));
+      return clamp(Math.pow(vr, p.thin || 9), 0, 1);
+    }
+    if (id === 'contours') {
+      var hC = fractal(perlinFor(seed), x, y, p.octaves || 4, 0.5, 2);
+      var steps = p.steps || 9;
+      var tc = (hC + 1) * 0.5 * steps;
+      var frac = Math.abs(tc - Math.round(tc));
+      return clamp(1 - frac / (p.thickness || 0.18), 0, 1);
     }
     if (id === 'domain-warp') {
       n = perlinFor(seed);
@@ -408,13 +492,13 @@
   reg('ridged-noise', 'Ridged Multifractal', ['ridged', 'mountains', 'sharp'],
     'Inverted absolute fractal noise with sharp crests, commonly used for mountain ranges and rocky heightfields.', fractalParams);
   reg('worley-noise', 'Worley Noise F1', ['cellular', 'voronoi', 'distance'],
-    'Distance to the nearest jittered feature point. Used for stone, scales, cells, pores, foam and impact cracks.');
+    'Distance to the nearest jittered feature point. Used for stone, scales, cells, pores, foam and impact cracks.', distanceParams);
   reg('voronoi-cells', 'Voronoi Cells', ['cellular', 'regions', 'biomes'],
-    'Nearest-cell mosaic with dark borders. Useful for biome regions, faction territories, tiles and cell-like organic patterns.');
+    'Nearest-cell mosaic with dark borders. Useful for biome regions, faction territories, tiles and cell-like organic patterns.', distanceParams);
   reg('voronoi-cracks', 'Voronoi F2 − F1', ['cellular', 'cracks', 'edges'],
     'Difference between nearest and second-nearest feature distances. Low values trace dark cell borders and crack networks; use Invert for bright cracks.', [
       { key: 'sharpness', label: 'Edge sharpness', min: 1, max: 12, step: 0.25, value: 5 }
-    ]);
+    ].concat(distanceParams));
   reg('domain-warp', 'Domain-Warped fBm', ['warp', 'flow', 'fantasy'],
     'fBm sampled through another noise field, bending the domain into flowing shapes for magical terrain, marble and smoke.', fractalParams.concat([
       { key: 'strength', label: 'Warp strength', min: 0, max: 3, step: 0.05, value: 1.15 }
@@ -426,4 +510,41 @@
     ]));
   reg('white-noise', 'White Noise', ['random', 'static', 'dither'],
     'Independent random values with no spatial correlation. Useful as a deterministic hash field, static, dithering or random masks.');
+  // --- champs ajoutes : les generateurs deterministes qui manquaient face a Blender
+  reg('dune-noise', 'Dune Noise', ['dune', 'desert', 'saber', 'wind'],
+    'Asymmetric wind-blown dune ridges: soft windward slope, sharp crest and fine sediment strata — the desert-saber look no other field produces.', [
+      { key: 'wind', label: 'Wind drift', min: 0, max: 3, step: 0.05, value: 1.6 }
+    ]);
+  reg('wave-bands', 'Wave Bands', ['wave', 'bands', 'marble'],
+    'Sine bands bent by a noise field: veins, marble, wood grain, fabric folds and flowing stripes.', [
+      { key: 'distortion', label: 'Distortion', min: 0, max: 3, step: 0.05, value: 1.2 },
+      { key: 'frequency', label: 'Frequency', min: 0.5, max: 6, step: 0.1, value: 2 },
+      { key: 'direction', label: 'Direction', type: 'select', value: 'axial', options: ['axial', 'diagonal'] }
+    ]);
+  reg('wave-rings', 'Wave Rings', ['wave', 'rings', 'ripple'],
+    'Concentric sine rings warped by noise: water ripples, tree growth rings, shockwaves and target patterns.', [
+      { key: 'distortion', label: 'Distortion', min: 0, max: 3, step: 0.05, value: 1 },
+      { key: 'frequency', label: 'Frequency', min: 0.2, max: 3, step: 0.05, value: 0.75 }
+    ]);
+  reg('truchet', 'Truchet Arcs', ['truchet', 'tiles', 'maze'],
+    'Randomly flipped quarter arcs per tile: scales, shells, pavement, veined marble and maze-like tiling.', [
+      { key: 'width', label: 'Arc width', min: 0.05, max: 0.5, step: 0.01, value: 0.32 }
+    ]);
+  reg('brickwork', 'Brickwork', ['brick', 'masonry', 'tiles'],
+    'Offset brick rows with mortar joints and per-brick brightness variation: walls, floors, castle masonry.', [
+      { key: 'rows', label: 'Rows', min: 2, max: 24, step: 1, value: 8 },
+      { key: 'cols', label: 'Columns', min: 2, max: 32, step: 1, value: 16 },
+      { key: 'mortar', label: 'Mortar', min: 0.02, max: 0.35, step: 0.01, value: 0.12 }
+    ]);
+  reg('scratches', 'Scratches', ['scratches', 'wear', 'metal'],
+    'Fine directional streaks broken by noise: worn stone, scratched metal, scuffed ice and brushed surfaces.', [
+      { key: 'density', label: 'Density', min: 4, max: 40, step: 1, value: 14 },
+      { key: 'thin', label: 'Thinness', min: 2, max: 24, step: 0.5, value: 9 }
+    ]);
+  reg('contours', 'Contour Lines', ['contours', 'heightmap', 'map'],
+    'Level lines of a fractal heightfield: topographic maps, layered wood, engraved shading and stepped strata.', [
+      { key: 'steps', label: 'Levels', min: 3, max: 24, step: 1, value: 9 },
+      { key: 'thickness', label: 'Thickness', min: 0.02, max: 0.5, step: 0.01, value: 0.18 },
+      { key: 'octaves', label: 'Octaves', min: 1, max: 7, step: 1, value: 4 }
+    ]);
 })();
