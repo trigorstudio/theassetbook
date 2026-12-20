@@ -79,7 +79,7 @@
   var inView = new Set();
   var cards = new Map();
   var cardLevels = {};
-  var drawer = { open: false, effect: null, player: null, lastFocus: null, phase: 'full', returnHash: '#/', fxDepth: 0 };
+  var drawer = { open: false, effect: null, player: null, lastFocus: null, phase: 'full', returnHash: '#/', fxDepth: 0, fxHasOrigin: false };
   var initialRoute = true;
 
   var grid = $('#grid');
@@ -1089,11 +1089,13 @@
       if (location.hash.indexOf('#/fx/') !== 0) {
         drawer.returnHash = location.hash || '#/';
         drawer.fxDepth = 0;
+        drawer.fxHasOrigin = true;
       }
       drawer.fxDepth += 1;
-      history.pushState({ fx: id, fxIndex: drawer.fxDepth }, '', '#/fx/' + id);
+      history.pushState({ fx: id, fxIndex: drawer.fxDepth, fxOrigin: drawer.fxHasOrigin }, '', '#/fx/' + id);
     } else if (history.state && typeof history.state.fxIndex === 'number') {
       drawer.fxDepth = history.state.fxIndex;
+      drawer.fxHasOrigin = history.state.fxOrigin === true;
     }
   }
 
@@ -1112,14 +1114,17 @@
     if (opts.push === false) {
       drawer.returnHash = '#/';
       drawer.fxDepth = 0;
+      drawer.fxHasOrigin = false;
     }
     if (opts.push !== false && location.hash.indexOf('#/fx/') === 0) {
       var returnHash = drawer.returnHash || '#/';
       var fxIndex = history.state && typeof history.state.fxIndex === 'number' ? history.state.fxIndex : 0;
       var fxDepth = fxIndex || drawer.fxDepth;
+      var fxHasOrigin = drawer.fxHasOrigin;
       drawer.returnHash = '#/';
       drawer.fxDepth = 0;
-      if (fxDepth > 0) history.go(-fxDepth);
+      drawer.fxHasOrigin = false;
+      if (fxDepth > 0 && fxHasOrigin) history.go(-fxDepth);
       else history.replaceState({}, '', returnHash);
     }
     if (drawer.lastFocus && drawer.lastFocus.isConnected) {
@@ -1156,11 +1161,25 @@
   function applyHashRoute() {
     var m = /^#\/fx\/([a-z0-9-]+)$/.exec(location.hash || '');
     if (m && effectMap.has(m[1])) {
+      if (history.state && typeof history.state.fxIndex === 'number') {
+        drawer.fxDepth = history.state.fxIndex;
+        drawer.fxHasOrigin = history.state.fxOrigin === true;
+      }
+      if (drawer.open && drawer.effect.id === m[1]) return;
+      if (initialRoute) {
+        drawer.fxDepth = 1;
+        drawer.fxHasOrigin = false;
+        history.replaceState({ fx: m[1], fxIndex: 1, fxOrigin: false }, '', location.hash);
+      }
       var manualFxEntry = !initialRoute && (!history.state || typeof history.state.fxIndex !== 'number');
       if (manualFxEntry) {
-        if (!drawer.open) drawer.returnHash = viewHash(state.view);
+        if (!drawer.open) {
+          drawer.returnHash = viewHash(state.view);
+          drawer.fxDepth = 0;
+          drawer.fxHasOrigin = true;
+        }
         drawer.fxDepth += 1;
-        history.replaceState({ fx: m[1], fxIndex: drawer.fxDepth }, '', location.hash);
+        history.replaceState({ fx: m[1], fxIndex: drawer.fxDepth, fxOrigin: drawer.fxHasOrigin }, '', location.hash);
       }
       if (state.view !== '2d') setView('2d', { keepHash: true });
       openEffect(m[1], { push: false });
@@ -1460,6 +1479,7 @@
     if (ev.key === 'ArrowRight') { ev.preventDefault(); stepDrawer(1); }
   });
 
+  window.addEventListener('popstate', applyHashRoute);
   window.addEventListener('hashchange', applyHashRoute);
 
   var topbar = $('.topbar');
