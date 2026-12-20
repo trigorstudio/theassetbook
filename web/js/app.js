@@ -1166,7 +1166,7 @@
         drawer.fxHasOrigin = history.state.fxOrigin === true;
       }
       if (drawer.open && drawer.effect.id === m[1]) return;
-      if (initialRoute) {
+      if (initialRoute && (!history.state || typeof history.state.fxIndex !== 'number')) {
         drawer.fxDepth = 1;
         drawer.fxHasOrigin = false;
         history.replaceState({ fx: m[1], fxIndex: 1, fxOrigin: false }, '', location.hash);
