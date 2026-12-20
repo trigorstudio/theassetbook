@@ -583,7 +583,7 @@
     if (window.FullGameLabUI) window.FullGameLabUI.setActive(fullgame);
     if (window.Proc3DUI) window.Proc3DUI.setActive(proc3d);
     var hash = leveldesign ? '#/level-design' : fullgame ? '#/full-world' : world ? '#/full-world' : particles ? '#/particles' : transitions ? '#/transitions' : voxel ? '#/voxel' : three ? '#/3d' : proc3d ? '#/proc3d' : algo ? '#/algo' : noise ? '#/noise' : sounds ? '#/sounds' : shaders ? '#/shaders' : icons ? '#/icons' : mobs ? '#/mobs' : '#/';
-    if (location.hash !== hash) {
+    if (!opts.keepHash && location.hash !== hash) {
       if (opts.push) history.pushState({ view: state.view }, '', hash);
       else history.replaceState(null, '', hash);
     }
@@ -1105,7 +1105,7 @@
   function applyHashRoute() {
     var m = /^#\/fx\/([a-z0-9-]+)$/.exec(location.hash || '');
     if (m && effectMap.has(m[1])) {
-      if (state.view !== '2d') setView('2d');
+      if (state.view !== '2d') setView('2d', { keepHash: true });
       openEffect(m[1], { push: false });
       return;
     }
