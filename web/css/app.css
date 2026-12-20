@@ -130,13 +130,22 @@ body.no-scroll { overflow: hidden; }
   padding: 0 6px 8px;
 }
 
-.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
+}
 
 .nav__item {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  flex: none;
   min-height: 34px;
   padding: 0 8px;
   border-radius: 6px;
@@ -310,6 +319,12 @@ body.no-scroll { overflow: hidden; }
 .switch[aria-checked='true'] .switch__track { background: rgba(231, 195, 125, 0.28); }
 .switch[aria-checked='true'] .switch__knob { transform: translateX(12px); background: var(--gold); }
 .switch__label { font-size: 12px; color: var(--muted); }
+
+.lang--rail {
+  display: block;
+  width: calc(100% - 12px);
+  margin: 10px 6px 16px;
+}
 
 .lang {
   appearance: none;
@@ -801,6 +816,7 @@ body.view-voxel .modeswitch { display: flex; }
   color: var(--dim);
   font-size: 11px;
 }
+.foot__links { display: none; }
 
 /* ----------------------------------------------------------------- buttons -- */
 .btn {
@@ -863,6 +879,7 @@ body.view-voxel .modeswitch { display: flex; }
   z-index: 50;
   width: min(452px, 100vw);
   height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   background: #0d0e13;
@@ -1067,28 +1084,46 @@ input[type='color']::-webkit-color-swatch { border: 1px solid rgba(255, 255, 255
 /* -------------------------------------------------------------- responsive -- */
 @media (max-width: 1080px) {
   .topbar { align-items: flex-start; flex-direction: column; gap: 12px; }
-  .topbar__tools { width: 100%; }
+  .topbar__tools { width: 100%; flex-wrap: wrap; }
   .search { flex: 1; width: auto; }
 }
 
 @media (max-width: 860px) {
   .shell { grid-template-columns: 1fr; }
   .rail {
-    position: static;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    min-width: 0;
     height: auto;
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 14px;
-    padding: 10px 14px;
+    gap: 8px 12px;
+    padding: 8px 12px 0;
     border-right: 0;
     border-bottom: 1px solid var(--line-soft);
-    overflow-x: auto;
+    overflow-x: visible;
   }
   .brand { flex: none; }
   .brand__text em { display: none; }
   .rail__label, .rail__foot { display: none; }
-  .nav { flex-direction: row; gap: 2px; }
+  .lang--rail { width: auto; min-width: 64px; margin: 0; flex: none; }
+  .nav {
+    order: 3;
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    flex-direction: row;
+    gap: 2px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0 0 7px;
+    scroll-padding-inline: 12px;
+  }
   .nav__item { white-space: nowrap; border-left: 0; border-bottom: 2px solid transparent; border-radius: 4px; min-height: 30px; }
+  button.nav__item { width: auto; }
   .nav__item.is-active { border-bottom-color: var(--gold); background: transparent; }
   .nav__item.is-soon { display: none; }
   .main { padding: 16px 14px 28px; }
@@ -1101,6 +1136,21 @@ input[type='color']::-webkit-color-swatch { border: 1px solid rgba(255, 255, 255
   .card__tags { display: none; }
   .drawer { width: 100vw; }
   .drawer__body { padding-bottom: 40px; }
+  .foot__links { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+  .foot__links a { color: var(--muted); }
+  .foot__links a:hover { color: var(--gold); }
+}
+
+@media (max-width: 520px) {
+  .brand { gap: 7px; padding: 2px 0; }
+  .brand__mark { width: 22px; height: 22px; }
+  .brand__text strong { font-size: 13px; letter-spacing: 0.11em; }
+  .topbar__tools { gap: 8px; }
+  .search { flex: 1 1 100%; }
+  #motion { padding-right: 8px; }
+  #motion .switch__label { display: none; }
+  .leveler { flex: 1 1 178px; max-width: 220px; }
+  .nav__count { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1248,12 +1298,6 @@ body.view-shaders .search,
 body.view-shaders .leveler,
 body.view-shaders #motion,
 body.view-shaders .modeswitch { display: none !important; }
-
-.lang--rail {
-  display: block;
-  width: calc(100% - 12px);
-  margin: 10px 6px 16px;
-}
 
 /* Icons tab */
 .icons-themes { display: flex; flex-direction: column; gap: 26px; }

@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="dark">
 <link rel="preload" href="../assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/app.css?v=6">
+<link rel="stylesheet" href="css/app.css?v=7">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0c10'/%3E%3Cpath d='M16 5l8 11-8 11-8-11z' fill='none' stroke='%23e7c37d' stroke-width='2'/%3E%3Cpath d='M16 11l4 5-4 5-4-5z' fill='%23e7c37d'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -290,6 +290,11 @@
 
     <footer class="foot">
       <span class="mono" id="foot-stats">—</span>
+      <nav class="foot__links" aria-label="Resources">
+        <a href="../assets/effects/2d/CATALOG.md" target="_blank" rel="noopener" data-i18n="rail.catalogue">Catalog .md</a>
+        <a href="../README.md" target="_blank" rel="noopener" data-i18n="rail.guide">Integration guide</a>
+        <a href="data/manifest.js" target="_blank" rel="noopener" data-i18n="rail.manifest">Manifest .js</a>
+      </nav>
     </footer>
   </main>
 </div>
@@ -1164,187 +1169,6 @@
     <script src="../assets/effects/2d/legendary/void-scythe/void-scythe.js"></script>
     <script src="../assets/effects/2d/legendary/dragon-spear/dragon-spear.js"></script>
     <!-- EFFECTS:END -->
-<div class="scrim" id="pscrim" hidden></div>
-
-<aside class="drawer voxel-drawer" id="pdrawer" aria-hidden="true" aria-labelledby="p-name" tabindex="-1">
-  <div class="drawer__top">
-    <span class="mono" id="p-theme">3D PROP</span>
-    <div class="drawer__nav">
-      <button class="icon-btn" id="p-reset" type="button" aria-label="Reset view" title="Reset view">↺</button>
-      <button class="icon-btn" id="p-close" type="button" aria-label="Close" title="Close (Esc)">✕</button>
-    </div>
-  </div>
-
-  <div class="drawer__preview">
-    <canvas id="p-canvas" width="800" height="450" aria-label="3D prop preview"></canvas>
-    <div class="drawer__hud"><span id="p-slug">—</span></div>
-    <button class="icon-btn fullbtn" id="p-full" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button>
-  </div>
-
-  <div class="drawer__body">
-    <div class="drawer__heading">
-      <h2 id="p-name">—</h2>
-    </div>
-    <p class="drawer__desc" id="p-desc"></p>
-    <p class="card__tags" id="p-tags"></p>
-
-    <div class="ctl">
-      <span>Palette</span>
-      <div class="palette" id="p-palette"></div>
-    </div>
-
-    <div class="ctl">
-      <span>Turntable</span>
-      <button class="btn btn--sm is-on" id="p-auto" type="button" aria-pressed="true">Auto-rotate</button>
-    </div>
-
-    <div class="drawer__actions">
-      <button class="btn" id="p-dl" type="button">Download .glb</button>
-      <span class="mono dim" id="p-path">—</span>
-    </div>
-
-    <p class="mono dim">Drag to orbit · scroll to zoom · ⛶ for fullscreen</p>
-  </div>
-</aside>
-
-<div class="scrim" id="iscrim" hidden></div>
-
-<aside class="drawer voxel-drawer" id="idrawer" aria-hidden="true" aria-labelledby="i-name" tabindex="-1">
-  <div class="drawer__top">
-    <span class="mono" id="i-cat">ICON</span>
-    <div class="drawer__nav">
-      <button class="icon-btn" id="i-close" type="button" aria-label="Close" title="Close (Esc)">✕</button>
-    </div>
-  </div>
-
-  <div class="icon-preview">
-    <img id="i-img" alt="Skill icon">
-  </div>
-
-  <div class="drawer__body">
-    <div class="drawer__heading"><h2 id="i-name">—</h2></div>
-    <p class="mono dim" id="i-id">—</p>
-    <p class="drawer__desc" id="i-desc"></p>
-    <p class="card__tags" id="i-tags"></p>
-
-    <div class="drawer__actions">
-      <a class="btn btn--primary" id="i-dl" href="#" download>Download .png</a>
-      <a class="btn" id="i-open" href="#" target="_blank" rel="noopener">Open .png</a>
-    </div>
-
-    <p class="mono dim">512×512 PNG · painted skill icon · soft gradient background</p>
-  </div>
-</aside>
-
-<div class="scrim" id="mscrim" hidden></div>
-<aside class="drawer voxel-drawer" id="mdrawer" aria-hidden="true" aria-labelledby="m-name" tabindex="-1">
-  <div class="drawer__top">
-    <span class="mono">MOB</span>
-    <div class="drawer__nav">
-      <button class="icon-btn" id="m-close" type="button" aria-label="Close">✕</button>
-    </div>
-  </div>
-  <div class="mob-preview"><img id="m-img" alt="Mob"></div>
-  <div class="drawer__body">
-    <div class="drawer__heading"><h2 id="m-name">—</h2></div>
-    <p class="mono dim" id="m-id">—</p>
-    <p class="drawer__desc" id="m-desc"></p>
-    <p class="card__tags" id="m-tags"></p>
-    <div class="drawer__actions">
-      <a class="btn btn--primary" id="m-dl" href="#" download>Download .png</a>
-    </div>
-  </div>
-</aside>
-
-<div class="scrim" id="sscrim" hidden></div>
-
-<aside class="drawer voxel-drawer" id="sdrawer" aria-hidden="true" aria-labelledby="s-name" tabindex="-1">
-  <div class="drawer__top">
-    <span class="mono">SHADER</span>
-    <div class="drawer__nav">
-      <button class="icon-btn" id="s-reset" type="button" aria-label="Reset" title="Reset">↺</button>
-      <button class="icon-btn" id="s-close" type="button" aria-label="Close" title="Close (Esc)">✕</button>
-    </div>
-  </div>
-
-  <div class="drawer__preview">
-    <canvas id="s-canvas" width="800" height="450" aria-label="Shader preview"></canvas>
-    <div class="drawer__hud"><span id="s-time">0.00 s</span></div>
-    <button class="icon-btn fullbtn" id="s-full" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button>
-  </div>
-
-  <div class="drawer__body">
-    <div class="drawer__heading"><h2 id="s-name">—</h2></div>
-    <p class="mono dim" id="s-id">—</p>
-    <p class="drawer__desc" id="s-desc"></p>
-    <p class="card__tags" id="s-tags"></p>
-
-    <div id="s-params"></div>
-
-    <div class="ctl">
-      <span>Seed</span>
-      <div class="seedrow">
-        <input id="s-seed-input" type="number" value="1337" aria-label="Seed">
-        <button class="btn btn--sm" id="s-reroll" type="button">Reroll</button>
-      </div>
-    </div>
-
-    <div class="drawer__actions">
-      <button class="btn btn--primary" id="s-play" type="button" aria-pressed="true">Pause</button>
-      <a class="btn" id="s-open" href="#" target="_blank" rel="noopener">Open .js</a>
-      <a class="btn" id="s-dl" href="#" download>Download</a>
-    </div>
-
-    <p class="mono dim">Animated preview · params regenerate instantly</p>
-  </div>
-</aside>
-
-<div class="scrim" id="ascrim" hidden></div>
-
-<aside class="drawer voxel-drawer" id="adrawer" aria-hidden="true" aria-labelledby="a-name" tabindex="-1">
-  <div class="drawer__top">
-    <span class="mono">ALGORITHM</span>
-    <div class="drawer__nav">
-      <button class="icon-btn" id="a-reset" type="button" aria-label="Reset parameters" title="Reset parameters">↺</button>
-      <button class="icon-btn" id="a-close" type="button" aria-label="Close" title="Close (Esc)">✕</button>
-    </div>
-  </div>
-
-  <div class="drawer__preview">
-    <canvas id="a-canvas" width="800" height="450" aria-label="Algorithm preview"></canvas>
-    <div class="drawer__hud"><span id="a-seed">seed 1337</span></div>
-    <button class="icon-btn fullbtn" id="a-full" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button>
-  </div>
-
-  <div class="drawer__body">
-    <div class="drawer__heading">
-      <h2 id="a-name">—</h2>
-    </div>
-    <p class="mono dim" id="a-id">—</p>
-    <p class="drawer__desc" id="a-desc"></p>
-    <p class="card__tags" id="a-tags"></p>
-
-    <div id="a-params"></div>
-
-    <div class="ctl">
-      <span>Seed</span>
-      <div class="seedrow">
-        <input id="a-seed-input" type="number" value="1337" aria-label="Seed">
-        <button class="btn btn--sm" id="a-reroll" type="button">Reroll</button>
-      </div>
-    </div>
-
-    <p class="mono dim" id="a-hint">Sliders regenerate live · seed drives every layout</p>
-
-    <div class="drawer__actions">
-      <a class="btn" id="a-open" href="#" target="_blank" rel="noopener" data-i18n="drawer.open">Open .js</a>
-      <a class="btn" id="a-dl" href="#" download data-i18n="drawer.download">Download</a>
-    </div>
-  </div>
-</aside>
-
-<script src="data/manifest.js"></script>
-<script src="data/props3d.js"></script>
 <script src="data/voxels.js"></script>
 <script src="js/noise/noise.js"></script>
 <script src="js/noise/ui.js"></script>
@@ -1357,7 +1181,7 @@
 <script src="js/glb.js?v=2"></script>
 <script src="js/proc3d/proc3d.js?v=16"></script>
 <script src="js/proc3d/ui.js?v=15"></script>
-<script src="js/app.js?v=11"></script>
+<script src="js/app.js?v=12"></script>
 <script src="js/voxel.js"></script>
 <script type="module" src="js/voxel3d.js"></script>
 <script type="module" src="js/leveldesign3d.js"></script>
