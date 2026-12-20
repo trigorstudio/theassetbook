@@ -80,6 +80,7 @@
   var cards = new Map();
   var cardLevels = {};
   var drawer = { open: false, effect: null, player: null, lastFocus: null, phase: 'full', returnHash: '#/', fxDepth: 0 };
+  var initialRoute = true;
 
   var grid = $('#grid');
   var emptyEl = $('#empty');
@@ -304,6 +305,23 @@
   }
 
   /* ----------------------------------------------------------- views --- */
+  function viewHash(viewName) {
+    if (viewName === 'leveldesign') return '#/level-design';
+    if (viewName === 'fullgame' || viewName === 'world') return '#/full-world';
+    if (viewName === 'particles') return '#/particles';
+    if (viewName === 'transitions') return '#/transitions';
+    if (viewName === 'voxel') return '#/voxel';
+    if (viewName === '3d') return '#/3d';
+    if (viewName === 'proc3d') return '#/proc3d';
+    if (viewName === 'algo') return '#/algo';
+    if (viewName === 'noise') return '#/noise';
+    if (viewName === 'sounds') return '#/sounds';
+    if (viewName === 'shaders') return '#/shaders';
+    if (viewName === 'icons') return '#/icons';
+    if (viewName === 'mobs') return '#/mobs';
+    return '#/';
+  }
+
   function closeOverlayDrawers() {
     if (drawer.open) closeDrawer({ push: false });
     $$('.drawer.is-open').forEach(function (overlay) {
@@ -601,7 +619,7 @@
     if (window.WorldLabUI) window.WorldLabUI.setActive(world);
     if (window.FullGameLabUI) window.FullGameLabUI.setActive(fullgame);
     if (window.Proc3DUI) window.Proc3DUI.setActive(proc3d);
-    var hash = leveldesign ? '#/level-design' : fullgame ? '#/full-world' : world ? '#/full-world' : particles ? '#/particles' : transitions ? '#/transitions' : voxel ? '#/voxel' : three ? '#/3d' : proc3d ? '#/proc3d' : algo ? '#/algo' : noise ? '#/noise' : sounds ? '#/sounds' : shaders ? '#/shaders' : icons ? '#/icons' : mobs ? '#/mobs' : '#/';
+    var hash = viewHash(state.view);
     if (!opts.keepHash && location.hash !== hash) {
       if (opts.push) history.pushState({ view: state.view }, '', hash);
       else history.replaceState(null, '', hash);
@@ -1091,12 +1109,17 @@
     players.forEach(function (p, id) {
       if (state.motion && inView.has(id)) p.play();
     });
+    if (opts.push === false) {
+      drawer.returnHash = '#/';
+      drawer.fxDepth = 0;
+    }
     if (opts.push !== false && location.hash.indexOf('#/fx/') === 0) {
       var returnHash = drawer.returnHash || '#/';
       var fxIndex = history.state && typeof history.state.fxIndex === 'number' ? history.state.fxIndex : 0;
+      var fxDepth = fxIndex || drawer.fxDepth;
       drawer.returnHash = '#/';
       drawer.fxDepth = 0;
-      if (fxIndex > 0) history.go(-fxIndex);
+      if (fxDepth > 0) history.go(-fxDepth);
       else history.replaceState({}, '', returnHash);
     }
     if (drawer.lastFocus && drawer.lastFocus.isConnected) {
@@ -1133,6 +1156,12 @@
   function applyHashRoute() {
     var m = /^#\/fx\/([a-z0-9-]+)$/.exec(location.hash || '');
     if (m && effectMap.has(m[1])) {
+      var manualFxEntry = !initialRoute && (!history.state || typeof history.state.fxIndex !== 'number');
+      if (manualFxEntry) {
+        if (!drawer.open) drawer.returnHash = viewHash(state.view);
+        drawer.fxDepth += 1;
+        history.replaceState({ fx: m[1], fxIndex: drawer.fxDepth }, '', location.hash);
+      }
       if (state.view !== '2d') setView('2d', { keepHash: true });
       openEffect(m[1], { push: false });
       return;
@@ -1431,7 +1460,6 @@
     if (ev.key === 'ArrowRight') { ev.preventDefault(); stepDrawer(1); }
   });
 
-  window.addEventListener('popstate', applyHashRoute);
   window.addEventListener('hashchange', applyHashRoute);
 
   var topbar = $('.topbar');
@@ -1491,6 +1519,7 @@
     var mcount = $('#nav-mobs-count');
     if (mcount && window.MobsLab) mcount.textContent = String(MobsLab.count());
     applyHashRoute();
+    initialRoute = false;
     requestAnimationFrame(frame);
 
     window.ASSETBOOK = {
