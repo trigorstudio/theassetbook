@@ -79,7 +79,7 @@
   var inView = new Set();
   var cards = new Map();
   var cardLevels = {};
-  var drawer = { open: false, effect: null, player: null, lastFocus: null, phase: 'full', returnHash: '#/' };
+  var drawer = { open: false, effect: null, player: null, lastFocus: null, phase: 'full', returnHash: '#/', fxDepth: 0 };
 
   var grid = $('#grid');
   var emptyEl = $('#empty');
@@ -1068,8 +1068,14 @@
 
     dEl.focus({ preventScroll: true });
     if (opts.push !== false) {
-      if (location.hash.indexOf('#/fx/') !== 0) drawer.returnHash = location.hash || '#/';
-      history.pushState({ fx: id }, '', '#/fx/' + id);
+      if (location.hash.indexOf('#/fx/') !== 0) {
+        drawer.returnHash = location.hash || '#/';
+        drawer.fxDepth = 0;
+      }
+      drawer.fxDepth += 1;
+      history.pushState({ fx: id, fxIndex: drawer.fxDepth }, '', '#/fx/' + id);
+    } else if (history.state && typeof history.state.fxIndex === 'number') {
+      drawer.fxDepth = history.state.fxIndex;
     }
   }
 
@@ -1087,8 +1093,11 @@
     });
     if (opts.push !== false && location.hash.indexOf('#/fx/') === 0) {
       var returnHash = drawer.returnHash || '#/';
+      var fxIndex = history.state && typeof history.state.fxIndex === 'number' ? history.state.fxIndex : 0;
       drawer.returnHash = '#/';
-      history.replaceState({}, '', returnHash);
+      drawer.fxDepth = 0;
+      if (fxIndex > 0) history.go(-fxIndex);
+      else history.replaceState({}, '', returnHash);
     }
     if (drawer.lastFocus && drawer.lastFocus.isConnected) {
       try { drawer.lastFocus.focus({ preventScroll: true }); } catch (err) { /* noop */ }
