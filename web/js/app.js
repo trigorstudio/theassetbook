@@ -304,9 +304,28 @@
   }
 
   /* ----------------------------------------------------------- views --- */
+  function closeOverlayDrawers() {
+    if (drawer.open) closeDrawer({ push: false });
+    $$('.drawer.is-open').forEach(function (overlay) {
+      if (overlay === dEl) return;
+      var closeBtn = overlay.querySelector('[id$="-close"]');
+      if (closeBtn) closeBtn.click();
+      else {
+        overlay.classList.remove('is-open');
+        overlay.setAttribute('aria-hidden', 'true');
+      }
+    });
+    $$('.scrim').forEach(function (overlayScrim) {
+      if (overlayScrim !== scrim) overlayScrim.hidden = true;
+    });
+    document.body.classList.remove('no-scroll');
+  }
+
   function setView(name, opts) {
     opts = opts || {};
+    var previousView = state.view;
     state.view = name === 'leveldesign' ? 'leveldesign' : name === 'dungeons' ? 'leveldesign' : (name === 'fullgame' || name === 'fullworld' || name === 'world') ? 'fullgame' : name === 'proc3d' ? 'proc3d' : name === 'voxel' ? 'voxel' : name === '3d' ? '3d' : name === 'algo' ? 'algo' : name === 'noise' ? 'noise' : name === 'sounds' ? 'sounds' : name === 'shaders' ? 'shaders' : name === 'icons' ? 'icons' : name === 'mobs' ? 'mobs' : name === 'particles' ? 'particles' : name === 'transitions' ? 'transitions' : '2d';
+    if (previousView !== state.view) closeOverlayDrawers();
     var transitions = state.view === 'transitions';
     var particles = state.view === 'particles';
     var leveldesign = state.view === 'leveldesign';
