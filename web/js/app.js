@@ -54,9 +54,11 @@
     return LANG === 'fr' ? s.replace('.', ',') : s;
   }
 
+  var storedMotion = store('assetbook:motion');
+  var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var state = {
     q: '',
-    motion: true,
+    motion: storedMotion ? storedMotion === '1' : !prefersReducedMotion,
     favs: new Set(sessionGet('assetbook:favs', [])),
     bg: store('assetbook:bg') || 'night',
     damage: store('assetbook:damage') !== '0',
@@ -77,7 +79,8 @@
   var inView = new Set();
   var cards = new Map();
   var cardLevels = {};
-  var drawer = { open: false, effect: null, player: null, lastFocus: null, phase: 'full' };
+  var drawer = { open: false, effect: null, player: null, lastFocus: null, phase: 'full', returnHash: '#/', fxDepth: 0, fxHasOrigin: false };
+  var initialRoute = true;
 
   var grid = $('#grid');
   var emptyEl = $('#empty');
@@ -302,8 +305,45 @@
   }
 
   /* ----------------------------------------------------------- views --- */
-  function setView(name) {
+  function viewHash(viewName) {
+    if (viewName === 'leveldesign') return '#/level-design';
+    if (viewName === 'fullgame' || viewName === 'world') return '#/full-world';
+    if (viewName === 'particles') return '#/particles';
+    if (viewName === 'transitions') return '#/transitions';
+    if (viewName === 'voxel') return '#/voxel';
+    if (viewName === '3d') return '#/3d';
+    if (viewName === 'proc3d') return '#/proc3d';
+    if (viewName === 'algo') return '#/algo';
+    if (viewName === 'noise') return '#/noise';
+    if (viewName === 'sounds') return '#/sounds';
+    if (viewName === 'shaders') return '#/shaders';
+    if (viewName === 'icons') return '#/icons';
+    if (viewName === 'mobs') return '#/mobs';
+    return '#/';
+  }
+
+  function closeOverlayDrawers() {
+    if (drawer.open) closeDrawer({ push: false });
+    $$('.drawer.is-open').forEach(function (overlay) {
+      if (overlay === dEl) return;
+      var closeBtn = overlay.querySelector('[id$="-close"]');
+      if (closeBtn) closeBtn.click();
+      else {
+        overlay.classList.remove('is-open');
+        overlay.setAttribute('aria-hidden', 'true');
+      }
+    });
+    $$('.scrim').forEach(function (overlayScrim) {
+      if (overlayScrim !== scrim) overlayScrim.hidden = true;
+    });
+    document.body.classList.remove('no-scroll');
+  }
+
+  function setView(name, opts) {
+    opts = opts || {};
+    var previousView = state.view;
     state.view = name === 'leveldesign' ? 'leveldesign' : name === 'dungeons' ? 'leveldesign' : (name === 'fullgame' || name === 'fullworld' || name === 'world') ? 'fullgame' : name === 'proc3d' ? 'proc3d' : name === 'voxel' ? 'voxel' : name === '3d' ? '3d' : name === 'algo' ? 'algo' : name === 'noise' ? 'noise' : name === 'sounds' ? 'sounds' : name === 'shaders' ? 'shaders' : name === 'icons' ? 'icons' : name === 'mobs' ? 'mobs' : name === 'particles' ? 'particles' : name === 'transitions' ? 'transitions' : '2d';
+    if (previousView !== state.view) closeOverlayDrawers();
     var transitions = state.view === 'transitions';
     var particles = state.view === 'particles';
     var leveldesign = state.view === 'leveldesign';
@@ -395,6 +435,23 @@
     if (navShaders) navShaders.classList.toggle('is-active', shaders);
     if (navIcons) navIcons.classList.toggle('is-active', icons);
     if (navMobs) navMobs.classList.toggle('is-active', mobs);
+
+    $$('.nav .nav__item').forEach(function (item) {
+      if (item.classList.contains('is-active')) item.setAttribute('aria-current', 'page');
+      else item.removeAttribute('aria-current');
+    });
+    var activeNav = document.querySelector('.nav .nav__item.is-active');
+    var navList = activeNav ? activeNav.closest('.nav') : null;
+    if (activeNav && navList) {
+      var navRect = navList.getBoundingClientRect();
+      var activeRect = activeNav.getBoundingClientRect();
+      var activeCenter = (activeRect.left + activeRect.right) / 2;
+      var navCenter = (navRect.left + navRect.right) / 2;
+      if (navList.scrollWidth > navList.clientWidth + 1) navList.scrollLeft += activeCenter - navCenter;
+      activeCenter = (activeRect.top + activeRect.bottom) / 2;
+      navCenter = (navRect.top + navRect.bottom) / 2;
+      if (navList.scrollHeight > navList.clientHeight + 1) navList.scrollTop += activeCenter - navCenter;
+    }
 
     if (leveldesign) {
       $('#view-title').textContent = 'Level design';
@@ -562,8 +619,12 @@
     if (window.WorldLabUI) window.WorldLabUI.setActive(world);
     if (window.FullGameLabUI) window.FullGameLabUI.setActive(fullgame);
     if (window.Proc3DUI) window.Proc3DUI.setActive(proc3d);
-    var hash = leveldesign ? '#/level-design' : fullgame ? '#/full-world' : world ? '#/full-world' : particles ? '#/particles' : transitions ? '#/transitions' : voxel ? '#/voxel' : three ? '#/3d' : proc3d ? '#/proc3d' : algo ? '#/algo' : noise ? '#/noise' : sounds ? '#/sounds' : shaders ? '#/shaders' : icons ? '#/icons' : mobs ? '#/mobs' : '#/';
-    if (location.hash !== hash) history.replaceState(null, '', hash);
+    var hash = viewHash(state.view);
+    if (!opts.keepHash && location.hash !== hash) {
+      if (opts.push) history.pushState({ view: state.view }, '', hash);
+      else history.replaceState(null, '', hash);
+    }
+    if (opts.push) window.scrollTo(0, 0);
   }
 
   function makeCard(e, level) {
@@ -1024,7 +1085,18 @@
     players.forEach(function (p) { p.pause(); });
 
     dEl.focus({ preventScroll: true });
-    if (opts.push !== false) history.pushState({ fx: id }, '', '#/fx/' + id);
+    if (opts.push !== false) {
+      if (location.hash.indexOf('#/fx/') !== 0) {
+        drawer.returnHash = location.hash || '#/';
+        drawer.fxDepth = 0;
+        drawer.fxHasOrigin = true;
+      }
+      drawer.fxDepth += 1;
+      history.pushState({ fx: id, fxIndex: drawer.fxDepth, fxOrigin: drawer.fxHasOrigin }, '', '#/fx/' + id);
+    } else if (history.state && typeof history.state.fxIndex === 'number') {
+      drawer.fxDepth = history.state.fxIndex;
+      drawer.fxHasOrigin = history.state.fxOrigin === true;
+    }
   }
 
   function closeDrawer(opts) {
@@ -1039,8 +1111,21 @@
     players.forEach(function (p, id) {
       if (state.motion && inView.has(id)) p.play();
     });
+    if (opts.push === false) {
+      drawer.returnHash = '#/';
+      drawer.fxDepth = 0;
+      drawer.fxHasOrigin = false;
+    }
     if (opts.push !== false && location.hash.indexOf('#/fx/') === 0) {
-      history.pushState({}, '', '#/');
+      var returnHash = drawer.returnHash || '#/';
+      var fxIndex = history.state && typeof history.state.fxIndex === 'number' ? history.state.fxIndex : 0;
+      var fxDepth = fxIndex || drawer.fxDepth;
+      var fxHasOrigin = drawer.fxHasOrigin;
+      drawer.returnHash = '#/';
+      drawer.fxDepth = 0;
+      drawer.fxHasOrigin = false;
+      if (fxDepth > 0 && fxHasOrigin) history.go(-fxDepth);
+      else history.replaceState({}, '', returnHash);
     }
     if (drawer.lastFocus && drawer.lastFocus.isConnected) {
       try { drawer.lastFocus.focus({ preventScroll: true }); } catch (err) { /* noop */ }
@@ -1055,10 +1140,54 @@
     openEffect(next.id);
   }
 
-  function updateHashFromURL() {
+  function viewNameFromHash(hash) {
+    if (hash === '#/3d') return '3d';
+    if (hash === '#/proc3d' || hash === '#/3d-procedurale' || hash === '#/procedural-3d') return 'proc3d';
+    if (hash === '#/level-design' || hash === '#/dungeons') return 'leveldesign';
+    if (hash === '#/world' || hash === '#/full-game' || hash === '#/full-world') return 'fullgame';
+    if (hash === '#/particles') return 'particles';
+    if (hash === '#/transitions') return 'transitions';
+    if (hash === '#/voxel') return 'voxel';
+    if (hash === '#/algo') return 'algo';
+    if (hash === '#/noise') return 'noise';
+    if (hash === '#/sounds' || hash === '#/sound') return 'sounds';
+    if (hash === '#/shaders') return 'shaders';
+    if (hash === '#/icons') return 'icons';
+    if (hash === '#/mobs') return 'mobs';
+    if (hash === '#/' || hash === '') return '2d';
+    return null;
+  }
+
+  function applyHashRoute() {
     var m = /^#\/fx\/([a-z0-9-]+)$/.exec(location.hash || '');
-    if (m && effectMap.has(m[1])) openEffect(m[1], { push: false });
-    else if (drawer.open) closeDrawer({ push: false });
+    if (m && effectMap.has(m[1])) {
+      if (history.state && typeof history.state.fxIndex === 'number') {
+        drawer.fxDepth = history.state.fxIndex;
+        drawer.fxHasOrigin = history.state.fxOrigin === true;
+      }
+      if (drawer.open && drawer.effect.id === m[1]) return;
+      if (initialRoute && (!history.state || typeof history.state.fxIndex !== 'number')) {
+        drawer.fxDepth = 1;
+        drawer.fxHasOrigin = false;
+        history.replaceState({ fx: m[1], fxIndex: 1, fxOrigin: false }, '', location.hash);
+      }
+      var manualFxEntry = !initialRoute && (!history.state || typeof history.state.fxIndex !== 'number');
+      if (manualFxEntry) {
+        if (!drawer.open) {
+          drawer.returnHash = viewHash(state.view);
+          drawer.fxDepth = 0;
+          drawer.fxHasOrigin = true;
+        }
+        drawer.fxDepth += 1;
+        history.replaceState({ fx: m[1], fxIndex: drawer.fxDepth, fxOrigin: drawer.fxHasOrigin }, '', location.hash);
+      }
+      if (state.view !== '2d') setView('2d', { keepHash: true });
+      openEffect(m[1], { push: false });
+      return;
+    }
+    if (drawer.open) closeDrawer({ push: false });
+    var viewName = viewNameFromHash(location.hash || '#/');
+    if (viewName && state.view !== viewName) setView(viewName);
   }
 
   /* --------------------------------------------------------------- misc --- */
@@ -1110,6 +1239,7 @@
 
   motionBtn.addEventListener('click', function () {
     state.motion = !state.motion;
+    store('assetbook:motion', state.motion ? '1' : '0');
     applyMotion();
     showToast(t(state.motion ? 'toast.animOn' : 'toast.animOff'));
   });
@@ -1173,35 +1303,35 @@
   });
 
   var nav2d = $('#nav-2d');
-  if (nav2d) nav2d.addEventListener('click', function (ev) { ev.preventDefault(); setView('2d'); });
+  if (nav2d) nav2d.addEventListener('click', function (ev) { ev.preventDefault(); setView('2d', { push: true }); });
   var navVox = $('#nav-voxel');
   var navTransitionsBtn = $('#nav-transitions');
-  if (navTransitionsBtn) navTransitionsBtn.addEventListener('click', function () { setView('transitions'); });
+  if (navTransitionsBtn) navTransitionsBtn.addEventListener('click', function () { setView('transitions', { push: true }); });
   var navParticlesBtn = $('#nav-particles');
-  if (navParticlesBtn) navParticlesBtn.addEventListener('click', function () { setView('particles'); });
+  if (navParticlesBtn) navParticlesBtn.addEventListener('click', function () { setView('particles', { push: true }); });
   var navDungeonsBtn = $('#nav-dungeons');
-  if (navDungeonsBtn) navDungeonsBtn.addEventListener('click', function () { setView('leveldesign'); });
+  if (navDungeonsBtn) navDungeonsBtn.addEventListener('click', function () { setView('leveldesign', { push: true }); });
   var nav3dBtn = $('#nav-3d');
-  if (nav3dBtn) nav3dBtn.addEventListener('click', function () { setView('3d'); });
+  if (nav3dBtn) nav3dBtn.addEventListener('click', function () { setView('3d', { push: true }); });
   var navProc3dBtn = $('#nav-proc3d');
-  if (navProc3dBtn) navProc3dBtn.addEventListener('click', function () { setView('proc3d'); });
-  if (navVox) navVox.addEventListener('click', function () { setView('voxel'); });
+  if (navProc3dBtn) navProc3dBtn.addEventListener('click', function () { setView('proc3d', { push: true }); });
+  if (navVox) navVox.addEventListener('click', function () { setView('voxel', { push: true }); });
   var navAlgoBtn = $('#nav-algo');
-  if (navAlgoBtn) navAlgoBtn.addEventListener('click', function () { setView('algo'); });
+  if (navAlgoBtn) navAlgoBtn.addEventListener('click', function () { setView('algo', { push: true }); });
   var navWorldBtn = $('#nav-world');
-  if (navWorldBtn) navWorldBtn.addEventListener('click', function () { setView('world'); });
+  if (navWorldBtn) navWorldBtn.addEventListener('click', function () { setView('world', { push: true }); });
   var navFullgameBtn = $('#nav-fullgame');
-  if (navFullgameBtn) navFullgameBtn.addEventListener('click', function () { setView('fullgame'); });
+  if (navFullgameBtn) navFullgameBtn.addEventListener('click', function () { setView('fullgame', { push: true }); });
   var navNoiseBtn = $('#nav-noise');
-  if (navNoiseBtn) navNoiseBtn.addEventListener('click', function () { setView('noise'); });
+  if (navNoiseBtn) navNoiseBtn.addEventListener('click', function () { setView('noise', { push: true }); });
   var navSoundsBtn = $('#nav-sounds');
-  if (navSoundsBtn) navSoundsBtn.addEventListener('click', function () { setView('sounds'); });
+  if (navSoundsBtn) navSoundsBtn.addEventListener('click', function () { setView('sounds', { push: true }); });
   var navShadersBtn = $('#nav-shaders');
-  if (navShadersBtn) navShadersBtn.addEventListener('click', function () { setView('shaders'); });
+  if (navShadersBtn) navShadersBtn.addEventListener('click', function () { setView('shaders', { push: true }); });
   var navIconsBtn = $('#nav-icons');
-  if (navIconsBtn) navIconsBtn.addEventListener('click', function () { setView('icons'); });
+  if (navIconsBtn) navIconsBtn.addEventListener('click', function () { setView('icons', { push: true }); });
   var navMobsBtn = $('#nav-mobs');
-  if (navMobsBtn) navMobsBtn.addEventListener('click', function () { setView('mobs'); });
+  if (navMobsBtn) navMobsBtn.addEventListener('click', function () { setView('mobs', { push: true }); });
 
   scrim.addEventListener('click', function () { closeDrawer(); });
   $('#d-close').addEventListener('click', function () { closeDrawer(); });
@@ -1349,7 +1479,8 @@
     if (ev.key === 'ArrowRight') { ev.preventDefault(); stepDrawer(1); }
   });
 
-  window.addEventListener('popstate', updateHashFromURL);
+  window.addEventListener('popstate', applyHashRoute);
+  window.addEventListener('hashchange', applyHashRoute);
 
   var topbar = $('.topbar');
   var main = $('#main');
@@ -1407,23 +1538,8 @@
     if (icount && window.IconsLab) icount.textContent = String(IconsLab.count());
     var mcount = $('#nav-mobs-count');
     if (mcount && window.MobsLab) mcount.textContent = String(MobsLab.count());
-    updateHashFromURL();
-    if (location.hash === '#/3d') setView('3d');
-    else if (location.hash === '#/proc3d' || location.hash === '#/3d-procedurale' || location.hash === '#/procedural-3d') setView('proc3d');
-    else if (location.hash === '#/level-design') setView('leveldesign');
-    else if (location.hash === '#/world') setView('fullgame');
-    else if (location.hash === '#/full-game') setView('fullgame');
-    else if (location.hash === '#/full-world') setView('fullgame');
-    else if (location.hash === '#/dungeons') setView('leveldesign');
-    else if (location.hash === '#/particles') setView('particles');
-    else if (location.hash === '#/transitions') setView('transitions');
-    else if (location.hash === '#/voxel') setView('voxel');
-    else if (location.hash === '#/algo') setView('algo');
-    else if (location.hash === '#/noise') setView('noise');
-    else if (location.hash === '#/sounds' || location.hash === '#/sound') setView('sounds');
-    else if (location.hash === '#/shaders') setView('shaders');
-    else if (location.hash === '#/icons') setView('icons');
-    else if (location.hash === '#/mobs') setView('mobs');
+    applyHashRoute();
+    initialRoute = false;
     requestAnimationFrame(frame);
 
     window.ASSETBOOK = {
