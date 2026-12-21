@@ -2193,15 +2193,15 @@
         }
       } else {
         s.angle += (input.mouseDX || 0) * 0.005;
-        var forward = (input.up ? 1 : 0) - (input.down ? 1 : 0);
-        var strafe = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-        var ca = Math.cos(s.angle);
-        var sa = Math.sin(s.angle);
-        var mdx = (ca * forward * 2.4 - sa * strafe * 2.2) * dt;
-        var mdy = (sa * forward * 2.4 + ca * strafe * 2.2) * dt;
-        if (mdx || mdy) move(mdx, mdy);
         if (input.pressed.fire || input.pressed.action || input.pressed.pointer) shoot();
       }
+      var forward = (input.up ? 1 : 0) - (input.down ? 1 : 0);
+      var strafe = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+      var ca = Math.cos(s.angle);
+      var sa = Math.sin(s.angle);
+      var mdx = (ca * forward * 2.4 - sa * strafe * 2.2) * dt;
+      var mdy = (sa * forward * 2.4 + ca * strafe * 2.2) * dt;
+      if (mdx || mdy) move(mdx, mdy);
       s.bolts.forEach(function (bolt) {
         var nx = bolt.x + bolt.vx * dt;
         var ny = bolt.y + bolt.vy * dt;
