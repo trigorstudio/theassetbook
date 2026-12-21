@@ -55,23 +55,15 @@
     art.setAttribute('role', 'button');
     art.setAttribute('aria-label', 'Play ' + def.name);
     art.innerHTML =
-      '<div class="card__stage"><canvas width="320" height="180" aria-hidden="true"></canvas>' +
+      '<div class="card__stage"><video src="gameplay-previews/' + esc(def.id) + '.webm" width="320" height="180" autoplay muted loop playsinline disablepictureinpicture aria-hidden="true"></video>' +
         '<div class="card__badges"><span class="badge badge--cat" style="--c:' + def.color + '"><i class="dot" style="--c:' + def.color + '"></i>' + esc(def.genre.toUpperCase()) + '</span><span class="badge badge--dur">PLAYABLE</span></div>' +
         '<span class="gameplay-playhint" aria-hidden="true">▶</span>' +
       '</div>' +
       '<div class="card__body"><div class="card__text"><h3 class="card__name">' + esc(def.name) + '</h3><p class="card__id">' + esc(def.id) + '</p>' +
       '<p class="card__tags">' + def.mechanics.slice(0, 3).map(function (tag) { return '<span>' + esc(tag) + '</span>'; }).join('') + '</p></div></div>';
-    var cv = art.querySelector('canvas');
-    var instance = window.GameplayLab.create(def.id);
-    var input = cloneInput();
-    input.auto = true;
-    for (var warm = 0; warm < 50 + index * 10; warm++) {
-      var warmInput = cloneInput();
-      warmInput.auto = true;
-      instance.update(1 / 30, warmInput);
-    }
-    renderTo(cv, instance);
-    cards[def.id] = { card: art, canvas: cv, instance: instance, def: def };
+    var vid = art.querySelector('video');
+    vid.addEventListener('error', function () { vid.remove(); });
+    cards[def.id] = { card: art, video: vid, def: def };
     art.addEventListener('click', function () { open(def); });
     art.addEventListener('keydown', function (ev) {
       if (ev.key === 'Enter' || ev.key === ' ') {
@@ -90,7 +82,16 @@
     if (observer) observer.disconnect();
     observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
-        visible[entry.target.dataset.gameplayId] = entry.isIntersecting;
+        var id = entry.target.dataset.gameplayId;
+        visible[id] = entry.isIntersecting;
+        var item = cards[id];
+        if (!item || !item.video) return;
+        if (entry.isIntersecting) {
+          var p = item.video.play();
+          if (p && p.catch) p.catch(function () {});
+        } else {
+          item.video.pause();
+        }
       });
     }, { rootMargin: '100px' });
     Object.keys(cards).forEach(function (id) {
@@ -169,19 +170,6 @@
     if (!running) return;
     var dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000 || 1 / 60));
     last = now;
-    if (active && !drawerOpen) {
-      cardFrame += 1;
-      if (cardFrame % 2 === 0) {
-        Object.keys(cards).forEach(function (id) {
-          if (!visible[id]) return;
-          var item = cards[id];
-          var input = cloneInput();
-          input.auto = true;
-          item.instance.update(dt * 2, input);
-          renderTo(item.canvas, item.instance);
-        });
-      }
-    }
     if (drawerOpen && game && canvas) {
       syncCanvasSize();
       var input = cloneInput();

@@ -164,7 +164,9 @@ UI : `web/js/gameplay/ui.js`.
   le canvas de destination.
 - `GameplayLab.emptyInput()` expose les commandes normalisées : directions, `jump`, `action`,
   `fire`, `shift`, `pointer`, `mouseX/Y`, `mouseDX` et `pressed` pour les entrées edge-triggered.
-  `input.auto = true` active l'attract mode autonome utilisé par les cartes.
+  `input.auto = true` active l'attract mode autonome. Les cartes de la grille affichent des
+  previews vidéo (`web/gameplay-previews/<id>.webm`, régénérables avec
+  `tools/record_gameplay_previews.py`) ; l'instance jouable n'est créée qu'à l'ouverture du drawer.
 - Chaque drawer copie un JSON agent (`controls`, `objective`, `mechanics`, contrat runtime) et
   un snippet HTML/JS d'intégration.
 

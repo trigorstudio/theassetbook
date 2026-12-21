@@ -51,7 +51,7 @@ runs from `file://` as long as the folder layout is preserved.
 
 ## Gameplay prototypes
 
-The **Gameplay** tab turns the library into a playable design laboratory: nine prototypes cover platformer physics with ground/air dash, arcade racing with drift and a follow camera, a Three.js 3D racer with chase cam, two-hero turn-based RPG combat with target selection, projectile-based raycast FPS rendering, a Three.js 3D first-person shooter, twin-stick arena survival, a Vampire-Survivors-style auto-shooter with stacking level-up power-ups and grid puzzle rules. Cards run in attract mode; opening one gives keyboard, mouse and touch controls, restart/pause, fullscreen, a copyable integration snippet and agent-readable JSON metadata.
+The **Gameplay** tab turns the library into a playable design laboratory: nine prototypes cover platformer physics with ground/air dash, arcade racing with drift and a follow camera, a Three.js 3D racer with chase cam, two-hero turn-based RPG combat with target selection, projectile-based raycast FPS rendering, a Three.js 3D first-person shooter, twin-stick arena survival, a Vampire-Survivors-style auto-shooter with stacking level-up power-ups and grid puzzle rules. Cards loop video previews; opening one boots the live prototype with keyboard, mouse and touch controls, restart/pause, fullscreen, a copyable integration snippet and agent-readable JSON metadata.
 
 ## Repository layout
 
