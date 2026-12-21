@@ -1058,7 +1058,7 @@
   function createArena() {
     var s;
     function reset() {
-      s = { x: 160, y: 92, hp: 100, bullets: [], enemies: [], particles: [], time: 0, spawn: 0, score: 0, wave: 1, over: false, autoAngle: 0, fireClock: 0 };
+      s = { x: 160, y: 92, hp: 100, bullets: [], enemies: [], particles: [], time: 0, spawn: 0, score: 0, wave: 1, over: false, autoAngle: 0, fireClock: 0, aimAngle: 0 };
     }
     function spawnEnemy() {
       var side = Math.floor(Math.random() * 4);
@@ -1102,27 +1102,26 @@
         s.spawn = Math.max(0.35, 1.2 - s.wave * 0.08);
       }
       var firing = input.pointer || input.fire || input.action || input.auto;
+      var aimX = input.mouseX;
+      var aimY = input.mouseY;
+      if (input.auto || input.action || input.fire) {
+        var best = null;
+        var bd = Infinity;
+        s.enemies.forEach(function (e) {
+          var d = dist(s.x, s.y, e.x, e.y);
+          if (d < bd) { bd = d; best = e; }
+        });
+        if (best) {
+          aimX = best.x;
+          aimY = best.y;
+        }
+      }
+      var aa = Math.atan2(aimY - s.y, aimX - s.x);
+      if (isFinite(aa)) s.aimAngle = aa;
       s.fireClock -= dt;
-      if (firing && s.fireClock <= 0) {
-        var aimX = input.mouseX;
-        var aimY = input.mouseY;
-        if (input.auto || input.action || input.fire) {
-          var best = null;
-          var bd = Infinity;
-          s.enemies.forEach(function (e) {
-            var d = dist(s.x, s.y, e.x, e.y);
-            if (d < bd) { bd = d; best = e; }
-          });
-          if (best) {
-            aimX = best.x;
-            aimY = best.y;
-          }
-        }
-        var aa = Math.atan2(aimY - s.y, aimX - s.x);
-        if (isFinite(aa)) {
-          s.bullets.push({ x: s.x, y: s.y, vx: Math.cos(aa) * 170, vy: Math.sin(aa) * 170, life: 0.9 });
-          s.fireClock = 0.19;
-        }
+      if (firing && s.fireClock <= 0 && isFinite(aa)) {
+        s.bullets.push({ x: s.x, y: s.y, vx: Math.cos(aa) * 170, vy: Math.sin(aa) * 170, life: 0.9 });
+        s.fireClock = 0.19;
       }
       s.bullets.forEach(function (b) {
         b.x += b.vx * dt;
@@ -1204,6 +1203,7 @@
       });
       ctx.save();
       ctx.translate(s.x, s.y);
+      ctx.rotate(s.aimAngle);
       ctx.fillStyle = '#65d6c8';
       ctx.beginPath();
       ctx.moveTo(8, 0);
