@@ -1413,10 +1413,10 @@
       genre: 'fps',
       name: 'Raycast Hall',
       color: '#9db8ff',
-      description: 'Retro pseudo-3D FPS renderer using raycasting, wall collision, target sprites, mouse aiming and hitscan shots.',
+      description: 'Retro pseudo-3D FPS renderer using raycasting, wall collision, target sprites, mouse aiming and visible projectile shots.',
       controls: 'W/S move · A/D or ←/→ strafe · mouse aim · Click/Space shoot',
       objective: 'Clear the four training targets in the maze hall.',
-      mechanics: ['raycasting', 'mouse aim', 'hitscan', 'spatial audio-ready events'],
+      mechanics: ['raycasting', 'mouse aim', 'projectiles', 'strafe movement'],
       create: createFps
     },
     {
