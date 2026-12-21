@@ -77,7 +77,6 @@
       renderTo(cv, instance);
       vid.replaceWith(cv);
     }
-    vid.addEventListener('error', posterFallback, true);
     var sources = vid.querySelectorAll('source');
     sources[sources.length - 1].addEventListener('error', posterFallback);
     cards[def.id] = { card: art, video: vid, def: def };
