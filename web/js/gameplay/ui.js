@@ -260,6 +260,9 @@
       '  input.mouseDX = event.movementX || 0;\n' +
       '});\n' +
       'canvas.addEventListener("pointerdown", event => {\n' +
+      '  const rect = canvas.getBoundingClientRect();\n' +
+      '  input.mouseX = ((event.clientX - rect.left) / Math.max(1, rect.width)) * 320;\n' +
+      '  input.mouseY = ((event.clientY - rect.top) / Math.max(1, rect.height)) * 180;\n' +
       '  input.pointer = true;\n' +
       '  input.pressed.pointer = true;\n' +
       '  input.pressed.fire = true;\n' +
