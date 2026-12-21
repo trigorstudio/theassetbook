@@ -55,14 +55,31 @@
     art.setAttribute('role', 'button');
     art.setAttribute('aria-label', 'Play ' + def.name);
     art.innerHTML =
-      '<div class="card__stage"><video src="gameplay-previews/' + esc(def.id) + '.webm" width="320" height="180" autoplay muted loop playsinline disablepictureinpicture aria-hidden="true"></video>' +
+      '<div class="card__stage"><video width="320" height="180" autoplay muted loop playsinline disablepictureinpicture aria-hidden="true">' +
+        '<source src="gameplay-previews/' + esc(def.id) + '.webm" type="video/webm">' +
+        '<source src="gameplay-previews/' + esc(def.id) + '.mp4" type="video/mp4">' +
+      '</video>' +
         '<div class="card__badges"><span class="badge badge--cat" style="--c:' + def.color + '"><i class="dot" style="--c:' + def.color + '"></i>' + esc(def.genre.toUpperCase()) + '</span><span class="badge badge--dur">PLAYABLE</span></div>' +
         '<span class="gameplay-playhint" aria-hidden="true">▶</span>' +
       '</div>' +
       '<div class="card__body"><div class="card__text"><h3 class="card__name">' + esc(def.name) + '</h3><p class="card__id">' + esc(def.id) + '</p>' +
       '<p class="card__tags">' + def.mechanics.slice(0, 3).map(function (tag) { return '<span>' + esc(tag) + '</span>'; }).join('') + '</p></div></div>';
     var vid = art.querySelector('video');
-    vid.addEventListener('error', function () { vid.remove(); });
+    function posterFallback() {
+      if (!vid.parentNode) return;
+      var cv = document.createElement('canvas');
+      cv.width = 320;
+      cv.height = 180;
+      var instance = window.GameplayLab.create(def.id);
+      var warm = cloneInput();
+      warm.auto = true;
+      for (var step = 0; step < 130; step++) instance.update(1 / 30, warm);
+      renderTo(cv, instance);
+      vid.replaceWith(cv);
+    }
+    vid.addEventListener('error', posterFallback, true);
+    var sources = vid.querySelectorAll('source');
+    sources[sources.length - 1].addEventListener('error', posterFallback);
     cards[def.id] = { card: art, video: vid, def: def };
     art.addEventListener('click', function () { open(def); });
     art.addEventListener('keydown', function (ev) {

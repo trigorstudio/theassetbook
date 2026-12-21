@@ -83,4 +83,18 @@ async def main():
             open(os.path.join(OUT, game + '.webm'), 'wb').write(base64.b64decode(val['b64']))
             print(game, val['size'], 'bytes')
 
+    # transcode mp4 fallbacks for Safari (needs ffmpeg on PATH)
+    import subprocess, shutil
+    if shutil.which('ffmpeg'):
+        for game in games:
+            webm = os.path.join(OUT, game + '.webm')
+            mp4 = os.path.join(OUT, game + '.mp4')
+            if os.path.exists(webm):
+                subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', webm, '-c:v', 'libx264',
+                                '-preset', 'slow', '-crf', '28', '-pix_fmt', 'yuv420p',
+                                '-movflags', '+faststart', '-an', mp4], check=False)
+        print('mp4 fallbacks transcoded')
+    else:
+        print('ffmpeg not found — webm only, transcode mp4 fallbacks manually for Safari')
+
 asyncio.run(main())
