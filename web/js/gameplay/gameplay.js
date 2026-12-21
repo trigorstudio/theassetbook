@@ -307,7 +307,7 @@
     function reset() {
       var p = pts[0];
       var q = pts[1];
-      s = { x: p[0], y: p[1], angle: Math.atan2(q[1] - p[1], q[0] - p[0]), speed: 0, progress: 0, lastProgress: 0, checkpoint: 0, lap: 1, lapTime: 0, best: 0, offroad: false, time: 0, endTime: 0, finished: false };
+      s = { x: p[0], y: p[1], vx: 0, vy: 0, angle: Math.atan2(q[1] - p[1], q[0] - p[0]), speed: 0, progress: 0, lastProgress: 0, checkpoint: 0, lap: 1, lapTime: 0, best: 0, offroad: false, drifting: false, time: 0, endTime: 0, finished: false };
     }
     function nearest(x, y) {
       var best = { d: Infinity, along: 0, index: 0, x: x, y: y };
@@ -360,15 +360,29 @@
         input.right = diff > 0.08;
         input.up = true;
         input.down = false;
+        input.shift = Math.abs(diff) > 0.72 && Math.abs(s.speed) > 38;
       }
-      var accel = input.up ? 74 : input.down ? -58 : 0;
-      s.speed += accel * dt;
-      s.speed *= Math.pow(near.d > 20 ? 0.12 : 0.55, dt);
-      s.speed = clamp(s.speed, -35, near.d > 20 ? 54 : 105);
       var steer = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-      s.angle += steer * clamp(Math.abs(s.speed) / 55, 0.25, 1) * 2.65 * dt * (s.speed < 0 ? -1 : 1);
-      s.x += Math.cos(s.angle) * s.speed * dt;
-      s.y += Math.sin(s.angle) * s.speed * dt;
+      var oldFx = Math.cos(s.angle);
+      var oldFy = Math.sin(s.angle);
+      var oldForwardSpeed = s.vx * oldFx + s.vy * oldFy;
+      var drifting = !!input.shift && Math.abs(oldForwardSpeed) > 24 && steer !== 0;
+      s.angle += steer * clamp(Math.abs(oldForwardSpeed) / 55, 0.25, 1) * (drifting ? 2.15 : 1.55) * dt * (oldForwardSpeed < 0 ? -1 : 1);
+      var fx = Math.cos(s.angle);
+      var fy = Math.sin(s.angle);
+      var forwardSpeed = s.vx * fx + s.vy * fy;
+      var lateralSpeed = -s.vx * fy + s.vy * fx;
+      var accel = input.up ? 74 : input.down ? -58 : 0;
+      forwardSpeed += accel * dt;
+      forwardSpeed *= Math.pow(near.d > 20 ? 0.12 : 0.55, dt);
+      forwardSpeed = clamp(forwardSpeed, -35, near.d > 20 ? 54 : 105);
+      lateralSpeed *= Math.pow(drifting ? 0.9 : 0.08, dt * 60);
+      s.vx = fx * forwardSpeed - fy * lateralSpeed;
+      s.vy = fy * forwardSpeed + fx * lateralSpeed;
+      s.speed = forwardSpeed;
+      s.drifting = drifting;
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
       s.x = clamp(s.x, 16, W - 16);
       s.y = clamp(s.y, 15, H - 12);
       s.offroad = near.d > 20;
@@ -421,6 +435,14 @@
       ctx.save();
       ctx.translate(s.x, s.y);
       ctx.rotate(s.angle);
+      if (s.drifting) {
+        ctx.fillStyle = 'rgba(157,184,255,.32)';
+        ctx.fillRect(-22, -7, 14, 2);
+        ctx.fillRect(-22, 5, 14, 2);
+        ctx.fillStyle = 'rgba(239,238,233,.16)';
+        ctx.fillRect(-29, -8, 8, 3);
+        ctx.fillRect(-29, 6, 8, 3);
+      }
       ctx.fillStyle = s.offroad ? '#8a4d3e' : '#e7c37d';
       ctx.beginPath();
       ctx.moveTo(10, 0);
@@ -1194,7 +1216,7 @@
       name: 'Neon Sprint',
       color: '#e7c37d',
       description: 'Arcade top-down racing: acceleration, steering, off-road slowdown, lap timing and a three-lap objective.',
-      controls: '↑/W accelerate · ↓/S brake · ←/→ steer',
+      controls: '↑/W accelerate · ↓/S brake · ←/→ steer · Shift drift',
       objective: 'Finish 3 laps while staying on the neon circuit.',
       mechanics: ['vehicle physics', 'lap detection', 'track collision', 'best time'],
       create: createRacing
