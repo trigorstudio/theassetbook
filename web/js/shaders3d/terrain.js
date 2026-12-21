@@ -16,11 +16,11 @@ void main() {
   vec3 p = position;
   float h = hgt(p.xz);
   p.y += h;
-  float e = 0.7;
+  float e = 0.35;
   float hx = hgt(p.xz + vec2(e, 0.0));
   float hz = hgt(p.xz + vec2(0.0, e));
   vec3 n = normalize(vec3(h - hx, e, h - hz));
-  vNormal = normalize(normalMatrix * n);
+  vNormal = mat3(modelMatrix) * n;
   vH = h;
   vec4 wp = modelMatrix * vec4(p, 1.0);
   vWorld = wp.xyz;
@@ -41,23 +41,20 @@ void main() {
   float diff = max(dot(N, L), 0.0);
   float slope = 1.0 - N.y;
 
-  vec3 water = vec3(0.07, 0.22, 0.32);
-  vec3 sand = vec3(0.62, 0.52, 0.32);
-  vec3 grass = vec3(0.22, 0.4, 0.19);
-  vec3 rock = vec3(0.38, 0.37, 0.36);
-  vec3 snow = vec3(0.9, 0.93, 0.96);
+  vec3 water = vec3(0.035, 0.20, 0.28);
+  vec3 sand = vec3(0.42, 0.33, 0.18);
+  vec3 grass = vec3(0.12, 0.26, 0.075);
+  vec3 rock = vec3(0.29, 0.26, 0.22);
+  vec3 snow = vec3(0.82, 0.88, 0.92);
 
-  float snowLine = mix(0.4, 0.95, uSnow);
-  vec3 col;
-  if (vH < 0.12) col = water;
-  else if (vH < 0.24) col = sand;
-  else if (vH < 1.0) col = grass;
-  else if (vH < 2.2 * snowLine) col = rock;
-  else col = snow;
+  float snowLine = mix(0.88, 2.09, uSnow);
+  vec3 col = mix(water, sand, smoothstep(0.14, 0.23, vH));
+  col = mix(col, grass, smoothstep(0.23, 0.40, vH));
+  col = mix(col, rock, smoothstep(1.06, 1.65, vH));
+  col = mix(col, snow, smoothstep(snowLine, snowLine + 0.20, vH));
+  col = mix(col, rock, smoothstep(0.38, 0.58, slope) * smoothstep(0.80, 1.18, vH));
 
-  if (slope > 0.55 && vH > 1.2) col = rock;
-
-  float light = 0.45 + diff * 0.75;
+  float light = 0.52 + diff * 0.66;
   col *= light;
 
   // contour bands
@@ -65,9 +62,10 @@ void main() {
   col *= 0.92 + smoothstep(0.0, 0.05, band) * 0.08;
 
   float dist = length(cameraPosition - vWorld);
-  float fog = smoothstep(12.0, 42.0, dist);
-  col = mix(col, uFog, fog * 0.75);
+  float fog = smoothstep(12.0, 29.0, dist);
+  col = mix(col, uFog, fog);
   gl_FragColor = vec4(col, 1.0);
+  #include <colorspace_fragment>
 }
 `;
 
@@ -85,10 +83,10 @@ export default {
     { key: 'snow', label: 'Snow line', min: 0, max: 1, step: 0.02, value: 0.55 },
     { key: 'speed', label: 'Morph', min: 0, max: 2, step: 0.05, value: 0.2 }
   ],
-  create() {
+  thumbnailParams: { scale: 0.4, relief: 1.4, snow: 0.94 },
+  create({ thumbnail = false } = {}) {
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0d1620);
-    scene.fog = new THREE.Fog(0x0d1620, 18, 60);
+    scene.background = new THREE.Color(0x7394a9);
 
     const camera = new THREE.PerspectiveCamera(45, 16 / 9, 0.1, 200);
     const geo = new THREE.PlaneGeometry(36, 36, 220, 220);
@@ -100,8 +98,8 @@ export default {
       uScale: { value: 0.7 },
       uSeed: { value: 7.3 },
       uSnow: { value: 0.55 },
-      uSun: { value: new THREE.Vector3(-0.55, 0.75, 0.35) },
-      uFog: { value: new THREE.Color(0x0d1620) }
+      uSun: { value: new THREE.Vector3(-0.65, 0.59, 0.47) },
+      uFog: { value: scene.background }
     };
 
     const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: uniforms });
@@ -110,7 +108,9 @@ export default {
 
     return {
       scene, camera,
-      orbit: { target: new THREE.Vector3(0, 0.8, 0), yaw: 0.6, pitch: 0.42, dist: 22, minDist: 6, maxDist: 55 },
+      orbit: thumbnail
+        ? { target: new THREE.Vector3(0, 1.45, 0), yaw: 0.64, pitch: 0.36, dist: 11 }
+        : { target: new THREE.Vector3(0, 0.8, 0), yaw: 0.6, pitch: 0.42, dist: 22, minDist: 6, maxDist: 55 },
       update(t, p) {
         uniforms.uTime.value = t * p.speed;
         uniforms.uRelief.value = p.relief;

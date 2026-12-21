@@ -189,6 +189,7 @@
   /* ------------------------------------------------------------- rasterizer -- */
   function render(canvas, model, opts) {
     opts = opts || {};
+    var darkPreview = opts.darkPreview;
     var W = canvas.width, H = canvas.height;
     var ctx = canvas.getContext('2d');
     var yaw = opts.yaw || 0, pitch = opts.pitch === undefined ? 0.32 : opts.pitch;
@@ -201,7 +202,8 @@
     var right = norm(cross(fwd, [0, 1, 0]));
     var up = cross(right, fwd);
     var focal = (H * 0.5) / Math.tan(0.34);
-    var light = norm([0.45, 0.95, 0.35]);
+    var light = norm(darkPreview ? [-0.45, 0.70, 0.55] : [0.45, 0.95, 0.35]);
+    var light2 = norm(darkPreview ? [0.55, 0.45, -0.55] : [-0.5, 0.3, -0.6]);
 
     var Wp = W, Hp = H;
     var pix = new Uint8ClampedArray(Wp * Hp * 4);
@@ -211,7 +213,8 @@
     for (var y = 0; y < Hp; y++) {
       var t = y / Hp;
       var r = 26 + t * 6, g = 33 + t * 5, b = 46 + t * 4;
-      if (t > 0.66 && opts.shadow !== false) { var k = (t - 0.66) / 0.34; r = 22 - k * 12; g = 25 - k * 13; b = 31 - k * 15; }
+      if (darkPreview) { r += 45; g += 54; b += 59; }
+      else if (t > 0.66 && opts.shadow !== false) { var k = (t - 0.66) / 0.34; r = 22 - k * 12; g = 25 - k * 13; b = 31 - k * 15; }
       for (var x = 0; x < Wp; x++) {
         var i4 = (y * Wp + x) * 4;
         var vx = (x / Wp - 0.5) * 2, vy = (y / Hp - 0.5) * 2;
@@ -232,7 +235,8 @@
         if (d2 > 1) continue;
         var f = 1 - d2;
         var pi4 = (sy * Wp + sx) * 4;
-        pix[pi4] *= 1 - 0.45 * f; pix[pi4 + 1] *= 1 - 0.45 * f; pix[pi4 + 2] *= 1 - 0.45 * f;
+        var shadowLight = 1 - (darkPreview ? 0.24 : 0.45) * f;
+        pix[pi4] *= shadowLight; pix[pi4 + 1] *= shadowLight; pix[pi4 + 2] *= shadowLight;
       }
     }
 
@@ -271,8 +275,8 @@
         [tri.p[1][0] - tri.p[0][0], tri.p[1][1] - tri.p[0][1], tri.p[1][2] - tri.p[0][2]],
         [tri.p[2][0] - tri.p[0][0], tri.p[2][1] - tri.p[0][1], tri.p[2][2] - tri.p[0][2]]
       ));
-      var light2 = norm([-0.5, 0.3, -0.6]);
-      var faceLight = 0.9 + 0.36 * Math.max(0, dot(nrm, light)) + 0.12 * Math.max(0, dot(nrm, light2));
+      var key = Math.max(0, dot(nrm, light)), rim = Math.max(0, dot(nrm, light2));
+      var faceLight = darkPreview ? 1.12 + 0.55 * key + 0.30 * rim : 0.9 + 0.36 * key + 0.12 * rim;
 
       for (var f = 1; f < poly.length - 1; f++) {
         var A = poly[0], B = poly[f], C = poly[f + 1];
