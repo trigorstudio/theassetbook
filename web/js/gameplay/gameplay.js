@@ -116,23 +116,27 @@
     var shell = { ready: false, gl: null, renderer: null, scene: null, camera: null };
     if (typeof document === 'undefined') return shell;
     withThree(function () {
-      shell.gl = document.createElement('canvas');
-      shell.gl.width = W;
-      shell.gl.height = H;
-      shell.renderer = new THREE.WebGLRenderer({ canvas: shell.gl, antialias: true, preserveDrawingBuffer: true });
-      shell.renderer.setPixelRatio(1);
-      shell.renderer.setSize(W, H, false);
-      shell.scene = new THREE.Scene();
-      shell.camera = new THREE.PerspectiveCamera(66, W / H, 0.1, 400);
-      shell.ready = true;
-      if (shell.build) shell.build();
+      try {
+        shell.gl = document.createElement('canvas');
+        shell.gl.width = W;
+        shell.gl.height = H;
+        shell.renderer = new THREE.WebGLRenderer({ canvas: shell.gl, antialias: true, preserveDrawingBuffer: true });
+        shell.renderer.setPixelRatio(1);
+        shell.renderer.setSize(W, H, false);
+        shell.scene = new THREE.Scene();
+        shell.camera = new THREE.PerspectiveCamera(66, W / H, 0.1, 400);
+        shell.ready = true;
+        if (shell.build) shell.build();
+      } catch (err) {
+        shell.failed = true;
+      }
     });
     return shell;
   }
   function blit3d(ctx, shell) {
     if (!shell.ready || !shell.renderer) {
       clearEnd(ctx, '#0a0d16');
-      text(ctx, threeFailed ? 'three.js unavailable' : 'loading 3D…', W / 2, H / 2 - 4, '#9db8ff', 'center');
+      text(ctx, threeFailed || shell.failed ? '3D unavailable on this device' : 'loading 3D…', W / 2, H / 2 - 4, '#9db8ff', 'center');
       return false;
     }
     shell.renderer.render(shell.scene, shell.camera);
