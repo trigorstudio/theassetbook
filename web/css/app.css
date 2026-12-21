@@ -1989,6 +1989,11 @@ body.view-sounds .modeswitch { display: none !important; }
   display: flex;
   gap: 5px;
 }
+.gameplay-touch__actions {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
 .gameplay-touch__action {
   width: 54px !important;
   height: 54px !important;
