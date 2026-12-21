@@ -410,23 +410,16 @@
     el('gp-full').addEventListener('click', function () {
       if (!preview) return;
       if (document.fullscreenElement) {
-        document.exitFullscreen().catch(function () {});
+        var exiting = document.exitFullscreen && document.exitFullscreen();
+        if (exiting && exiting.catch) exiting.catch(function () {});
         return;
       }
-      if (preview.classList.contains('is-fullscreen')) {
-        preview.classList.remove('is-fullscreen');
-        syncCanvasSize();
-        return;
-      }
-      function fallbackFullscreen() {
-        preview.classList.add('is-fullscreen');
-        syncCanvasSize();
-      }
-      if (preview.requestFullscreen) preview.requestFullscreen().then(syncCanvasSize).catch(fallbackFullscreen);
-      else fallbackFullscreen();
+      preview.classList.toggle('is-fullscreen');
+      syncCanvasSize();
       canvas.focus({ preventScroll: true });
     });
     document.addEventListener('fullscreenchange', syncCanvasSize);
+    window.addEventListener('resize', syncCanvasSize);
     el('gp-copy-json').addEventListener('click', function () { if (currentDef) copyText(jsonFor(currentDef)); });
     el('gp-copy-code').addEventListener('click', function () { if (currentDef) copyText(snippetFor(currentDef)); });
     el('gp-download').addEventListener('click', function () {
