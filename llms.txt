@@ -144,6 +144,23 @@ Onglet `#/full-world`. Moteur monde : `web/js/world/world.js` (`window.WorldLab`
   `biomes/biomes.js`, `noise/noise.js`, `villages/villages.js`, `world/world.js`,
   `fullgame/fullgame.js`.
 
+## Gameplay
+
+Onglet `#/gameplay`. Moteur autonome : `web/js/gameplay/gameplay.js` (`window.GameplayLab`),
+UI : `web/js/gameplay/ui.js`.
+
+- 6 prototypes jouables en Canvas 2D : `platformer-cavern` (plateforme), `racing-neon-sprint`
+  (course), `rpg-dungeon-duel` (combat RPG tour par tour), `fps-raycast-hall` (FPS raycasting),
+  `arena-starfall` (twin-stick survival), `puzzle-crystal-push` (puzzle type Sokoban).
+- Contrat : `const game = GameplayLab.create(id)` puis `game.update(dt, input)` et
+  `game.draw(ctx)` à chaque frame. Le stage logique est toujours 320×180 ; l'UI le scale vers
+  le canvas de destination.
+- `GameplayLab.emptyInput()` expose les commandes normalisées : directions, `jump`, `action`,
+  `fire`, `pointer`, `mouseX/Y`, `mouseDX` et `pressed` pour les entrées edge-triggered.
+  `input.auto = true` active l'attract mode autonome utilisé par les cartes.
+- Chaque drawer copie un JSON agent (`controls`, `objective`, `mechanics`, contrat runtime) et
+  un snippet HTML/JS d'intégration.
+
 ## Props 3D (GLB)
 
 - `3d/blender/<slug>.blend` — source Blender éditable.

@@ -50,6 +50,10 @@
         <span class="nav__name"><i class="dot" style="--c:#ef8f6b"></i><span data-i18n="nav.fullgame">Full World</span></span>
         <span class="nav__count" id="nav-fullgame-count">0</span>
       </button>
+      <button class="nav__item" type="button" id="nav-gameplay">
+        <span class="nav__name"><i class="dot" style="--c:#7dd6ff"></i><span data-i18n="nav.gameplay">Gameplay</span></span>
+        <span class="nav__count" id="nav-gameplay-count">0</span>
+      </button>
       <button class="nav__item" type="button" id="nav-voxel">
         <span class="nav__name"><i class="dot" style="--c:#7fd7c4"></i><span data-i18n="nav.voxel">Voxels &amp; sprites</span></span>
         <span class="nav__count" id="nav-voxel-count">0</span>
@@ -197,6 +201,14 @@
         <p class="mono dim" id="fullgame-count">—</p>
       </div>
       <div class="world-grid fullgame-grid" id="fullgame-grid"></div>
+    </section>
+
+    <section class="props" id="gameplay-view" hidden>
+      <div class="props__bar gameplay-bar">
+        <p class="mono dim" id="gameplay-count">—</p>
+        <p class="gameplay-hint mono dim" data-i18n="gameplay.hint">Playable prototypes — click a card, then use the keyboard or touch controls.</p>
+      </div>
+      <div class="gameplay-grid" id="gameplay-grid"></div>
     </section>
 
     <section class="voxel" id="voxel-view" hidden>
@@ -777,6 +789,72 @@
   </div>
 </aside>
 
+<div class="scrim" id="gpscrim" hidden></div>
+
+<aside class="drawer voxel-drawer gameplay-drawer" id="gpdrawer" aria-hidden="true" aria-labelledby="gp-name" tabindex="-1">
+  <div class="drawer__top">
+    <span class="mono" id="gp-genre">GAMEPLAY</span>
+    <div class="drawer__nav">
+      <button class="icon-btn" id="gp-prev" type="button" aria-label="Previous prototype" title="Previous prototype">←</button>
+      <button class="icon-btn" id="gp-next" type="button" aria-label="Next prototype" title="Next prototype">→</button>
+      <button class="icon-btn" id="gp-close" type="button" aria-label="Close" title="Close (Esc)">✕</button>
+    </div>
+  </div>
+
+  <div class="drawer__preview">
+    <canvas id="gp-canvas" width="960" height="540" tabindex="0" aria-label="Playable gameplay prototype"></canvas>
+    <div class="drawer__hud"><span id="gp-stats">playing</span></div>
+    <button class="icon-btn fullbtn" id="gp-full" type="button" title="Fullscreen" aria-label="Fullscreen">⛶</button>
+    <div class="gameplay-touch" id="gp-touch" aria-label="Touch controls">
+      <div class="gameplay-touch__move">
+        <button type="button" data-gp-touch="up" aria-label="Move up">▲</button>
+        <div>
+          <button type="button" data-gp-touch="left" aria-label="Move left">◀</button>
+          <button type="button" data-gp-touch="down" aria-label="Move down">▼</button>
+          <button type="button" data-gp-touch="right" aria-label="Move right">▶</button>
+        </div>
+      </div>
+      <button class="gameplay-touch__action" type="button" data-gp-touch="action" aria-label="Action">A</button>
+    </div>
+  </div>
+  <div class="drawer-quick-actions">
+    <button class="btn btn--primary btn--sm" id="gp-restart" type="button">Restart</button>
+    <button class="btn btn--sm" id="gp-pause" type="button" aria-pressed="false">Pause</button>
+    <button class="btn btn--sm" id="gp-auto" type="button" aria-pressed="false" title="Let the prototype play itself">Attract mode</button>
+  </div>
+
+  <div class="drawer__body">
+    <div class="drawer__heading"><h2 id="gp-name">Gameplay</h2></div>
+    <p class="mono dim" id="gp-id">—</p>
+    <p class="drawer__desc" id="gp-desc"></p>
+    <p class="card__tags" id="gp-tags"></p>
+
+    <dl class="specs gameplay-specs">
+      <div><dt>Controls</dt><dd id="gp-controls">—</dd></div>
+      <div><dt>Objective</dt><dd id="gp-objective">—</dd></div>
+    </dl>
+
+    <div class="drawer__actions">
+      <button class="btn btn--primary" id="gp-copy-json" type="button">Copy JSON</button>
+      <button class="btn" id="gp-download" type="button">Download JSON</button>
+    </div>
+
+    <details class="code">
+      <summary>Gameplay JSON for agents</summary>
+      <pre><code id="gp-json"></code></pre>
+    </details>
+
+    <details class="code">
+      <summary>Use it in a game</summary>
+      <pre><code id="gp-code"></code></pre>
+      <button class="btn btn--sm" id="gp-copy-code" type="button">Copy code</button>
+    </details>
+
+    <p class="mono dim">Keyboard · mouse · touch · Canvas 2D logical stage 320×180</p>
+    <p class="drawer__path mono">web/js/gameplay/gameplay.js</p>
+  </div>
+</aside>
+
 <div class="scrim" id="fgscrim" hidden></div>
 
 <aside class="drawer voxel-drawer world-drawer fullgame-drawer" id="fullgamedrawer" aria-hidden="true" aria-labelledby="fg-name" tabindex="-1">
@@ -1181,6 +1259,8 @@
 <script src="js/glb.js?v=2"></script>
 <script src="js/proc3d/proc3d.js?v=16"></script>
 <script src="js/proc3d/ui.js?v=15"></script>
+<script src="js/gameplay/gameplay.js"></script>
+<script src="js/gameplay/ui.js"></script>
 <script src="js/app.js?v=12"></script>
 <script src="js/voxel.js"></script>
 <script type="module" src="js/voxel3d.js"></script>
