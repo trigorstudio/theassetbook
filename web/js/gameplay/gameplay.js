@@ -981,7 +981,7 @@
     ];
     var W_GRID = 10;
     var H_GRID = 7;
-    var script = ['up', 'right', 'right', 'right', 'up', 'up', 'right', 'right'];
+    var script = ['up', 'up', 'right', 'down', 'right', 'right', 'left', 'left', 'up', 'up', 'right', 'right'];
     var s;
     function reset() {
       var walls = {};
