@@ -2173,6 +2173,7 @@
       s.time += dt;
       s.cooldown = Math.max(0, s.cooldown - dt);
       s.flash = Math.max(0, s.flash - dt);
+      var wantShoot = false;
       if (input.auto) {
         var target = null;
         var bd = Infinity;
@@ -2189,11 +2190,11 @@
           var diff = angleDiff(s.angle, want);
           s.angle += clamp(diff, -2.6 * dt, 2.6 * dt);
           input.up = bd > 3.2 && Math.abs(diff) < 0.6;
-          if (Math.abs(diff) < 0.12 && !segmentHitsWall(s.x, s.y, target.x, target.y)) shoot();
+          if (Math.abs(diff) < 0.12 && !segmentHitsWall(s.x, s.y, target.x, target.y)) wantShoot = true;
         }
       } else {
         s.angle += (input.mouseDX || 0) * 0.005;
-        if (input.pressed.fire || input.pressed.action || input.pressed.pointer) shoot();
+        if (input.pressed.fire || input.pressed.action || input.pressed.pointer) wantShoot = true;
       }
       var forward = (input.up ? 1 : 0) - (input.down ? 1 : 0);
       var strafe = (input.right ? 1 : 0) - (input.left ? 1 : 0);
@@ -2202,6 +2203,7 @@
       var mdx = (ca * forward * 2.4 - sa * strafe * 2.2) * dt;
       var mdy = (sa * forward * 2.4 + ca * strafe * 2.2) * dt;
       if (mdx || mdy) move(mdx, mdy);
+      if (wantShoot) shoot();
       s.bolts.forEach(function (bolt) {
         var nx = bolt.x + bolt.vx * dt;
         var ny = bolt.y + bolt.vy * dt;
