@@ -818,7 +818,7 @@
     ];
     var s;
     function reset() {
-      s = { x: 1.55, y: 1.55, angle: 0.22, targets: spawnTargets.map(function (t) { return { x: t.x, y: t.y, alive: true, hit: 0 }; }), score: 0, cooldown: 0, flash: 0, time: 0, endTime: 0, message: 'Clear the training hall' };
+      s = { x: 1.55, y: 1.55, angle: 0.22, targets: spawnTargets.map(function (t) { return { x: t.x, y: t.y, alive: true, hit: 0 }; }), projectiles: [], score: 0, cooldown: 0, flash: 0, time: 0, endTime: 0, message: 'Clear the training hall' };
     }
     function wall(x, y) {
       var ix = Math.floor(x);
@@ -904,26 +904,32 @@
       if (s.cooldown > 0) return;
       s.cooldown = 0.32;
       s.flash = 0.09;
-      var hit = null;
-      var hd = Infinity;
-      s.targets.forEach(function (t) {
-        if (!t.alive) return;
-        var a = Math.atan2(t.y - s.y, t.x - s.x);
-        var diff = Math.abs(angleDiff(s.angle, a));
-        var d = dist(s.x, s.y, t.x, t.y);
-        if (diff < 0.09 && visibleTarget(t) && d < hd) {
-          hit = t;
-          hd = d;
+      var dx = Math.cos(s.angle);
+      var dy = Math.sin(s.angle);
+      s.projectiles.push({ x: s.x + dx * 0.2, y: s.y + dy * 0.2, vx: dx * 5.8, vy: dy * 5.8, life: 2.1 });
+      s.message = 'Projectile fired';
+    }
+    function updateProjectiles(dt) {
+      s.projectiles.forEach(function (p) {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (wall(p.x, p.y)) {
+          p.life = 0;
+          return;
         }
+        s.targets.forEach(function (t) {
+          if (!t.alive || p.life <= 0) return;
+          if (dist(p.x, p.y, t.x, t.y) < 0.28) {
+            t.alive = false;
+            t.hit = 1;
+            p.life = 0;
+            s.score += 1;
+            s.message = 'Target down · ' + s.score + '/4';
+          }
+        });
       });
-      if (hit) {
-        hit.alive = false;
-        hit.hit = 1;
-        s.score += 1;
-        s.message = 'Target down · ' + s.score + '/4';
-      } else {
-        s.message = 'Missed shot';
-      }
+      s.projectiles = s.projectiles.filter(function (p) { return p.life > 0; });
       if (s.score >= 4) s.message = 'Hall cleared — press action to restart';
     }
     function update(dt, input) {
@@ -931,6 +937,7 @@
       s.time += dt;
       s.cooldown = Math.max(0, s.cooldown - dt);
       s.flash = Math.max(0, s.flash - dt);
+      updateProjectiles(dt);
       if (s.score >= 4) {
         s.endTime += dt;
         if ((input.auto && s.endTime > 1.5) || input.pressed.action) reset();
@@ -951,10 +958,14 @@
         }
         return;
       }
-      var rot = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-      s.angle += rot * 2.7 * dt + (input.mouseDX || 0) * 0.006;
+      s.angle += (input.mouseDX || 0) * 0.006;
       var forward = (input.up ? 1 : 0) - (input.down ? 1 : 0);
-      if (forward) move(Math.cos(s.angle) * forward * 2.2 * dt, Math.sin(s.angle) * forward * 2.2 * dt);
+      var strafe = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+      var ca = Math.cos(s.angle);
+      var sa = Math.sin(s.angle);
+      var dx = (ca * forward * 2.2 - sa * strafe * 2.05) * dt;
+      var dy = (sa * forward * 2.2 + ca * strafe * 2.05) * dt;
+      if (dx || dy) move(dx, dy);
       if (input.pressed.fire || input.pressed.action || input.pressed.pointer) shoot();
     }
     function drawTarget(ctx, t) {
@@ -977,6 +988,23 @@
       ctx.strokeStyle = '#111';
       ctx.lineWidth = 1.5;
       ctx.strokeRect(sx - size * 0.22, sy - size * 0.55, size * 0.44, size * 0.82);
+    }
+    function drawProjectile(ctx, p) {
+      var d = dist(s.x, s.y, p.x, p.y);
+      var a = Math.atan2(p.y - s.y, p.x - s.x);
+      var diff = angleDiff(s.angle, a);
+      if (Math.abs(diff) > Math.PI / 3 || ray(s.x, s.y, a) < d - 0.08) return;
+      var sx = W / 2 + (diff / (Math.PI / 3)) * (W / 2);
+      var size = clamp(18 / Math.max(0.35, d), 3, 15);
+      var sy = H / 2 + 10 / d;
+      ctx.fillStyle = 'rgba(242,207,115,.28)';
+      ctx.beginPath();
+      ctx.arc(sx, sy, size * 1.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f2cf73';
+      ctx.beginPath();
+      ctx.arc(sx, sy, size * 0.62, 0, Math.PI * 2);
+      ctx.fill();
     }
     function draw(ctx) {
       var ceil = ctx.createLinearGradient(0, 0, 0, H / 2);
@@ -1003,6 +1031,7 @@
         ctx.fillRect(i * 2, H / 2 - h / 2, 1, 2);
       }
       s.targets.slice().sort(function (a, b) { return dist(s.x, s.y, b.x, b.y) - dist(s.x, s.y, a.x, a.y); }).forEach(function (t) { drawTarget(ctx, t); });
+      s.projectiles.forEach(function (p) { drawProjectile(ctx, p); });
       if (s.flash) {
         ctx.fillStyle = 'rgba(242,207,115,.2)';
         ctx.fillRect(0, 0, W, H);
@@ -1385,7 +1414,7 @@
       name: 'Raycast Hall',
       color: '#9db8ff',
       description: 'Retro pseudo-3D FPS renderer using raycasting, wall collision, target sprites, mouse aiming and hitscan shots.',
-      controls: 'W/S move · mouse or ←/→ aim · Click/Space shoot',
+      controls: 'W/S move · A/D or ←/→ strafe · mouse aim · Click/Space shoot',
       objective: 'Clear the four training targets in the maze hall.',
       mechanics: ['raycasting', 'mouse aim', 'hitscan', 'spatial audio-ready events'],
       create: createFps

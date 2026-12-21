@@ -331,6 +331,7 @@
     keys = {};
     pending = {};
     mouse.down = false;
+    if (preview) preview.classList.remove('is-fullscreen');
     if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
   }
   function step(dir) {
@@ -385,8 +386,21 @@
     });
     el('gp-full').addEventListener('click', function () {
       if (!preview) return;
-      if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
-      else if (preview.requestFullscreen) preview.requestFullscreen().catch(function () {});
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(function () {});
+        return;
+      }
+      if (preview.classList.contains('is-fullscreen')) {
+        preview.classList.remove('is-fullscreen');
+        syncCanvasSize();
+        return;
+      }
+      function fallbackFullscreen() {
+        preview.classList.add('is-fullscreen');
+        syncCanvasSize();
+      }
+      if (preview.requestFullscreen) preview.requestFullscreen().then(syncCanvasSize).catch(fallbackFullscreen);
+      else fallbackFullscreen();
     });
     document.addEventListener('fullscreenchange', syncCanvasSize);
     el('gp-copy-json').addEventListener('click', function () { if (currentDef) copyText(jsonFor(currentDef)); });
