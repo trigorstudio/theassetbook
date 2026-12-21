@@ -42,12 +42,16 @@ runs from `file://` as long as the folder layout is preserved.
   icon exports the arrangement as `assetbook-levels.json`.
 - Live canvas previews driven by a single rAF; only visible cards animate.
 - Tabs: **2D effects**, **Transitions**, **Particles**, **Level design**, **Voxels & sprites**, **3D props**,
-  **Algorithms**, **Noise**, **Sounds**, **Full World**, **3D procédurale**, **Shaders**, **Icons** and **Mobs** (10 enemies + 10 bosses).
+  **Algorithms**, **Noise**, **Sounds**, **Full World**, **Gameplay**, **3D procédurale**, **Shaders**, **Icons** and **Mobs** (10 enemies + 10 bosses).
 - Detail drawer: speed, two-colour palette, background, loop, hit count, spread, damage text,
   SFX toggle, integration snippet, deep link `#/fx/<id>`. Status effects add a Full / Start / Loop /
   End preview picker.
 - `web/qa.html?cat=combat&t=0.2,0.45,0.7` renders a contact sheet of every effect at three
   frames — useful when tuning a batch.
+
+## Gameplay prototypes
+
+The **Gameplay** tab turns the library into a playable design laboratory: nine prototypes cover platformer physics with ground/air dash, arcade racing with drift and a follow camera, a Three.js 3D racer with chase cam, two-hero turn-based RPG combat with target selection, projectile-based raycast FPS rendering, a Three.js 3D first-person shooter, twin-stick arena survival, a Vampire-Survivors-style auto-shooter with stacking level-up power-ups and grid puzzle rules. Cards loop video previews; opening one boots the live prototype with keyboard, mouse and touch controls, restart/pause, fullscreen, a copyable integration snippet and agent-readable JSON metadata.
 
 ## Repository layout
 
@@ -65,6 +69,7 @@ web/js/algos/              # algorithm playground (noise, maze, dungeon, WFC)
 web/js/noise/               # seeded noise field library: Perlin, Simplex, fBm, Voronoi and UI
 web/js/sounds/              # sound library UI: attack-effect and UX WebAudio cards
 web/js/world/               # global multi-biome world generator: noise climate regions + dungeon/village modes
+web/js/gameplay/            # playable genre prototypes: platformer, racing, RPG, FPS, arena and puzzle loops
 web/js/villages/            # seeded village/town tilemaps used as world entrances or open-world stamps
 web/                       # the gallery (static, no framework)
   js/core.js               # stage, palette, player, impact schedule

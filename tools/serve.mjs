@@ -24,7 +24,9 @@ const MIME = {
   '.woff2': 'font/woff2',
   '.mp3': 'audio/mpeg',
   '.ogg': 'audio/ogg',
-  '.wav': 'audio/wav'
+  '.wav': 'audio/wav',
+  '.webm': 'video/webm',
+  '.mp4': 'video/mp4'
 };
 
 const server = http.createServer((req, res) => {
@@ -50,10 +52,34 @@ const server = http.createServer((req, res) => {
       return;
     }
     const type = MIME[path.extname(filePath).toLowerCase()] || 'application/octet-stream';
+    const size = fs.statSync(filePath).size;
+    const range = req.headers.range;
+    const rangeMatch = range && /^bytes=(\d+)-(\d*)$/.exec(range);
+    if (rangeMatch) {
+      const start = Number(rangeMatch[1]);
+      const end = rangeMatch[2] ? Math.min(Number(rangeMatch[2]), size - 1) : size - 1;
+      if (start >= size || start > end) {
+        res.writeHead(416, { 'content-range': `bytes */${size}` });
+        res.end();
+        return;
+      }
+      res.writeHead(206, {
+        'content-type': type,
+        'cache-control': 'no-cache',
+        'access-control-allow-origin': '*',
+        'accept-ranges': 'bytes',
+        'content-range': `bytes ${start}-${end}/${size}`,
+        'content-length': end - start + 1
+      });
+      fs.createReadStream(filePath, { start, end }).pipe(res);
+      return;
+    }
     res.writeHead(200, {
       'content-type': type,
       'cache-control': 'no-cache',
-      'access-control-allow-origin': '*'
+      'access-control-allow-origin': '*',
+      'accept-ranges': 'bytes',
+      'content-length': size
     });
     fs.createReadStream(filePath).pipe(res);
   } catch (err) {

@@ -144,6 +144,32 @@ Onglet `#/full-world`. Moteur monde : `web/js/world/world.js` (`window.WorldLab`
   `biomes/biomes.js`, `noise/noise.js`, `villages/villages.js`, `world/world.js`,
   `fullgame/fullgame.js`.
 
+## Gameplay
+
+Onglet `#/gameplay`. Moteur autonome : `web/js/gameplay/gameplay.js` (`window.GameplayLab`),
+UI : `web/js/gameplay/ui.js`.
+
+- 9 prototypes jouables : `platformer-cavern` (plateforme avec dash sol/air),
+  `racing-neon-sprint` (course avec drift à Maj et caméra suiveuse), `racing3d-hyperdrive`
+  (course 3D Three.js avec chase camera), `rpg-dungeon-duel` (combat RPG tour par tour
+  avec deux héros, plusieurs ennemis et sélection de cible), `fps-raycast-hall` (FPS raycasting
+  avec strafe et projectiles), `fps3d-void-vault` (FPS 3D Three.js avec drones chasseurs),
+  `arena-starfall` (twin-stick survival), `survivor-void-swarm` (auto-shooter type Vampire
+  Survivors avec level ups et power-ups cumulatifs), `puzzle-crystal-push`
+  (puzzle type Sokoban).
+- Les jeux 3D chargent `vendor/three.module.js` à la demande (dynamic import) et blittent le
+  rendu WebGL dans le canvas 2D ; sans WebGL ils affichent un fallback.
+- Contrat : `const game = GameplayLab.create(id)` puis `game.update(dt, input)` et
+  `game.draw(ctx)` à chaque frame. Le stage logique est toujours 320×180 ; l'UI le scale vers
+  le canvas de destination.
+- `GameplayLab.emptyInput()` expose les commandes normalisées : directions, `jump`, `action`,
+  `fire`, `shift`, `pointer`, `mouseX/Y`, `mouseDX` et `pressed` pour les entrées edge-triggered.
+  `input.auto = true` active l'attract mode autonome. Les cartes de la grille affichent des
+  previews vidéo (`web/gameplay-previews/<id>.webm`, régénérables avec
+  `tools/record_gameplay_previews.py`) ; l'instance jouable n'est créée qu'à l'ouverture du drawer.
+- Chaque drawer copie un JSON agent (`controls`, `objective`, `mechanics`, contrat runtime) et
+  un snippet HTML/JS d'intégration.
+
 ## Props 3D (GLB)
 
 - `3d/blender/<slug>.blend` — source Blender éditable.
