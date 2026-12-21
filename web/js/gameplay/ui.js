@@ -240,6 +240,7 @@
       'const game = GameplayLab.create("' + def.id + '");\n' +
       'const input = GameplayLab.emptyInput();\n' +
       'const keys = {};\n' +
+      'const canvas = document.getElementById("game");\n' +
       'const keymap = { arrowleft: "left", a: "left", q: "left", arrowright: "right", d: "right", arrowup: "up", w: "up", z: "up", arrowdown: "down", s: "down", " ": "action", enter: "action", f: "fire", x: "fire", shift: "shift" };\n' +
       'addEventListener("keydown", event => {\n' +
       '  const command = keymap[event.key.toLowerCase()];\n' +
@@ -252,6 +253,20 @@
       '  const command = keymap[event.key.toLowerCase()];\n' +
       '  if (command) keys[command] = false;\n' +
       '});\n' +
+      'canvas.addEventListener("pointermove", event => {\n' +
+      '  const rect = canvas.getBoundingClientRect();\n' +
+      '  input.mouseX = ((event.clientX - rect.left) / Math.max(1, rect.width)) * 320;\n' +
+      '  input.mouseY = ((event.clientY - rect.top) / Math.max(1, rect.height)) * 180;\n' +
+      '  input.mouseDX = event.movementX || 0;\n' +
+      '});\n' +
+      'canvas.addEventListener("pointerdown", event => {\n' +
+      '  input.pointer = true;\n' +
+      '  input.pressed.pointer = true;\n' +
+      '  input.pressed.fire = true;\n' +
+      '  try { canvas.setPointerCapture(event.pointerId); } catch (error) {}\n' +
+      '});\n' +
+      'canvas.addEventListener("pointerup", () => { input.pointer = false; });\n' +
+      'canvas.addEventListener("pointercancel", () => { input.pointer = false; });\n' +
       'let last = performance.now();\n' +
       'function frame(now) {\n' +
       '  const dt = Math.min(0.05, (now - last) / 1000);\n' +
@@ -260,7 +275,8 @@
       '  input.jump = input.action;\n' +
       '  game.update(dt, input);\n' +
       '  input.pressed = {};\n' +
-      '  const ctx = document.getElementById("game").getContext("2d");\n' +
+      '  input.mouseDX = 0;\n' +
+      '  const ctx = canvas.getContext("2d");\n' +
       '  ctx.setTransform(3, 0, 0, 3, 0, 0);\n' +
       '  game.draw(ctx);\n' +
       '  requestAnimationFrame(frame);\n' +
