@@ -1204,6 +1204,7 @@ input[type='color']::-webkit-color-swatch { border: 1px solid rgba(255, 255, 255
   display: block;
 }
 .drawer__preview.is-fullscreen .fullbtn { top: 16px; right: 18px; }
+#sdrawer .drawer__preview.is-fullscreen { border-bottom: 0; }
 
 /* 3D props tab */
 .props__bar { padding: 4px 0 14px; }

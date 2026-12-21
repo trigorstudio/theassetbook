@@ -36,7 +36,7 @@ float fbm3(vec3 p) {
 `;
 
 export class Viewer {
-  constructor(canvas, interactive) {
+  constructor(canvas, interactive, onOrbitChange) {
     this.canvas = canvas;
     this.renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false });
     this.renderer.setPixelRatio(1);
@@ -62,6 +62,7 @@ export class Viewer {
         self.pitch = Math.max(-0.05, Math.min(1.4, self.pitch + (ev.clientY - ly) * 0.006));
         lx = ev.clientX; ly = ev.clientY;
         self.applyCamera();
+        if (onOrbitChange) onOrbitChange();
       });
       var stop = function (ev) {
         dragging = false;
@@ -74,6 +75,7 @@ export class Viewer {
         ev.preventDefault();
         self.dist = Math.max(self.orbit.minDist || 1.5, Math.min(self.orbit.maxDist || 40, self.dist * (ev.deltaY > 0 ? 1.08 : 0.92)));
         self.applyCamera();
+        if (onOrbitChange) onOrbitChange();
       }, { passive: false });
     }
   }
