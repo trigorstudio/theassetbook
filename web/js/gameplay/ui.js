@@ -417,6 +417,7 @@
       }
       if (preview.requestFullscreen) preview.requestFullscreen().then(syncCanvasSize).catch(fallbackFullscreen);
       else fallbackFullscreen();
+      canvas.focus({ preventScroll: true });
     });
     document.addEventListener('fullscreenchange', syncCanvasSize);
     el('gp-copy-json').addEventListener('click', function () { if (currentDef) copyText(jsonFor(currentDef)); });
