@@ -24,7 +24,7 @@
     return x < r.x + r.w && x + w > r.x && y < r.y + r.h && y + h > r.y;
   }
   function emptyInput() {
-    return { left: false, right: false, up: false, down: false, jump: false, action: false, fire: false, pointer: false, mouseX: W / 2, mouseY: H / 2, mouseDX: 0, auto: false, pressed: {} };
+    return { left: false, right: false, up: false, down: false, jump: false, action: false, fire: false, shift: false, pointer: false, mouseX: W / 2, mouseY: H / 2, mouseDX: 0, auto: false, pressed: {} };
   }
   function press(input, key) {
     input.pressed = input.pressed || {};
@@ -87,7 +87,7 @@
     ];
     var s;
     function reset() {
-      s = { x: 14, y: 130, vx: 0, vy: 0, w: 9, h: 13, onGround: false, cam: 0, coins: 0, time: 0, endTime: 0, dead: false, win: false, jumpWas: false, coyote: 0 };
+      s = { x: 14, y: 130, vx: 0, vy: 0, w: 9, h: 13, onGround: false, cam: 0, coins: 0, time: 0, endTime: 0, dead: false, win: false, jumpWas: false, shiftWas: false, coyote: 0, facing: 1, dashTime: 0, dashDir: 1, dashCooldown: 0, airDashes: 1, particles: [] };
       coinBase.forEach(function (c) { c.taken = false; });
     }
     function collideAxis(axis) {
@@ -110,8 +110,26 @@
         }
       }
     }
+    function burst(x, y, color, count, speed) {
+      for (var i = 0; i < count; i++) {
+        var a = (i / count) * Math.PI * 2 + Math.random() * 0.45;
+        var v = speed * (0.45 + Math.random() * 0.75);
+        s.particles.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 18, life: 0.45 + Math.random() * 0.25, max: 0.7, color: color, size: 1 + Math.random() * 1.5 });
+      }
+    }
+    function updateParticles(dt) {
+      for (var i = s.particles.length - 1; i >= 0; i--) {
+        var p = s.particles[i];
+        p.life -= dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 120 * dt;
+        if (p.life <= 0) s.particles.splice(i, 1);
+      }
+    }
     function update(dt, input) {
       input = input || emptyInput();
+      updateParticles(dt);
       if (s.dead || s.win) {
         s.endTime += dt;
         if ((input.auto && s.endTime > 1.2) || input.pressed.action) reset();
@@ -128,9 +146,30 @@
         input.pressed.jump = input.jump && !s.jumpWas;
       }
       var move = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-      s.vx += move * 680 * dt;
-      if (!move) s.vx *= Math.pow(0.001, dt);
-      s.vx = clamp(s.vx, -96, 96);
+      if (move) s.facing = move;
+      s.dashCooldown = Math.max(0, s.dashCooldown - dt);
+      var wantsDash = !!input.shift;
+      if ((input.pressed.shift || (wantsDash && !s.shiftWas)) && s.dashCooldown <= 0 && s.dashTime <= 0 && (s.onGround || s.airDashes > 0)) {
+        s.dashDir = move || s.facing;
+        s.dashTime = 0.14;
+        s.dashCooldown = 0.36;
+        if (!s.onGround) {
+          s.airDashes -= 1;
+          if (s.vy > 18) s.vy = 18;
+        }
+        burst(s.x + s.w / 2 - s.dashDir * 5, s.y + s.h / 2, '#65d6c8', 9, 55);
+      }
+      s.shiftWas = wantsDash;
+      if (s.dashTime > 0) {
+        s.dashTime -= dt;
+        s.vx = s.dashDir * 225;
+        s.vy += 650 * 0.18 * dt;
+      } else {
+        s.vx += move * 680 * dt;
+        if (!move) s.vx *= Math.pow(0.001, dt);
+        s.vx = clamp(s.vx, -96, 96);
+        s.vy += 650 * dt;
+      }
       var wantsJump = input.jump || input.action || input.up;
       if ((input.pressed.jump || input.pressed.action || input.pressed.up || (wantsJump && !s.jumpWas)) && (s.onGround || s.coyote > 0)) {
         s.vy = -258;
@@ -139,7 +178,6 @@
       }
       s.jumpWas = wantsJump;
       s.coyote = Math.max(0, s.coyote - dt);
-      s.vy += 650 * dt;
       s.vy = Math.min(360, s.vy);
       s.x += s.vx * dt;
       s.x = clamp(s.x, 0, worldW - s.w);
@@ -147,10 +185,12 @@
       s.onGround = false;
       s.y += s.vy * dt;
       collideAxis('y');
+      if (s.onGround) s.airDashes = 1;
       coinBase.forEach(function (c) {
         if (!c.taken && dist(s.x + s.w / 2, s.y + s.h / 2, c.x, c.y) < 12) {
           c.taken = true;
           s.coins += 1;
+          burst(c.x, c.y, '#f2cf73', 12, 62);
         }
       });
       var playerRect = { x: s.x + 1, y: s.y + 2, w: s.w - 2, h: s.h - 2 };
@@ -211,6 +251,16 @@
       ctx.beginPath();
       ctx.arc(662, 87, 9 + Math.sin(s.time * 4) * 2, 0, Math.PI * 2);
       ctx.fill();
+      s.particles.forEach(function (p) {
+        ctx.globalAlpha = clamp(p.life / p.max, 0, 1);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+      });
+      ctx.globalAlpha = 1;
+      if (s.dashTime > 0) {
+        ctx.fillStyle = 'rgba(101,214,200,.24)';
+        ctx.fillRect(s.x - s.dashDir * 18, s.y + 3, 22, 7);
+      }
       var px = s.x;
       var py = s.y;
       ctx.fillStyle = '#101015';
@@ -1133,7 +1183,7 @@
       name: 'Crystal Cavern',
       color: '#65d6c8',
       description: 'Momentum, coyote time, collectible coins, hazards and a side-scrolling camera in one compact platformer loop.',
-      controls: '←/→ or A/D move · Space/W jump',
+      controls: '←/→ or A/D move · Space/W jump · Shift dash',
       objective: 'Collect the 8 crystals and reach the golden gate.',
       mechanics: ['platform physics', 'camera follow', 'collectibles', 'hazards'],
       create: createPlatformer

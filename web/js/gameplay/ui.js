@@ -121,6 +121,7 @@
     if (k === 'arrowdown' || k === 's') return 'down';
     if (k === ' ' || k === 'enter') return 'action';
     if (k === 'f' || k === 'x') return 'fire';
+    if (k === 'shift') return 'shift';
     return '';
   }
   function typingTarget(target) {
@@ -154,6 +155,7 @@
     input.jump = !!keys.action;
     input.action = !!keys.action;
     input.fire = !!keys.fire;
+    input.shift = !!keys.shift;
     input.pointer = !!mouse.down;
     input.mouseX = mouse.x;
     input.mouseY = mouse.y;
@@ -238,7 +240,7 @@
       'const game = GameplayLab.create("' + def.id + '");\n' +
       'const input = GameplayLab.emptyInput();\n' +
       'const keys = {};\n' +
-      'const keymap = { arrowleft: "left", a: "left", q: "left", arrowright: "right", d: "right", arrowup: "up", w: "up", z: "up", arrowdown: "down", s: "down", " ": "action", enter: "action", f: "fire", x: "fire" };\n' +
+      'const keymap = { arrowleft: "left", a: "left", q: "left", arrowright: "right", d: "right", arrowup: "up", w: "up", z: "up", arrowdown: "down", s: "down", " ": "action", enter: "action", f: "fire", x: "fire", shift: "shift" };\n' +
       'addEventListener("keydown", event => {\n' +
       '  const command = keymap[event.key.toLowerCase()];\n' +
       '  if (!command) return;\n' +
@@ -254,7 +256,7 @@
       'function frame(now) {\n' +
       '  const dt = Math.min(0.05, (now - last) / 1000);\n' +
       '  last = now;\n' +
-      '  for (const command of ["left", "right", "up", "down", "action", "fire"]) input[command] = !!keys[command];\n' +
+      '  for (const command of ["left", "right", "up", "down", "action", "fire", "shift"]) input[command] = !!keys[command];\n' +
       '  input.jump = input.action;\n' +
       '  game.update(dt, input);\n' +
       '  input.pressed = {};\n' +
