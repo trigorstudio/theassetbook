@@ -278,8 +278,13 @@
     }
     function update(dt, input) {
       input = input || emptyInput();
+      if (s.finished) {
+        s.endTime += dt;
+        if ((input.auto && s.endTime > 1.8) || input.pressed.action) reset();
+        return;
+      }
       s.time += dt;
-      if (!s.finished) s.lapTime += dt;
+      s.lapTime += dt;
       var near = nearest(s.x, s.y);
       s.progress = near.along;
       var progressDelta = s.progress - s.lastProgress;
