@@ -825,6 +825,14 @@
       var iy = Math.floor(y);
       return iy < 0 || iy >= map.length || ix < 0 || ix >= map[iy].length || map[iy][ix] === '#';
     }
+    function segmentHitsWall(x1, y1, x2, y2) {
+      var length = dist(x1, y1, x2, y2);
+      var steps = Math.max(1, Math.ceil(length / 0.025));
+      for (var i = 0; i <= steps; i++) {
+        if (wall(lerp(x1, x2, i / steps), lerp(y1, y2, i / steps))) return true;
+      }
+      return false;
+    }
     function ray(x, y, angle) {
       var step = 0.025;
       var d = step;
@@ -906,18 +914,20 @@
       s.flash = 0.09;
       var dx = Math.cos(s.angle);
       var dy = Math.sin(s.angle);
-      s.projectiles.push({ x: s.x + dx * 0.2, y: s.y + dy * 0.2, vx: dx * 5.8, vy: dy * 5.8, life: 2.1 });
+      s.projectiles.push({ x: s.x, y: s.y, vx: dx * 5.8, vy: dy * 5.8, life: 2.1 });
       s.message = 'Projectile fired';
     }
     function updateProjectiles(dt) {
       s.projectiles.forEach(function (p) {
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
+        var nx = p.x + p.vx * dt;
+        var ny = p.y + p.vy * dt;
         p.life -= dt;
-        if (wall(p.x, p.y)) {
+        if (segmentHitsWall(p.x, p.y, nx, ny)) {
           p.life = 0;
           return;
         }
+        p.x = nx;
+        p.y = ny;
         s.targets.forEach(function (t) {
           if (!t.alive || p.life <= 0) return;
           if (dist(p.x, p.y, t.x, t.y) < 0.28) {
