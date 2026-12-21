@@ -646,12 +646,12 @@
       if (input.auto) {
         s.autoClock -= dt;
         if (s.autoClock <= 0) {
-          var best = 0;
+          var best = -1;
           livingEnemies().forEach(function (enemy) {
             var index = s.enemies.indexOf(enemy);
-            if (!s.enemies[best] || enemy.hp < s.enemies[best].hp) best = index;
+            if (best < 0 || enemy.hp < s.enemies[best].hp) best = index;
           });
-          s.target = best;
+          if (best >= 0) s.target = best;
           var hero = s.party[s.turn];
           var pick = hero.hp < 34 && s.potions ? 3 : hero.mp >= hero.skillCost && Math.random() < 0.7 ? 1 : hero.hp < 48 && Math.random() < 0.18 ? 2 : 0;
           playerAction(pick);
