@@ -185,7 +185,7 @@
       var input = cloneInput();
       if (autopilot) input.auto = true;
       else input = manualInput();
-      if (!paused || autopilot) game.update(dt, input);
+      if (!paused) game.update(dt, input);
       renderTo(canvas, game);
       statusClock -= dt;
       if (statusClock <= 0) {
