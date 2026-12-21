@@ -67,6 +67,79 @@
     ctx.closePath();
   }
 
+  /* -------------------------------------------------------- three loader -- */
+  var THREE = null;
+  var threeFailed = false;
+  var threeLoading = false;
+  var threeQueue = [];
+  function loadThree() {
+    if (THREE || threeLoading || threeFailed) return;
+    threeLoading = true;
+    try {
+      var scriptEl = typeof document !== 'undefined' ? document.currentScript : null;
+      if (!scriptEl && typeof document !== 'undefined') {
+        var scripts = document.getElementsByTagName('script');
+        for (var i = scripts.length - 1; i >= 0; i--) {
+          if ((scripts[i].src || '').indexOf('gameplay.js') >= 0) {
+            scriptEl = scripts[i];
+            break;
+          }
+        }
+      }
+      var base = scriptEl && scriptEl.src ? scriptEl.src : (typeof location !== 'undefined' ? location.href : '');
+      var url = new URL('../../vendor/three.module.js', base).href;
+      import(url).then(function (mod) {
+        THREE = mod;
+        threeLoading = false;
+        threeQueue.splice(0).forEach(function (cb) { cb(mod); });
+      }).catch(function () {
+        threeLoading = false;
+        threeFailed = true;
+      });
+    } catch (err) {
+      threeLoading = false;
+      threeFailed = true;
+    }
+  }
+  function withThree(cb) {
+    if (THREE) {
+      cb(THREE);
+      return true;
+    }
+    if (!threeFailed) {
+      threeQueue.push(cb);
+      loadThree();
+    }
+    return false;
+  }
+  function threeShell() {
+    var shell = { ready: false, gl: null, renderer: null, scene: null, camera: null };
+    if (typeof document === 'undefined') return shell;
+    withThree(function () {
+      shell.gl = document.createElement('canvas');
+      shell.gl.width = W;
+      shell.gl.height = H;
+      shell.renderer = new THREE.WebGLRenderer({ canvas: shell.gl, antialias: true, preserveDrawingBuffer: true });
+      shell.renderer.setPixelRatio(1);
+      shell.renderer.setSize(W, H, false);
+      shell.scene = new THREE.Scene();
+      shell.camera = new THREE.PerspectiveCamera(66, W / H, 0.1, 400);
+      shell.ready = true;
+      if (shell.build) shell.build();
+    });
+    return shell;
+  }
+  function blit3d(ctx, shell) {
+    if (!shell.ready || !shell.renderer) {
+      clearEnd(ctx, '#0a0d16');
+      text(ctx, threeFailed ? 'three.js unavailable' : 'loading 3D…', W / 2, H / 2 - 4, '#9db8ff', 'center');
+      return false;
+    }
+    shell.renderer.render(shell.scene, shell.camera);
+    ctx.drawImage(shell.gl, 0, 0, W, H);
+    return true;
+  }
+
   /* ---------------------------------------------------------- platformer -- */
   function createPlatformer() {
     var worldW = 700;
@@ -307,7 +380,7 @@
     function reset() {
       var p = pts[0];
       var q = pts[1];
-      s = { x: p[0], y: p[1], vx: 0, vy: 0, angle: Math.atan2(q[1] - p[1], q[0] - p[0]), speed: 0, progress: 0, lastProgress: 0, checkpoint: 0, lap: 1, lapTime: 0, best: 0, offroad: false, drifting: false, time: 0, endTime: 0, finished: false };
+      s = { x: p[0], y: p[1], vx: 0, vy: 0, angle: Math.atan2(q[1] - p[1], q[0] - p[0]), speed: 0, progress: 0, lastProgress: 0, checkpoint: 0, lap: 1, lapTime: 0, best: 0, offroad: false, drifting: false, time: 0, endTime: 0, finished: false, camX: p[0], camY: p[1], zoom: 2.05 };
     }
     function nearest(x, y) {
       var best = { d: Infinity, along: 0, index: 0, x: x, y: y };
@@ -386,6 +459,11 @@
       s.x = clamp(s.x, 16, W - 16);
       s.y = clamp(s.y, 15, H - 12);
       s.offroad = near.d > 20;
+      var camK = Math.min(1, dt * 4.5);
+      var viewW = W / s.zoom;
+      var viewH = H / s.zoom;
+      s.camX += (clamp(s.x + Math.cos(s.angle) * 14, viewW / 2 - 12, W - viewW / 2 + 12) - s.camX) * camK;
+      s.camY += (clamp(s.y + Math.sin(s.angle) * 14, viewH / 2 - 12, H - viewH / 2 + 12) - s.camY) * camK;
     }
     function trackPath(ctx) {
       ctx.beginPath();
@@ -402,8 +480,12 @@
       g.addColorStop(1, '#07120f');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
+      ctx.save();
+      ctx.translate(W / 2, H / 2);
+      ctx.scale(s.zoom, s.zoom);
+      ctx.translate(-s.camX, -s.camY);
       ctx.fillStyle = 'rgba(143,227,167,.08)';
-      for (var i = 0; i < 55; i++) ctx.fillRect((i * 53) % W, (i * 37) % H, 1, 1);
+      for (var i = 0; i < 55; i++) ctx.fillRect((i * 53) % W, (i * 37) % H, 0.7, 0.7);
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
       trackPath(ctx);
@@ -457,6 +539,25 @@
         ctx.fillStyle = 'rgba(255,111,94,.55)';
         ctx.fillRect(-12, -2, 5, 4);
       }
+      ctx.restore();
+      ctx.restore();
+      ctx.save();
+      ctx.translate(W - 84, 8);
+      ctx.scale(0.24, 0.24);
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      trackPath(ctx);
+      ctx.strokeStyle = 'rgba(16,16,20,.85)';
+      ctx.lineWidth = 45;
+      ctx.stroke();
+      trackPath(ctx);
+      ctx.strokeStyle = 'rgba(231,195,125,.55)';
+      ctx.lineWidth = 10;
+      ctx.stroke();
+      ctx.fillStyle = '#65d6c8';
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, 14, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
       ctx.fillStyle = 'rgba(4,7,12,.72)';
       roundRect(ctx, 7, 7, 111, 27, 5);
@@ -1384,6 +1485,816 @@
     return { update: update, draw: draw, reset: reset, status: function () { return s.win ? 'completed' : 'running'; } };
   }
 
+  /* -------------------------------------------------------------- survivor -- */
+  function createSurvivor() {
+    var UPGRADES = [
+      { id: 'power', name: 'POWER +30%', max: 5, color: '#ff8f6b' },
+      { id: 'multi', name: '+1 PROJECTILE', max: 4, color: '#e7c37d' },
+      { id: 'rate', name: 'FIRE RATE +25%', max: 5, color: '#9db8ff' },
+      { id: 'orbital', name: 'ORBITAL BLADE', max: 4, color: '#c99bff' },
+      { id: 'speed', name: 'MOVE SPEED +15%', max: 4, color: '#65d6c8' },
+      { id: 'magnet', name: 'MAGNET +40%', max: 4, color: '#8fe3a7' },
+      { id: 'vitality', name: 'MAX HP +25', max: 5, color: '#e0715c' },
+      { id: 'area', name: 'SHOT SIZE +25%', max: 4, color: '#f2cf73' }
+    ];
+    var s;
+    function lv(id) { return s.levels[id] || 0; }
+    function reset() {
+      s = {
+        x: 0, y: 0, hp: 100, maxHp: 100, level: 1, xp: 0, xpNext: 6,
+        time: 0, kills: 0, dead: false, endTime: 0, moveX: 1, moveY: 0,
+        levels: {}, fireCd: 0.4, spawnCd: 0, hurtCd: 0, bruteClock: 18,
+        enemies: [], gems: [], bolts: [], parts: [],
+        levelUp: null, pick: 0, pickClock: 0, orbAngle: 0
+      };
+    }
+    function damage() { return 10 * (1 + 0.3 * lv('power')); }
+    function boltCount() { return 1 + lv('multi'); }
+    function fireInterval() { return 0.85 * Math.pow(0.79, lv('rate')); }
+    function orbCount() { return lv('orbital'); }
+    function moveSpeed() { return 52 * (1 + 0.15 * lv('speed')); }
+    function magnetR() { return 24 * (1 + 0.45 * lv('magnet')); }
+    function boltSize() { return 2.4 * (1 + 0.25 * lv('area')); }
+    function burst(x, y, color, count) {
+      for (var i = 0; i < count; i++) {
+        var a = Math.random() * Math.PI * 2;
+        var v = 15 + Math.random() * 35;
+        s.parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.35 + Math.random() * 0.25, color: color });
+      }
+    }
+    function spawnEnemy(brute) {
+      var a = Math.random() * Math.PI * 2;
+      var r = 190 + Math.random() * 40;
+      var fast = !brute && Math.random() < 0.3 && s.time > 30;
+      var hpScale = 1 + s.time / 75;
+      s.enemies.push({
+        x: s.x + Math.cos(a) * r,
+        y: s.y + Math.sin(a) * r,
+        hp: brute ? 130 * hpScale : fast ? 11 * hpScale : 20 * hpScale,
+        maxHp: brute ? 130 * hpScale : fast ? 11 * hpScale : 20 * hpScale,
+        speed: brute ? 15 : fast ? 42 : 22 + Math.min(16, s.time * 0.15),
+        r: brute ? 9 : fast ? 3.5 : 5,
+        dmg: brute ? 22 : fast ? 7 : 11,
+        xp: brute ? 6 : 1,
+        color: brute ? '#b85f55' : fast ? '#e7c37d' : '#e0715c',
+        orbCd: 0
+      });
+    }
+    function openLevelUp() {
+      var pool = UPGRADES.filter(function (u) { return lv(u.id) < u.max; });
+      var options = [];
+      while (options.length < 3 && pool.length) {
+        var i = Math.floor(Math.random() * pool.length);
+        options.push(pool.splice(i, 1)[0]);
+      }
+      if (!options.length) return;
+      s.levelUp = options;
+      s.pick = 0;
+      s.pickClock = 0;
+    }
+    function applyPick() {
+      var up = s.levelUp[s.pick];
+      s.levels[up.id] = lv(up.id) + 1;
+      if (up.id === 'vitality') {
+        s.maxHp += 25;
+        s.hp = Math.min(s.maxHp, s.hp + 25);
+      }
+      s.levelUp = null;
+    }
+    function nearestEnemy() {
+      var best = null;
+      var bd = Infinity;
+      s.enemies.forEach(function (e) {
+        var d = dist(s.x, s.y, e.x, e.y);
+        if (d < bd) {
+          bd = d;
+          best = e;
+        }
+      });
+      return best ? { e: best, d: bd } : null;
+    }
+    function update(dt, input) {
+      input = input || emptyInput();
+      if (s.dead) {
+        s.endTime += dt;
+        if ((input.auto && s.endTime > 2) || input.pressed.action) reset();
+        return;
+      }
+      if (s.levelUp) {
+        s.pickClock += dt;
+        if (input.pressed.up) s.pick = (s.pick + s.levelUp.length - 1) % s.levelUp.length;
+        if (input.pressed.down) s.pick = (s.pick + 1) % s.levelUp.length;
+        if (input.pressed.left) s.pick = (s.pick + s.levelUp.length - 1) % s.levelUp.length;
+        if (input.pressed.right) s.pick = (s.pick + 1) % s.levelUp.length;
+        if (input.pressed.action || (input.auto && s.pickClock > 0.55)) {
+          if (input.auto) s.pick = Math.floor(Math.random() * s.levelUp.length);
+          applyPick();
+        }
+        return;
+      }
+      s.time += dt;
+      s.hurtCd = Math.max(0, s.hurtCd - dt);
+      var mx = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+      var my = (input.down ? 1 : 0) - (input.up ? 1 : 0);
+      if (input.auto) {
+        var threat = nearestEnemy();
+        var gem = null;
+        var gd = Infinity;
+        s.gems.forEach(function (g) {
+          var d = dist(s.x, s.y, g.x, g.y);
+          if (d < gd) {
+            gd = d;
+            gem = g;
+          }
+        });
+        if (threat && threat.d < 46) {
+          var aa = Math.atan2(s.y - threat.e.y, s.x - threat.e.x) + 0.7;
+          mx = Math.cos(aa);
+          my = Math.sin(aa);
+        } else if (gem && gd < 130) {
+          mx = gem.x - s.x;
+          my = gem.y - s.y;
+        } else {
+          mx = Math.cos(s.time * 0.6);
+          my = Math.sin(s.time * 0.6);
+        }
+      }
+      var ml = Math.sqrt(mx * mx + my * my);
+      if (ml > 0.01) {
+        mx /= ml;
+        my /= ml;
+        s.moveX = mx;
+        s.moveY = my;
+        s.x += mx * moveSpeed() * dt;
+        s.y += my * moveSpeed() * dt;
+      }
+      s.spawnCd -= dt;
+      if (s.spawnCd <= 0) {
+        s.spawnCd = Math.max(0.22, 1.05 - s.time * 0.008);
+        var batch = 1 + Math.floor(s.time / 40);
+        for (var b = 0; b < batch; b++) spawnEnemy(false);
+      }
+      s.bruteClock -= dt;
+      if (s.bruteClock <= 0) {
+        s.bruteClock = 24;
+        spawnEnemy(true);
+      }
+      s.fireCd -= dt;
+      if (s.fireCd <= 0) {
+        var target = nearestEnemy();
+        if (target && target.d < 150) {
+          s.fireCd = fireInterval();
+          var baseA = Math.atan2(target.e.y - s.y, target.e.x - s.x);
+          var n = boltCount();
+          for (var bi = 0; bi < n; bi++) {
+            var spread = (bi - (n - 1) / 2) * 0.16;
+            s.bolts.push({ x: s.x, y: s.y, vx: Math.cos(baseA + spread) * 150, vy: Math.sin(baseA + spread) * 150, life: 1.1, r: boltSize() });
+          }
+        } else {
+          s.fireCd = 0.15;
+        }
+      }
+      s.orbAngle += dt * 2.6;
+      s.bolts.forEach(function (bolt) {
+        bolt.x += bolt.vx * dt;
+        bolt.y += bolt.vy * dt;
+        bolt.life -= dt;
+        s.enemies.forEach(function (e) {
+          if (bolt.life > 0 && e.hp > 0 && dist(bolt.x, bolt.y, e.x, e.y) < bolt.r + e.r) {
+            e.hp -= damage();
+            bolt.life = 0;
+            burst(bolt.x, bolt.y, '#ffe6c2', 3);
+          }
+        });
+      });
+      s.bolts = s.bolts.filter(function (bolt) { return bolt.life > 0; });
+      var oc = orbCount();
+      if (oc) {
+        for (var oi = 0; oi < oc; oi++) {
+          var oa = s.orbAngle + oi * Math.PI * 2 / oc;
+          var ox = s.x + Math.cos(oa) * 26;
+          var oy = s.y + Math.sin(oa) * 26;
+          s.enemies.forEach(function (e) {
+            if (e.hp > 0 && e.orbCd <= 0 && dist(ox, oy, e.x, e.y) < 4 + e.r) {
+              e.hp -= damage() * 0.8;
+              e.orbCd = 0.42;
+              burst(ox, oy, '#c99bff', 3);
+            }
+          });
+        }
+      }
+      s.enemies.forEach(function (e) {
+        e.orbCd = Math.max(0, e.orbCd - dt);
+        if (e.hp <= 0) return;
+        var dx = s.x - e.x;
+        var dy = s.y - e.y;
+        var l = Math.sqrt(dx * dx + dy * dy) || 1;
+        e.x += dx / l * e.speed * dt;
+        e.y += dy / l * e.speed * dt;
+        if (dist(e.x, e.y, s.x, s.y) < e.r + 4.5 && s.hurtCd <= 0) {
+          s.hp -= e.dmg;
+          s.hurtCd = 0.55;
+          burst(s.x, s.y, '#e0715c', 8);
+          if (s.hp <= 0) {
+            s.hp = 0;
+            s.dead = true;
+            s.endTime = 0;
+          }
+        }
+      });
+      s.enemies.forEach(function (e) {
+        if (e.hp <= 0 && !e.counted) {
+          e.counted = true;
+          s.kills += 1;
+          burst(e.x, e.y, e.color, 8);
+          s.gems.push({ x: e.x, y: e.y, xp: e.xp });
+        }
+      });
+      s.enemies = s.enemies.filter(function (e) { return e.hp > 0; });
+      var mr = magnetR();
+      s.gems.forEach(function (g) {
+        var d = dist(g.x, g.y, s.x, s.y);
+        if (d < mr) {
+          var pull = 120 * dt / Math.max(12, d);
+          g.x += (s.x - g.x) * pull * 4;
+          g.y += (s.y - g.y) * pull * 4;
+        }
+        if (d < 6) {
+          g.taken = true;
+          s.xp += g.xp;
+        }
+      });
+      s.gems = s.gems.filter(function (g) { return !g.taken; });
+      while (s.xp >= s.xpNext) {
+        s.xp -= s.xpNext;
+        s.level += 1;
+        s.xpNext = Math.floor(5 + s.level * 3.2);
+        openLevelUp();
+        if (!s.levelUp) break;
+      }
+      for (var pi = s.parts.length - 1; pi >= 0; pi--) {
+        var p = s.parts[pi];
+        p.life -= dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        if (p.life <= 0) s.parts.splice(pi, 1);
+      }
+    }
+    function draw(ctx) {
+      clearEnd(ctx, '#0a0f14');
+      ctx.save();
+      ctx.translate(W / 2 - s.x, H / 2 - s.y);
+      ctx.strokeStyle = 'rgba(157,184,255,.07)';
+      ctx.lineWidth = 0.5;
+      var gs = 24;
+      var gx = Math.floor((s.x - W / 2) / gs) * gs;
+      var gy = Math.floor((s.y - H / 2) / gs) * gs;
+      for (var lx = gx; lx < s.x + W / 2 + gs; lx += gs) {
+        ctx.beginPath();
+        ctx.moveTo(lx, s.y - H / 2 - gs);
+        ctx.lineTo(lx, s.y + H / 2 + gs);
+        ctx.stroke();
+      }
+      for (var ly = gy; ly < s.y + H / 2 + gs; ly += gs) {
+        ctx.beginPath();
+        ctx.moveTo(s.x - W / 2 - gs, ly);
+        ctx.lineTo(s.x + W / 2 + gs, ly);
+        ctx.stroke();
+      }
+      s.gems.forEach(function (g) {
+        ctx.fillStyle = g.xp > 1 ? '#c99bff' : '#65d6c8';
+        ctx.save();
+        ctx.translate(g.x, g.y);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillRect(-1.6, -1.6, 3.2, 3.2);
+        ctx.restore();
+      });
+      s.bolts.forEach(function (bolt) {
+        ctx.fillStyle = '#ffe6c2';
+        ctx.beginPath();
+        ctx.arc(bolt.x, bolt.y, bolt.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      s.enemies.forEach(function (e) {
+        ctx.fillStyle = e.color;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+        ctx.fill();
+        if (e.hp < e.maxHp) {
+          ctx.fillStyle = 'rgba(0,0,0,.5)';
+          ctx.fillRect(e.x - e.r, e.y - e.r - 4, e.r * 2, 2);
+          ctx.fillStyle = '#8fe3a7';
+          ctx.fillRect(e.x - e.r, e.y - e.r - 4, e.r * 2 * clamp(e.hp / e.maxHp, 0, 1), 2);
+        }
+      });
+      var oc2 = orbCount();
+      if (oc2 && !s.dead) {
+        for (var oi = 0; oi < oc2; oi++) {
+          var oa = s.orbAngle + oi * Math.PI * 2 / oc2;
+          ctx.fillStyle = '#c99bff';
+          ctx.save();
+          ctx.translate(s.x + Math.cos(oa) * 26, s.y + Math.sin(oa) * 26);
+          ctx.rotate(oa * 3);
+          ctx.fillRect(-2, -1, 5, 2);
+          ctx.restore();
+        }
+        ctx.strokeStyle = 'rgba(201,155,255,.15)';
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 26, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (!s.dead) {
+        ctx.fillStyle = s.hurtCd > 0.3 ? '#ffffff' : '#8fe3a7';
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0a0f14';
+        ctx.fillRect(s.x - 1, s.y - 1.5, 2, 3);
+      }
+      s.parts.forEach(function (p) {
+        ctx.globalAlpha = clamp(p.life / 0.5, 0, 1);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x - 1, p.y - 1, 2, 2);
+      });
+      ctx.globalAlpha = 1;
+      ctx.restore();
+      bar(ctx, 7, 7, 92, 6, s.hp / s.maxHp, '#e0715c');
+      bar(ctx, 7, 16, 92, 4, s.xp / s.xpNext, '#65d6c8');
+      text(ctx, 'LV ' + s.level, 104, 7, '#f2cf73');
+      text(ctx, Math.floor(s.time / 60) + ':' + ('0' + Math.floor(s.time % 60)).slice(-2), 104, 16, '#9db8ff');
+      text(ctx, s.kills + ' kills', 7, 24, '#9db8ff');
+      if (s.levelUp) {
+        ctx.fillStyle = 'rgba(3,6,10,.78)';
+        ctx.fillRect(0, 0, W, H);
+        text(ctx, 'LEVEL UP — CHOOSE', W / 2, 40, '#f2cf73', 'center', 10);
+        s.levelUp.forEach(function (up, i) {
+          var bx = W / 2 - 110 + i * 74;
+          var by = 66;
+          var sel = i === s.pick;
+          ctx.fillStyle = sel ? 'rgba(231,195,125,.22)' : 'rgba(20,26,36,.9)';
+          roundRect(ctx, bx, by, 70, 44, 5);
+          ctx.fill();
+          ctx.strokeStyle = sel ? '#e7c37d' : 'rgba(255,255,255,.16)';
+          ctx.stroke();
+          text(ctx, up.name, bx + 35, by + 8, up.color, 'center', 6);
+          text(ctx, 'LV ' + (lv(up.id) + 1) + (lv(up.id) ? ' (have ' + lv(up.id) + ')' : ' NEW'), bx + 35, by + 22, '#f3efe4', 'center', 6);
+          if (sel) text(ctx, '▼', bx + 35, by + 33, '#e7c37d', 'center', 6);
+        });
+        text(ctx, '↑↓ choose · Space confirm', W / 2, 128, '#9db8ff', 'center', 6);
+      }
+      if (s.dead) {
+        ctx.fillStyle = 'rgba(0,0,0,.55)';
+        ctx.fillRect(0, 0, W, H);
+        text(ctx, 'YOU FELL', W / 2, 70, '#e0715c', 'center', 12);
+        text(ctx, 'survived ' + Math.floor(s.time) + 's · level ' + s.level + ' · ' + s.kills + ' kills', W / 2, 90, '#9db8ff', 'center', 7);
+      }
+    }
+    reset();
+    return { update: update, draw: draw, reset: reset, status: function () { return s.dead ? 'failed' : 'running'; } };
+  }
+
+  /* ------------------------------------------------------------ racing 3d -- */
+  function createRacing3d() {
+    var raw = [
+      [48, 96], [67, 53], [126, 30], [207, 35], [260, 65],
+      [278, 113], [239, 150], [161, 158], [84, 145], [43, 119]
+    ];
+    var pts = raw.map(function (p) { return [(p[0] - 160) * 1.1, (p[1] - 90) * 1.1]; });
+    var seg = [];
+    var totalLen = 0;
+    for (var i = 0; i < pts.length; i++) {
+      var a = pts[i];
+      var b = pts[(i + 1) % pts.length];
+      var len = dist(a[0], a[1], b[0], b[1]);
+      seg.push({ a: a, b: b, len: len, start: totalLen });
+      totalLen += len;
+    }
+    var shell = threeShell();
+    var mesh = { car: null, camPos: null, ready: false };
+    shell.build = function () {
+      var T = THREE;
+      var scene = shell.scene;
+      scene.background = new T.Color(0x070b14);
+      scene.fog = new T.Fog(0x070b14, 40, 140);
+      scene.add(new T.AmbientLight(0x8899bb, 1.7));
+      var sun = new T.DirectionalLight(0xfff2d9, 2.3);
+      sun.position.set(30, 60, 20);
+      scene.add(sun);
+      var ground = new T.Mesh(new T.PlaneGeometry(600, 600), new T.MeshBasicMaterial({ color: 0x0c1611 }));
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.y = -0.12;
+      scene.add(ground);
+      function ribbon(width, y, color, glow) {
+        var verts = [];
+        var n = pts.length;
+        for (var k = 0; k <= n; k++) {
+          var p0 = pts[k % n];
+          var p1 = pts[(k + 1) % n];
+          var dx = p1[0] - p0[0];
+          var dy = p1[1] - p0[1];
+          var l = Math.sqrt(dx * dx + dy * dy) || 1;
+          var nx = -dy / l;
+          var ny = dx / l;
+          verts.push(p0[0] + nx * width, y, p0[1] + ny * width);
+          verts.push(p0[0] - nx * width, y, p0[1] - ny * width);
+        }
+        var idx = [];
+        var pairs = verts.length / 3;
+        for (var s2 = 0; s2 < pairs - 2; s2 += 2) {
+          idx.push(s2, s2 + 1, s2 + 2, s2 + 1, s2 + 3, s2 + 2);
+        }
+        var geo = new T.BufferGeometry();
+        geo.setAttribute('position', new T.Float32BufferAttribute(verts, 3));
+        geo.setIndex(idx);
+        geo.computeVertexNormals();
+        var mat = glow ? new T.MeshBasicMaterial({ color: color, side: T.DoubleSide }) : new T.MeshLambertMaterial({ color: color, side: T.DoubleSide });
+        var m = new T.Mesh(geo, mat);
+        scene.add(m);
+        return m;
+      }
+      ribbon(11.7, 0, 0xe7c37d, true);
+      ribbon(10.6, 0.09, 0x2e3648, true);
+      ribbon(0.18, 0.18, 0x65d6c8, true);
+      var gate = new T.Mesh(new T.BoxGeometry(16, 0.3, 1.2), new T.MeshBasicMaterial({ color: 0xf2cf73 }));
+      var ga = Math.atan2(pts[1][1] - pts[0][1], pts[1][0] - pts[0][0]);
+      gate.position.set(pts[0][0], 0.22, pts[0][1]);
+      gate.rotation.y = -ga;
+      scene.add(gate);
+      for (var d = 0; d < 26; d++) {
+        var ang = d * 2.399;
+        var rad = 95 + (d % 5) * 22;
+        var h = 4 + (d * 37 % 13);
+        var box = new T.Mesh(new T.BoxGeometry(3 + (d % 3), h, 3 + (d % 2)), new T.MeshLambertMaterial({ color: d % 2 ? 0x1a2333 : 0x232c40 }));
+        box.position.set(Math.cos(ang) * rad, h / 2 - 0.1, Math.sin(ang) * rad);
+        scene.add(box);
+      }
+      var car = new T.Group();
+      var body = new T.Mesh(new T.BoxGeometry(2.6, 0.7, 1.4), new T.MeshLambertMaterial({ color: 0xe7c37d }));
+      body.position.y = 0.5;
+      var cabin = new T.Mesh(new T.BoxGeometry(1.2, 0.5, 1.1), new T.MeshLambertMaterial({ color: 0x65d6c8 }));
+      cabin.position.set(-0.3, 1.05, 0);
+      car.add(body);
+      car.add(cabin);
+      var tail = new T.Mesh(new T.BoxGeometry(0.3, 0.3, 1.5), new T.MeshBasicMaterial({ color: 0xff8f6b }));
+      tail.position.set(-1.35, 0.55, 0);
+      car.add(tail);
+      scene.add(car);
+      mesh.car = car;
+      mesh.camPos = new T.Vector3(0, 8, -12);
+    };
+    if (shell.ready) shell.build();
+    var s;
+    function reset() {
+      var p = pts[0];
+      var q = pts[1];
+      s = { x: p[0], y: p[1], vx: 0, vy: 0, angle: Math.atan2(q[1] - p[1], q[0] - p[0]), speed: 0, progress: 0, lastProgress: 0, checkpoint: 0, lap: 1, lapTime: 0, best: 0, offroad: false, drifting: false, time: 0, endTime: 0, finished: false };
+    }
+    function nearest(x, y) {
+      var best = { d: Infinity, along: 0, index: 0 };
+      seg.forEach(function (sg, index) {
+        var ax = sg.a[0];
+        var ay = sg.a[1];
+        var dx = sg.b[0] - ax;
+        var dy = sg.b[1] - ay;
+        var t = clamp(((x - ax) * dx + (y - ay) * dy) / (sg.len * sg.len), 0, 1);
+        var d = dist(x, y, ax + dx * t, ay + dy * t);
+        if (d < best.d) best = { d: d, along: sg.start + sg.len * t, index: index };
+      });
+      return best;
+    }
+    function update(dt, input) {
+      input = input || emptyInput();
+      if (s.finished) {
+        s.endTime += dt;
+        if ((input.auto && s.endTime > 1.8) || input.pressed.action) reset();
+        return;
+      }
+      s.time += dt;
+      s.lapTime += dt;
+      var near = nearest(s.x, s.y);
+      s.progress = near.along;
+      var progressDelta = s.progress - s.lastProgress;
+      if (progressDelta > totalLen / 2) progressDelta -= totalLen;
+      if (progressDelta < -totalLen / 2) progressDelta += totalLen;
+      if (progressDelta > 0 && s.checkpoint < 3) {
+        var marker = totalLen * (s.checkpoint + 1) / 4;
+        if (s.lastProgress <= marker && s.progress >= marker) s.checkpoint += 1;
+      }
+      if (s.lastProgress > totalLen * 0.78 && s.progress < totalLen * 0.2 && s.speed > 8 && s.checkpoint >= 3) {
+        if (!s.best || s.lapTime < s.best) s.best = s.lapTime;
+        s.lap += 1;
+        s.lapTime = 0;
+        s.checkpoint = 0;
+        if (s.lap > 3) s.finished = true;
+      }
+      s.lastProgress = s.progress;
+      if (input.auto) {
+        var target = pts[(near.index + 2) % pts.length];
+        var want = Math.atan2(target[1] - s.y, target[0] - s.x);
+        var diff = angleDiff(s.angle, want);
+        input.left = diff < -0.08;
+        input.right = diff > 0.08;
+        input.up = true;
+        input.down = false;
+        input.shift = Math.abs(diff) > 0.72 && Math.abs(s.speed) > 38;
+      }
+      var steer = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+      var oldFx = Math.cos(s.angle);
+      var oldFy = Math.sin(s.angle);
+      var oldForwardSpeed = s.vx * oldFx + s.vy * oldFy;
+      var drifting = !!input.shift && Math.abs(oldForwardSpeed) > 24 && steer !== 0;
+      s.angle += steer * clamp(Math.abs(oldForwardSpeed) / 55, 0.25, 1) * (drifting ? 2.15 : 1.55) * dt * (oldForwardSpeed < 0 ? -1 : 1);
+      var fx = Math.cos(s.angle);
+      var fy = Math.sin(s.angle);
+      var forwardSpeed = s.vx * fx + s.vy * fy;
+      var lateralSpeed = -s.vx * fy + s.vy * fx;
+      var accel = input.up ? 52 : input.down ? -42 : 0;
+      forwardSpeed += accel * dt;
+      forwardSpeed *= Math.pow(near.d > 11 ? 0.14 : 0.55, dt);
+      forwardSpeed = clamp(forwardSpeed, -25, near.d > 11 ? 34 : 72);
+      lateralSpeed *= Math.pow(drifting ? 0.9 : 0.08, dt * 60);
+      s.vx = fx * forwardSpeed - fy * lateralSpeed;
+      s.vy = fy * forwardSpeed + fx * lateralSpeed;
+      s.speed = forwardSpeed;
+      s.drifting = drifting;
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.offroad = near.d > 11;
+    }
+    function draw(ctx) {
+      if (shell.ready && mesh.car) {
+        mesh.car.position.set(s.x, 0, s.y);
+        mesh.car.rotation.y = -s.angle;
+        var fx = Math.cos(s.angle);
+        var fy = Math.sin(s.angle);
+        var tx = s.x - fx * 12;
+        var ty = s.y - fy * 12;
+        mesh.camPos.x += (tx - mesh.camPos.x) * 0.12;
+        mesh.camPos.z += (ty - mesh.camPos.z) * 0.12;
+        mesh.camPos.y += (7.5 - mesh.camPos.y) * 0.1;
+        shell.camera.position.copy(mesh.camPos);
+        shell.camera.lookAt(s.x + fx * 7, 0.6, s.y + fy * 7);
+      }
+      if (!blit3d(ctx, shell)) return;
+      ctx.fillStyle = 'rgba(4,7,12,.72)';
+      roundRect(ctx, 7, 7, 111, 27, 5);
+      ctx.fill();
+      text(ctx, 'LAP ' + Math.min(3, s.lap) + '/3', 13, 12, '#f2cf73');
+      text(ctx, s.lapTime.toFixed(1) + 's', 13, 23, '#9db8ff');
+      if (s.best) text(ctx, 'BEST ' + s.best.toFixed(1), 65, 23, '#65d6c8');
+      text(ctx, Math.round(Math.abs(s.speed) * 2.2) + ' km/h', W - 12, 12, s.offroad ? '#e0715c' : '#8fe3a7', 'right');
+      if (s.drifting) text(ctx, 'DRIFT', W - 12, 22, '#c99bff', 'right');
+      if (s.finished) {
+        ctx.fillStyle = 'rgba(0,0,0,.42)';
+        ctx.fillRect(0, 0, W, H);
+        text(ctx, 'RACE COMPLETE', W / 2, 77, '#f2cf73', 'center', 12);
+      }
+    }
+    reset();
+    return { update: update, draw: draw, reset: reset, status: function () { return s.finished ? 'completed' : 'running'; } };
+  }
+
+  /* ---------------------------------------------------------------- fps 3d -- */
+  function createFps3d() {
+    var map = [
+      '##########',
+      '#........#',
+      '#.##..##.#',
+      '#.#....#.#',
+      '#..#..#..#',
+      '#.##..##.#',
+      '#........#',
+      '##########'
+    ];
+    var spawns = [
+      [7.5, 1.5], [1.5, 5.5], [7.5, 5.5], [4.5, 1.5], [1.5, 3.5], [7.5, 3.5]
+    ];
+    function wall(x, y) {
+      var gx = Math.floor(x);
+      var gy = Math.floor(y);
+      if (gy < 0 || gy >= map.length || gx < 0 || gx >= map[0].length) return true;
+      return map[gy][gx] === '#';
+    }
+    var shell = threeShell();
+    var world = { drones: [], bolts: [], boltPool: [], built: false };
+    shell.build = function () {
+      var T = THREE;
+      var scene = shell.scene;
+      scene.background = new T.Color(0x05070d);
+      scene.fog = new T.Fog(0x05070d, 6, 26);
+      scene.add(new T.AmbientLight(0x6677aa, 1.5));
+      var key = new T.DirectionalLight(0xcfe0ff, 1.9);
+      key.position.set(4, 9, 3);
+      scene.add(key);
+      var floor = new T.Mesh(new T.PlaneGeometry(40, 40), new T.MeshLambertMaterial({ color: 0x1c2433 }));
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.set(5, 0, 4);
+      scene.add(floor);
+      var wallMat = new T.MeshLambertMaterial({ color: 0x3a445c });
+      var trimMat = new T.MeshBasicMaterial({ color: 0x65d6c8 });
+      for (var gy = 0; gy < map.length; gy++) {
+        for (var gx = 0; gx < map[gy].length; gx++) {
+          if (map[gy][gx] !== '#') continue;
+          var cube = new T.Mesh(new T.BoxGeometry(1, 2.6, 1), wallMat);
+          cube.position.set(gx + 0.5, 1.3, gy + 0.5);
+          scene.add(cube);
+          var trim = new T.Mesh(new T.BoxGeometry(1.02, 0.06, 1.02), trimMat);
+          trim.position.set(gx + 0.5, 2.62, gy + 0.5);
+          scene.add(trim);
+        }
+      }
+      spawns.forEach(function (sp) {
+        var drone = new T.Group();
+        var core = new T.Mesh(new T.IcosahedronGeometry(0.28, 0), new T.MeshLambertMaterial({ color: 0xe0715c, emissive: 0x571a12 }));
+        var ring = new T.Mesh(new T.TorusGeometry(0.42, 0.045, 6, 18), new T.MeshBasicMaterial({ color: 0xff8f6b }));
+        drone.add(core);
+        drone.add(ring);
+        drone.position.set(sp[0], 1.25, sp[1]);
+        shell.scene.add(drone);
+        world.drones.push({ mesh: drone, ring: ring, x: sp[0], y: sp[1], alive: true, hp: 2, phase: Math.random() * 6 });
+      });
+      for (var b = 0; b < 24; b++) {
+        var bolt = new T.Mesh(new T.SphereGeometry(0.09, 6, 6), new T.MeshBasicMaterial({ color: 0xffe6c2 }));
+        bolt.visible = false;
+        scene.add(bolt);
+        world.boltPool.push(bolt);
+      }
+      world.built = true;
+    };
+    if (shell.ready) shell.build();
+    var s;
+    function reset() {
+      s = {
+        x: 5, y: 6.5, angle: -Math.PI / 2, hp: 100, cooldown: 0, time: 0, endTime: 0,
+        bolts: [], score: 0, won: false, dead: false, flash: 0,
+        drones: spawns.map(function (sp) { return { x: sp[0], y: sp[1], hp: 2, alive: true }; })
+      };
+      world.drones.forEach(function (d, i) {
+        d.x = spawns[i][0];
+        d.y = spawns[i][1];
+        d.hp = 2;
+        d.alive = true;
+        if (d.mesh) d.mesh.visible = true;
+      });
+    }
+    function move(dx, dy) {
+      var nx = s.x + dx;
+      var ny = s.y + dy;
+      if (!wall(nx + Math.sign(dx) * 0.22, s.y)) s.x = nx;
+      if (!wall(s.x, ny + Math.sign(dy) * 0.22)) s.y = ny;
+    }
+    function segmentHitsWall(x1, y1, x2, y2) {
+      var length = dist(x1, y1, x2, y2);
+      var steps = Math.max(1, Math.ceil(length / 0.05));
+      for (var i = 0; i <= steps; i++) {
+        if (wall(lerp(x1, x2, i / steps), lerp(y1, y2, i / steps))) return true;
+      }
+      return false;
+    }
+    function shoot() {
+      if (s.cooldown > 0 || s.dead || s.won) return;
+      s.cooldown = 0.3;
+      s.flash = 0.09;
+      var dx = Math.cos(s.angle);
+      var dy = Math.sin(s.angle);
+      s.bolts.push({ x: s.x, y: s.y, vx: dx * 9, vy: dy * 9, life: 1.6 });
+    }
+    function update(dt, input) {
+      input = input || emptyInput();
+      if (s.won || s.dead) {
+        s.endTime += dt;
+        if ((input.auto && s.endTime > 2) || input.pressed.action) reset();
+        return;
+      }
+      s.time += dt;
+      s.cooldown = Math.max(0, s.cooldown - dt);
+      s.flash = Math.max(0, s.flash - dt);
+      if (input.auto) {
+        var target = null;
+        var bd = Infinity;
+        s.drones.forEach(function (d) {
+          if (!d.alive) return;
+          var dd = dist(s.x, s.y, d.x, d.y);
+          if (dd < bd) {
+            bd = dd;
+            target = d;
+          }
+        });
+        if (target) {
+          var want = Math.atan2(target.y - s.y, target.x - s.x);
+          var diff = angleDiff(s.angle, want);
+          s.angle += clamp(diff, -2.6 * dt, 2.6 * dt);
+          input.up = bd > 3.2 && Math.abs(diff) < 0.6;
+          if (Math.abs(diff) < 0.12 && !segmentHitsWall(s.x, s.y, target.x, target.y)) shoot();
+        }
+      } else {
+        s.angle += (input.mouseDX || 0) * 0.005;
+        var forward = (input.up ? 1 : 0) - (input.down ? 1 : 0);
+        var strafe = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+        var ca = Math.cos(s.angle);
+        var sa = Math.sin(s.angle);
+        var mdx = (ca * forward * 2.4 - sa * strafe * 2.2) * dt;
+        var mdy = (sa * forward * 2.4 + ca * strafe * 2.2) * dt;
+        if (mdx || mdy) move(mdx, mdy);
+        if (input.pressed.fire || input.pressed.action || input.pressed.pointer) shoot();
+      }
+      s.bolts.forEach(function (bolt) {
+        var nx = bolt.x + bolt.vx * dt;
+        var ny = bolt.y + bolt.vy * dt;
+        bolt.life -= dt;
+        if (segmentHitsWall(bolt.x, bolt.y, nx, ny)) {
+          bolt.life = 0;
+          return;
+        }
+        bolt.x = nx;
+        bolt.y = ny;
+        s.drones.forEach(function (d) {
+          if (!d.alive || bolt.life <= 0) return;
+          if (dist(bolt.x, bolt.y, d.x, d.y) < 0.5) {
+            d.hp -= 1;
+            bolt.life = 0;
+            if (d.hp <= 0) {
+              d.alive = false;
+              s.score += 1;
+            }
+          }
+        });
+      });
+      s.bolts = s.bolts.filter(function (bolt) { return bolt.life > 0; });
+      s.drones.forEach(function (d) {
+        if (!d.alive) return;
+        var dd = dist(s.x, s.y, d.x, d.y);
+        if (dd < 7 && !segmentHitsWall(d.x, d.y, s.x, s.y) && dd > 0.6) {
+          var ux = (s.x - d.x) / dd;
+          var uy = (s.y - d.y) / dd;
+          var step = 0.85 * dt;
+          if (!wall(d.x + ux * step, d.y + uy * step)) {
+            d.x += ux * step;
+            d.y += uy * step;
+          }
+        }
+        if (dd < 0.62) {
+          s.hp -= 26 * dt;
+          if (s.hp <= 0) {
+            s.hp = 0;
+            s.dead = true;
+            s.endTime = 0;
+          }
+        }
+      });
+      if (s.score >= spawns.length && !s.won) {
+        s.won = true;
+        s.endTime = 0;
+      }
+    }
+    function draw(ctx) {
+      if (shell.ready && world.built) {
+        world.drones.forEach(function (d, i) {
+          var sd = s.drones[i];
+          d.mesh.visible = sd.alive;
+          if (sd.alive) {
+            d.x = sd.x;
+            d.y = sd.y;
+            d.mesh.position.set(sd.x, 1.25 + Math.sin(s.time * 2.4 + d.phase) * 0.12, sd.y);
+            d.ring.rotation.x = s.time * 2 + d.phase;
+            d.ring.rotation.y = s.time * 1.4;
+          }
+        });
+        world.boltPool.forEach(function (meshB, i) {
+          var bolt = s.bolts[i];
+          meshB.visible = !!bolt;
+          if (bolt) meshB.position.set(bolt.x, 1.25, bolt.y);
+        });
+        shell.camera.position.set(s.x, 1.25, s.y);
+        shell.camera.lookAt(s.x + Math.cos(s.angle), 1.18, s.y + Math.sin(s.angle));
+      }
+      if (!blit3d(ctx, shell)) return;
+      ctx.strokeStyle = s.flash > 0 ? '#ffe6c2' : 'rgba(255,230,194,.65)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(W / 2 - 5, H / 2);
+      ctx.lineTo(W / 2 + 5, H / 2);
+      ctx.moveTo(W / 2, H / 2 - 5);
+      ctx.lineTo(W / 2, H / 2 + 5);
+      ctx.stroke();
+      bar(ctx, 7, 7, 80, 6, s.hp / 100, '#e0715c');
+      text(ctx, 'DRONES ' + s.score + '/' + spawns.length, 7, 17, '#9db8ff');
+      if (s.won) {
+        ctx.fillStyle = 'rgba(0,0,0,.45)';
+        ctx.fillRect(0, 0, W, H);
+        text(ctx, 'VAULT CLEARED', W / 2, 76, '#f2cf73', 'center', 12);
+        text(ctx, Math.floor(s.time) + 's', W / 2, 94, '#9db8ff', 'center', 8);
+      }
+      if (s.dead) {
+        ctx.fillStyle = 'rgba(0,0,0,.55)';
+        ctx.fillRect(0, 0, W, H);
+        text(ctx, 'SIGNAL LOST', W / 2, 78, '#e0715c', 'center', 12);
+      }
+    }
+    reset();
+    return { update: update, draw: draw, reset: reset, status: function () { return s.won ? 'completed' : s.dead ? 'failed' : 'running'; } };
+  }
+
   var games = [
     {
       id: 'platformer-cavern',
@@ -1439,6 +2350,39 @@
       objective: 'Survive as long as possible and raise your score.',
       mechanics: ['twin-stick aim', 'wave scaling', 'collision combat', 'particles'],
       create: createArena
+    },
+    {
+      id: 'survivor-void-swarm',
+      genre: 'survivor',
+      name: 'Void Swarm',
+      color: '#8fe3a7',
+      description: 'Vampire-Survivors-style auto-shooter: kiting, XP gems, level-ups with a choice of three stacking power-ups and escalating swarms.',
+      controls: 'WASD/arrows move · ↑/↓ choose upgrade · Space confirm',
+      objective: 'Survive the swarm as long as possible and stack power-ups.',
+      mechanics: ['auto-attack', 'level-up choices', 'stacking power-ups', 'XP gems'],
+      create: createSurvivor
+    },
+    {
+      id: 'racing3d-hyperdrive',
+      genre: 'racing 3d',
+      name: 'Hyperdrive',
+      color: '#ffd27d',
+      description: 'Three.js 3D arcade racer: chase camera, neon track ribbon, drift physics, lap validation and a three-lap objective.',
+      controls: '↑/W accelerate · ↓/S brake · ←/→ steer · Shift drift',
+      objective: 'Finish 3 laps on the neon 3D circuit.',
+      mechanics: ['three.js 3D', 'chase camera', 'vehicle physics', 'lap detection'],
+      create: createRacing3d
+    },
+    {
+      id: 'fps3d-void-vault',
+      genre: 'fps 3d',
+      name: 'Void Vault',
+      color: '#7dd6ff',
+      description: 'Three.js first-person shooter: real 3D maze, strafe movement, mouse aiming, projectile bolts and hunter drones.',
+      controls: 'W/S move · A/D or ←/→ strafe · mouse aim · Click/Space shoot',
+      objective: 'Destroy the six hunter drones before they drain your hull.',
+      mechanics: ['three.js 3D', 'first-person', 'projectiles', 'enemy AI'],
+      create: createFps3d
     },
     {
       id: 'puzzle-crystal-push',

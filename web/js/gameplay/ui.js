@@ -108,7 +108,7 @@
       grid.appendChild(card(def, index));
     });
     var count = el('gameplay-count');
-    if (count) count.textContent = window.GameplayLab.games.length + ' playable prototypes · Canvas 2D · keyboard / mouse / touch';
+    if (count) count.textContent = window.GameplayLab.games.length + ' playable prototypes · Canvas 2D + Three.js 3D · keyboard / mouse / touch';
     var rail = el('nav-gameplay-count');
     if (rail) rail.textContent = String(window.GameplayLab.games.length);
     observeCards();

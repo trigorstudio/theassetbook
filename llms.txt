@@ -149,11 +149,16 @@ Onglet `#/full-world`. Moteur monde : `web/js/world/world.js` (`window.WorldLab`
 Onglet `#/gameplay`. Moteur autonome : `web/js/gameplay/gameplay.js` (`window.GameplayLab`),
 UI : `web/js/gameplay/ui.js`.
 
-- 6 prototypes jouables en Canvas 2D : `platformer-cavern` (plateforme avec dash sol/air),
-  `racing-neon-sprint` (course avec drift à Maj), `rpg-dungeon-duel` (combat RPG tour par tour
+- 9 prototypes jouables : `platformer-cavern` (plateforme avec dash sol/air),
+  `racing-neon-sprint` (course avec drift à Maj et caméra suiveuse), `racing3d-hyperdrive`
+  (course 3D Three.js avec chase camera), `rpg-dungeon-duel` (combat RPG tour par tour
   avec deux héros, plusieurs ennemis et sélection de cible), `fps-raycast-hall` (FPS raycasting
-  avec strafe et projectiles), `arena-starfall` (twin-stick survival), `puzzle-crystal-push`
+  avec strafe et projectiles), `fps3d-void-vault` (FPS 3D Three.js avec drones chasseurs),
+  `arena-starfall` (twin-stick survival), `survivor-void-swarm` (auto-shooter type Vampire
+  Survivors avec level ups et power-ups cumulatifs), `puzzle-crystal-push`
   (puzzle type Sokoban).
+- Les jeux 3D chargent `vendor/three.module.js` à la demande (dynamic import) et blittent le
+  rendu WebGL dans le canvas 2D ; sans WebGL ils affichent un fallback.
 - Contrat : `const game = GameplayLab.create(id)` puis `game.update(dt, input)` et
   `game.draw(ctx)` à chaque frame. Le stage logique est toujours 320×180 ; l'UI le scale vers
   le canvas de destination.
