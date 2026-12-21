@@ -131,8 +131,8 @@
       s.vx += move * 680 * dt;
       if (!move) s.vx *= Math.pow(0.001, dt);
       s.vx = clamp(s.vx, -96, 96);
-      var wantsJump = input.jump || input.action;
-      if ((input.pressed.jump || input.pressed.action || (wantsJump && !s.jumpWas)) && (s.onGround || s.coyote > 0)) {
+      var wantsJump = input.jump || input.action || input.up;
+      if ((input.pressed.jump || input.pressed.action || input.pressed.up || (wantsJump && !s.jumpWas)) && (s.onGround || s.coyote > 0)) {
         s.vy = -258;
         s.onGround = false;
         s.coyote = 0;
