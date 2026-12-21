@@ -479,74 +479,149 @@
     var s;
     function reset() {
       s = {
-        player: { hp: 86, maxHp: 86, mp: 18, maxMp: 18, potions: 2, defending: false },
-        enemy: { hp: 116, maxHp: 116 },
-        menu: 0, phase: 'menu', timer: 0, time: 0, message: 'Choose an action', floats: [], shake: 0,
-        winner: '', autoClock: 0.4, acted: false
+        party: [
+          { name: 'KNIGHT', hp: 94, maxHp: 94, mp: 12, maxMp: 12, power: 13, skillCost: 4, skillPower: 22, x: 62, y: 104, color: '#65d6c8', defending: false },
+          { name: 'MAGE', hp: 70, maxHp: 70, mp: 26, maxMp: 26, power: 8, skillCost: 5, skillPower: 25, x: 96, y: 116, color: '#c99bff', defending: false }
+        ],
+        enemies: [
+          { name: 'ORC', hp: 84, maxHp: 84, power: 11, x: 218, y: 88, color: '#b85f55', size: 1.15 },
+          { name: 'IMP', hp: 52, maxHp: 52, power: 8, x: 262, y: 106, color: '#c975b8', size: 0.82 },
+          { name: 'SLIME', hp: 64, maxHp: 64, power: 7, x: 214, y: 126, color: '#8fe3a7', size: 0.95 }
+        ],
+        potions: 3, menu: 0, target: 0, turn: 0, enemyIndex: 0, phase: 'menu', timer: 0, time: 0,
+        message: 'Choose an action for Knight', floats: [], shake: 0, winner: '', autoClock: 0.4
       };
     }
-    var actions = ['ATTACK', 'FIREBOLT 5MP', 'DEFEND', 'POTION ×2'];
-    function damage(target, amount, x, y, color) {
-      target.hp = Math.max(0, target.hp - amount);
+    function livingParty() {
+      return s.party.filter(function (hero) { return hero.hp > 0; });
+    }
+    function livingEnemies() {
+      return s.enemies.filter(function (enemy) { return enemy.hp > 0; });
+    }
+    function normalizeTarget() {
+      if (s.enemies[s.target] && s.enemies[s.target].hp > 0) return;
+      for (var i = 0; i < s.enemies.length; i++) {
+        if (s.enemies[i].hp > 0) {
+          s.target = i;
+          return;
+        }
+      }
+    }
+    function cycleTarget(dir) {
+      var alive = [];
+      for (var i = 0; i < s.enemies.length; i++) if (s.enemies[i].hp > 0) alive.push(i);
+      if (!alive.length) return;
+      normalizeTarget();
+      var pos = alive.indexOf(s.target);
+      s.target = alive[(pos + dir + alive.length) % alive.length];
+    }
+    function damage(entity, amount, x, y, color) {
+      entity.hp = Math.max(0, entity.hp - amount);
       s.floats.push({ text: String(amount), x: x, y: y, vy: -18, life: 1, color: color || '#ffe6c2' });
       s.shake = 0.22;
     }
     function finishIfNeeded() {
-      if (s.enemy.hp <= 0) {
+      if (!livingEnemies().length) {
         s.winner = 'player';
         s.phase = 'over';
         s.message = 'Victory! The dungeon is safe.';
-      } else if (s.player.hp <= 0) {
+      } else if (!livingParty().length) {
         s.winner = 'enemy';
         s.phase = 'over';
         s.message = 'Defeat — press action to retry.';
       }
     }
+    function firstLivingHero() {
+      for (var i = 0; i < s.party.length; i++) if (s.party[i].hp > 0) return i;
+      return 0;
+    }
+    function beginPlayerTurn() {
+      s.turn = firstLivingHero();
+      s.phase = 'menu';
+      normalizeTarget();
+      s.message = 'Choose an action for ' + s.party[s.turn].name.toLowerCase();
+    }
+    function advanceTurn() {
+      for (var i = s.turn + 1; i < s.party.length; i++) {
+        if (s.party[i].hp > 0) {
+          s.turn = i;
+          s.phase = 'menu';
+          s.message = 'Choose an action for ' + s.party[i].name.toLowerCase();
+          return;
+        }
+      }
+      s.enemyIndex = 0;
+      s.phase = 'enemyWait';
+      s.timer = 0.58;
+    }
+    function actionLabel(index, hero) {
+      if (index === 0) return 'ATTACK';
+      if (index === 1) return hero && hero.name === 'MAGE' ? 'FIRE 5MP' : 'SLASH 4MP';
+      if (index === 2) return 'DEFEND';
+      return 'POTION ×' + s.potions;
+    }
     function playerAction(index) {
       if (s.phase !== 'menu') return;
-      s.player.defending = false;
+      var hero = s.party[s.turn];
+      if (!hero || hero.hp <= 0) {
+        advanceTurn();
+        return;
+      }
+      normalizeTarget();
+      var target = s.enemies[s.target];
+      if (!target || target.hp <= 0) return;
+      hero.defending = false;
       if (index === 0) {
-        damage(s.enemy, 12 + Math.floor(Math.random() * 6), 228, 65);
-        s.message = 'Sword slash hits!';
+        damage(target, hero.power + Math.floor(Math.random() * 6), target.x, target.y - 24, hero.name === 'MAGE' ? '#c99bff' : '#ffe6c2');
+        s.message = hero.name + ' attacks ' + target.name.toLowerCase() + '!';
       } else if (index === 1) {
-        if (s.player.mp >= 5) {
-          s.player.mp -= 5;
-          damage(s.enemy, 22 + Math.floor(Math.random() * 8), 232, 58, '#ff9c4a');
-          s.message = 'Firebolt erupts!';
-        } else {
+        if (hero.mp < hero.skillCost) {
           s.message = 'Not enough MP.';
           return;
         }
+        hero.mp -= hero.skillCost;
+        damage(target, hero.skillPower + Math.floor(Math.random() * 8), target.x, target.y - 30, hero.name === 'MAGE' ? '#ff9c4a' : '#f2cf73');
+        s.message = hero.name === 'MAGE' ? 'Firebolt erupts!' : 'Power slash lands!';
       } else if (index === 2) {
-        s.player.defending = true;
-        s.player.mp = Math.min(s.player.maxMp, s.player.mp + 3);
-        s.message = 'Guard up · MP restored.';
+        hero.defending = true;
+        hero.mp = Math.min(hero.maxMp, hero.mp + 3);
+        s.message = hero.name + ' guards · MP restored.';
       } else if (index === 3) {
-        if (s.player.potions > 0 && s.player.hp < s.player.maxHp) {
-          s.player.potions -= 1;
-          var heal = 28;
-          s.player.hp = Math.min(s.player.maxHp, s.player.hp + heal);
-          s.floats.push({ text: '+' + heal, x: 80, y: 90, vy: -16, life: 1, color: '#8fe3a7' });
-          s.message = 'Potion restored HP.';
-        } else {
+        if (!s.potions || hero.hp >= hero.maxHp) {
           s.message = 'No useful potion.';
           return;
         }
+        s.potions -= 1;
+        var heal = 30;
+        hero.hp = Math.min(hero.maxHp, hero.hp + heal);
+        s.floats.push({ text: '+' + heal, x: hero.x, y: hero.y - 20, vy: -16, life: 1, color: '#8fe3a7' });
+        s.message = hero.name + ' drinks a potion.';
       }
       finishIfNeeded();
-      if (s.phase !== 'over') {
-        s.phase = 'enemyWait';
-        s.timer = 0.75;
-      }
+      if (s.phase !== 'over') advanceTurn();
     }
     function enemyAction() {
-      var raw = 10 + Math.floor(Math.random() * 9);
-      var amount = s.player.defending ? Math.ceil(raw * 0.38) : raw;
-      damage(s.player, amount, 76, 88, '#e0715c');
-      s.message = s.player.defending ? 'Guard absorbs the blow.' : 'The orc counterattacks!';
-      s.player.defending = false;
+      while (s.enemyIndex < s.enemies.length && s.enemies[s.enemyIndex].hp <= 0) s.enemyIndex += 1;
+      if (s.enemyIndex >= s.enemies.length) {
+        s.party.forEach(function (hero) { hero.defending = false; });
+        beginPlayerTurn();
+        return;
+      }
+      var enemy = s.enemies[s.enemyIndex];
+      var candidates = livingParty();
+      if (!candidates.length) {
+        finishIfNeeded();
+        return;
+      }
+      var victim = candidates[Math.floor(Math.random() * candidates.length)];
+      var raw = enemy.power + Math.floor(Math.random() * 6);
+      var amount = victim.defending ? Math.ceil(raw * 0.38) : raw;
+      damage(victim, amount, victim.x, victim.y - 22, '#e0715c');
+      s.message = enemy.name + ' hits ' + victim.name.toLowerCase() + (victim.defending ? ' through guard.' : '!');
+      victim.defending = false;
       finishIfNeeded();
-      if (s.phase !== 'over') s.phase = 'menu';
+      s.enemyIndex += 1;
+      if (s.phase !== 'over') s.timer = 0.52;
     }
     function update(dt, input) {
       input = input || emptyInput();
@@ -567,35 +642,96 @@
         if (s.timer <= 0) enemyAction();
         return;
       }
+      normalizeTarget();
       if (input.auto) {
         s.autoClock -= dt;
         if (s.autoClock <= 0) {
-          var pick = s.player.hp < 38 && s.player.potions ? 3 : s.player.mp >= 5 && s.enemy.hp > 28 ? 1 : s.player.hp < 55 && Math.random() < 0.25 ? 2 : 0;
+          var best = 0;
+          livingEnemies().forEach(function (enemy) {
+            var index = s.enemies.indexOf(enemy);
+            if (!s.enemies[best] || enemy.hp < s.enemies[best].hp) best = index;
+          });
+          s.target = best;
+          var hero = s.party[s.turn];
+          var pick = hero.hp < 34 && s.potions ? 3 : hero.mp >= hero.skillCost && Math.random() < 0.7 ? 1 : hero.hp < 48 && Math.random() < 0.18 ? 2 : 0;
           playerAction(pick);
-          s.autoClock = 0.85;
+          s.autoClock = 0.78;
         }
         return;
       }
-      if (input.pressed.up) s.menu = (s.menu + actions.length - 1) % actions.length;
-      if (input.pressed.down) s.menu = (s.menu + 1) % actions.length;
+      if (input.pressed.left) cycleTarget(-1);
+      if (input.pressed.right) cycleTarget(1);
+      if (input.pressed.up) s.menu = (s.menu + 3) % 4;
+      if (input.pressed.down) s.menu = (s.menu + 1) % 4;
       if (input.pressed.action) playerAction(s.menu);
     }
-    function drawHero(ctx, x, y, color, flip) {
+    function drawHero(ctx, x, y, color, active, dead) {
       ctx.save();
       ctx.translate(x, y);
-      if (flip) ctx.scale(-1, 1);
+      if (dead) ctx.globalAlpha = 0.32;
       ctx.fillStyle = 'rgba(0,0,0,.32)';
       ctx.beginPath();
-      ctx.ellipse(0, 30, 24, 7, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 18, 19, 6, 0, 0, Math.PI * 2);
       ctx.fill();
+      if (active) {
+        ctx.strokeStyle = '#f2cf73';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(0, 18, 22, 8, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       ctx.fillStyle = color;
-      ctx.fillRect(-8, -5, 16, 25);
+      ctx.fillRect(-8, -5, 16, 22);
       ctx.fillStyle = '#f2d1a4';
       ctx.fillRect(-6, -17, 12, 12);
       ctx.fillStyle = '#242833';
       ctx.fillRect(-8, -19, 16, 5);
       ctx.fillStyle = '#dfe3ec';
-      ctx.fillRect(9, -5, 3, 29);
+      ctx.fillRect(9, -5, 3, 25);
+      ctx.restore();
+    }
+    function drawEnemy(ctx, enemy, selected) {
+      ctx.save();
+      ctx.translate(enemy.x, enemy.y);
+      ctx.scale(enemy.size, enemy.size);
+      if (enemy.hp <= 0) ctx.globalAlpha = 0.24;
+      ctx.fillStyle = 'rgba(0,0,0,.34)';
+      ctx.beginPath();
+      ctx.ellipse(0, 20, 21, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      if (selected && enemy.hp > 0) {
+        ctx.fillStyle = '#f2cf73';
+        ctx.beginPath();
+        ctx.moveTo(0, -31 - Math.sin(s.time * 7) * 3);
+        ctx.lineTo(-5, -23);
+        ctx.lineTo(5, -23);
+        ctx.closePath();
+        ctx.fill();
+      }
+      if (enemy.name === 'SLIME') {
+        ctx.fillStyle = enemy.color;
+        ctx.beginPath();
+        ctx.arc(0, 5, 14, Math.PI, 0);
+        ctx.lineTo(14, 18);
+        ctx.lineTo(-14, 18);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#102014';
+        ctx.fillRect(-6, 2, 3, 3);
+        ctx.fillRect(5, 2, 3, 3);
+      } else {
+        ctx.fillStyle = enemy.color;
+        ctx.fillRect(-9, -5, 18, 23);
+        ctx.fillStyle = '#d9a47e';
+        ctx.fillRect(-6, -17, 12, 12);
+        ctx.fillStyle = '#211923';
+        ctx.fillRect(-8, -20, 16, 5);
+        if (enemy.name === 'IMP') {
+          ctx.fillStyle = '#f2cf73';
+          ctx.fillRect(-10, -23, 5, 5);
+          ctx.fillRect(5, -23, 5, 5);
+        }
+      }
       ctx.restore();
     }
     function draw(ctx) {
@@ -605,15 +741,22 @@
       ctx.translate(shakeX, 0);
       ctx.fillStyle = 'rgba(231,195,125,.08)';
       for (var i = 0; i < 8; i++) ctx.fillRect(18 + i * 38, 28 + (i % 3) * 8, 3, 78);
-      drawHero(ctx, 75, 104, '#65d6c8', false);
-      drawHero(ctx, 230, 91, '#b85f55', true);
-      ctx.fillStyle = '#ff9c4a';
-      if (s.phase === 'enemyWait' && s.enemy.hp) {
-        ctx.globalAlpha = 0.45 + Math.sin(s.time * 20) * 0.2;
-        ctx.beginPath();
-        ctx.arc(208, 60, 8, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 1;
+      s.party.forEach(function (hero, index) {
+        drawHero(ctx, hero.x, hero.y, hero.color, s.phase === 'menu' && index === s.turn, hero.hp <= 0);
+      });
+      s.enemies.forEach(function (enemy, index) {
+        drawEnemy(ctx, enemy, index === s.target);
+      });
+      if (s.phase === 'enemyWait') {
+        var enemy = s.enemies[Math.min(s.enemyIndex, s.enemies.length - 1)];
+        if (enemy && enemy.hp > 0) {
+          ctx.globalAlpha = 0.45 + Math.sin(s.time * 20) * 0.2;
+          ctx.fillStyle = '#ff9c4a';
+          ctx.beginPath();
+          ctx.arc(enemy.x - 16, enemy.y - 24, 7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
       }
       ctx.restore();
       s.floats.forEach(function (f) {
@@ -622,29 +765,33 @@
         ctx.globalAlpha = 1;
       });
       ctx.fillStyle = 'rgba(4,7,12,.78)';
-      roundRect(ctx, 9, 8, 137, 33, 5);
+      roundRect(ctx, 8, 7, 151, 47, 5);
       ctx.fill();
-      text(ctx, 'HERO', 15, 13, '#65d6c8');
-      bar(ctx, 49, 13, 82, 6, s.player.hp / s.player.maxHp, '#8fe3a7');
-      bar(ctx, 49, 24, 82, 5, s.player.mp / s.player.maxMp, '#74b7ff');
-      ctx.fillStyle = 'rgba(4,7,12,.78)';
-      roundRect(ctx, 177, 8, 132, 28, 5);
-      ctx.fill();
-      text(ctx, 'ORC BRUTE', 183, 13, '#e0715c');
-      bar(ctx, 242, 14, 57, 7, s.enemy.hp / s.enemy.maxHp, '#e0715c');
+      s.party.forEach(function (hero, index) {
+        var y = 12 + index * 19;
+        text(ctx, hero.name, 14, y, hero.color);
+        bar(ctx, 57, y + 1, 82, 5, hero.hp / hero.maxHp, '#8fe3a7');
+        bar(ctx, 57, y + 9, 82, 4, hero.mp / hero.maxMp, '#74b7ff');
+      });
+      s.enemies.forEach(function (enemy) {
+        if (enemy.hp <= 0) return;
+        text(ctx, enemy.name, enemy.x, enemy.y - 47, enemy.color, 'center', 5);
+        bar(ctx, enemy.x - 20, enemy.y - 39, 40, 5, enemy.hp / enemy.maxHp, enemy.color);
+      });
       ctx.fillStyle = 'rgba(4,7,12,.82)';
       roundRect(ctx, 10, 140, 300, 33, 6);
       ctx.fill();
       text(ctx, s.message, 17, 146, '#efeee9', 'left', 6);
       if (s.phase === 'menu') {
-        actions.forEach(function (label, index) {
+        var hero = s.party[s.turn];
+        for (var index = 0; index < 4; index++) {
           var x = 18 + index * 72;
           var on = index === s.menu;
           ctx.fillStyle = on ? '#e7c37d' : '#232834';
           roundRect(ctx, x, 154, 65, 13, 4);
           ctx.fill();
-          text(ctx, label, x + 32, 158, on ? '#111319' : '#b9bec9', 'center', 5);
-        });
+          text(ctx, actionLabel(index, hero), x + 32, 158, on ? '#111319' : '#b9bec9', 'center', 5);
+        }
       }
       if (s.phase === 'over') text(ctx, s.winner === 'player' ? 'VICTORY' : 'DEFEAT', W / 2, 72, s.winner === 'player' ? '#f2cf73' : '#e0715c', 'center', 14);
     }
@@ -1226,10 +1373,10 @@
       genre: 'rpg',
       name: 'Dungeon Duel',
       color: '#c99bff',
-      description: 'Turn-based RPG combat with HP/MP resources, a command menu, defensive play, potions and enemy AI.',
-      controls: '↑/↓ choose · Space/Enter confirm',
-      objective: 'Defeat the orc brute before your hero falls.',
-      mechanics: ['turn order', 'resource costs', 'enemy AI', 'combat feedback'],
+      description: 'Turn-based RPG combat with a two-hero party, selectable enemy targets, HP/MP resources, defensive play, potions and enemy AI.',
+      controls: '↑/↓ choose · ←/→ target · Space/Enter confirm',
+      objective: 'Defeat the three dungeon mobs before both heroes fall.',
+      mechanics: ['turn order', 'target selection', 'party roles', 'enemy AI'],
       create: createRpg
     },
     {
