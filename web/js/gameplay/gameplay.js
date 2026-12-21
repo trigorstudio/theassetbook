@@ -257,7 +257,7 @@
     function reset() {
       var p = pts[0];
       var q = pts[1];
-      s = { x: p[0], y: p[1], angle: Math.atan2(q[1] - p[1], q[0] - p[0]), speed: 0, progress: 0, lastProgress: 0, lap: 1, lapTime: 0, best: 0, offroad: false, time: 0, finished: false };
+      s = { x: p[0], y: p[1], angle: Math.atan2(q[1] - p[1], q[0] - p[0]), speed: 0, progress: 0, lastProgress: 0, checkpoint: 0, lap: 1, lapTime: 0, best: 0, offroad: false, time: 0, endTime: 0, finished: false };
     }
     function nearest(x, y) {
       var best = { d: Infinity, along: 0, index: 0, x: x, y: y };
@@ -282,10 +282,18 @@
       if (!s.finished) s.lapTime += dt;
       var near = nearest(s.x, s.y);
       s.progress = near.along;
-      if (s.lastProgress > totalLen * 0.78 && s.progress < totalLen * 0.2 && s.speed > 8) {
+      var progressDelta = s.progress - s.lastProgress;
+      if (progressDelta > totalLen / 2) progressDelta -= totalLen;
+      if (progressDelta < -totalLen / 2) progressDelta += totalLen;
+      if (progressDelta > 0 && s.checkpoint < 3) {
+        var marker = totalLen * (s.checkpoint + 1) / 4;
+        if (s.lastProgress <= marker && s.progress >= marker) s.checkpoint += 1;
+      }
+      if (s.lastProgress > totalLen * 0.78 && s.progress < totalLen * 0.2 && s.speed > 8 && s.checkpoint >= 3) {
         if (!s.best || s.lapTime < s.best) s.best = s.lapTime;
         s.lap += 1;
         s.lapTime = 0;
+        s.checkpoint = 0;
         if (s.lap > 3) s.finished = true;
       }
       s.lastProgress = s.progress;
