@@ -148,7 +148,12 @@
     if (!drawerOpen) return;
     if (ev.key === 'Escape') {
       ev.preventDefault();
-      close();
+      if (preview && preview.classList.contains('is-fullscreen')) {
+        preview.classList.remove('is-fullscreen');
+        syncCanvasSize();
+      } else if (!document.fullscreenElement) {
+        close();
+      }
       return;
     }
     if (typingTarget(ev.target)) return;
@@ -414,11 +419,33 @@
         if (exiting && exiting.catch) exiting.catch(function () {});
         return;
       }
-      preview.classList.toggle('is-fullscreen');
-      syncCanvasSize();
+      if (preview.classList.contains('is-fullscreen')) {
+        preview.classList.remove('is-fullscreen');
+        syncCanvasSize();
+        return;
+      }
+      function cssFullscreen() {
+        preview.classList.add('is-fullscreen');
+        syncCanvasSize();
+      }
+      var req = null;
+      try {
+        if (preview.requestFullscreen) req = preview.requestFullscreen();
+      } catch (err) {}
+      if (req && req.then) {
+        req.then(syncCanvasSize, cssFullscreen);
+        setTimeout(function () {
+          if (!document.fullscreenElement && !preview.classList.contains('is-fullscreen')) cssFullscreen();
+        }, 400);
+      } else {
+        cssFullscreen();
+      }
       canvas.focus({ preventScroll: true });
     });
-    document.addEventListener('fullscreenchange', syncCanvasSize);
+    document.addEventListener('fullscreenchange', function () {
+      if (document.fullscreenElement && preview) preview.classList.remove('is-fullscreen');
+      syncCanvasSize();
+    });
     window.addEventListener('resize', syncCanvasSize);
     el('gp-copy-json').addEventListener('click', function () { if (currentDef) copyText(jsonFor(currentDef)); });
     el('gp-copy-code').addEventListener('click', function () { if (currentDef) copyText(snippetFor(currentDef)); });
