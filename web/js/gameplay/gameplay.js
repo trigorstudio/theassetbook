@@ -155,7 +155,7 @@
       });
       var playerRect = { x: s.x + 1, y: s.y + 2, w: s.w - 2, h: s.h - 2 };
       if (spikeList.some(function (sp) { return overlap(playerRect, sp); }) || s.y > 190) s.dead = true;
-      if (s.x > 648 && s.y < 120) s.win = true;
+      if (s.x > 648 && s.y < 120 && s.coins >= 8) s.win = true;
       var target = clamp(s.x - 105, 0, worldW - W);
       s.cam = lerp(s.cam, target, Math.min(1, dt * 8));
     }
