@@ -4,6 +4,13 @@
 
   var el = function (id) { return document.getElementById(id); };
   var mounted = false;
+  var activeLoop = null;
+
+  var ambience = [
+    { id: 'rain', name: 'Rain', desc: 'Steady rainfall with scattered droplets and soft swells.', color: '#8bc7ff' },
+    { id: 'forest', name: 'Forest', desc: 'Rustling foliage with bird calls drifting across the canopy.', color: '#8fe3a7' },
+    { id: 'dungeon', name: 'Dungeon', desc: 'Low air rumble with water drips echoing through stone corridors.', color: '#b493ff' }
+  ];
 
   var attack = [
     { id: 'slash', name: 'Slash', desc: 'Fast melee swish for sword slashes, arcs and draw attacks.', color: '#f1f5f9', dur: 420 },
@@ -68,7 +75,7 @@
     return list;
   }
 
-  function drawWave(canvas, item) {
+  function drawWave(canvas, item, loop) {
     var w = canvas.width, h = canvas.height;
     var ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, w, h);
@@ -83,7 +90,7 @@
       var attackEnv = Math.min(1, phase * 8);
       var release = Math.pow(1 - phase, item.id.indexOf('ui-') === 0 ? 2.4 : 1.15);
       var texture = 0.3 + rnd() * 0.7;
-      var amp = Math.max(0.04, attackEnv * release * texture);
+      var amp = Math.max(0.04, (loop ? 0.55 : attackEnv * release) * texture);
       var bh = Math.max(2, amp * h * 0.78);
       ctx.fillStyle = item.color;
       ctx.globalAlpha = 0.34 + amp * 0.58;
@@ -105,20 +112,47 @@
     return list.length + ' effects — ' + names + (list.length > 3 ? '…' : '');
   }
 
-  function snippet(item) {
-    return '<script src="web/js/sfx.js"><\/script>\n<script>\n  EffectLabSFX.play(\'' + item.id + '\');\n<\/script>';
+  function snippet(item, loop) {
+    var call = loop
+      ? '  // Start from a click or key press.\n  const stop = EffectLabSFX.playAmbience(\'' + item.id + '\');\n  // Call stop() to fade out and end the loop.'
+      : '  EffectLabSFX.play(\'' + item.id + '\');';
+    return '<script src="web/js/sfx.js"><\/script>\n<script>\n' + call + '\n<\/script>';
   }
 
   function copy(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text);
   }
 
-  function play(item, node) {
+  function setLoopPlaying(node, item, on) {
+    node.classList.toggle('is-playing', on);
+    var icon = node.querySelector('.sound-play');
+    icon.textContent = on ? '■' : '▶';
+    icon.setAttribute('aria-label', (on ? 'Stop ' : 'Play ') + item.name);
+    node.querySelector('[data-act="play"]').textContent = on ? 'Stop loop' : 'Play loop';
+  }
+
+  function stopLoop() {
+    if (!activeLoop) return;
+    activeLoop.stop();
+    setLoopPlaying(activeLoop.node, activeLoop.item, false);
+    activeLoop = null;
+  }
+
+  function play(item, node, loop) {
     if (!window.EffectLabSFX) return;
-    window.EffectLabSFX.unlock();
-    window.EffectLabSFX.play(item.id);
+    var wasPlaying = activeLoop && activeLoop.node === node;
+    stopLoop();
+    if (wasPlaying) return;
     document.querySelectorAll('.sound-card.is-playing').forEach(function (card) { card.classList.remove('is-playing'); });
-    if (node) {
+    if (loop) {
+      var stop = window.EffectLabSFX.playAmbience(item.id);
+      if (stop) {
+        activeLoop = { node: node, item: item, stop: stop };
+        setLoopPlaying(node, item, true);
+      }
+    } else {
+      window.EffectLabSFX.unlock();
+      window.EffectLabSFX.play(item.id);
       node.classList.add('is-playing');
       setTimeout(function () { node.classList.remove('is-playing'); }, item.dur + 180);
     }
@@ -126,37 +160,31 @@
 
   function card(item, kind) {
     var art = document.createElement('article');
+    var loop = kind === 'ambience';
+    var label = loop ? 'LOOP' : kind === 'ux' ? 'UX' : 'ATTACK';
+    var usage = loop ? window.EffectLabSFX.ambienceDurations[item.id] + ' s · Stereo · Seamless loop' : usageText(item);
     art.className = 'card algo-card sound-card sound-card--' + kind;
-    art.tabIndex = 0;
-    art.setAttribute('role', 'button');
-    art.setAttribute('aria-label', 'Play ' + item.name);
     art.innerHTML =
       '<div class="card__stage sound-stage"><canvas width="320" height="132" aria-hidden="true"></canvas>' +
-        '<div class="card__badges"><span class="badge badge--cat" style="--c:' + item.color + '"><i class="dot" style="--c:' + item.color + '"></i>' + (kind === 'ux' ? 'UX' : 'ATTACK') + '</span><span class="badge badge--dur">WebAudio</span></div>' +
+        '<div class="card__badges"><span class="badge badge--cat" style="--c:' + item.color + '"><i class="dot" style="--c:' + item.color + '"></i>' + label + '</span><span class="badge badge--dur">WebAudio</span></div>' +
         '<button class="sound-play" type="button" aria-label="Play ' + esc(item.name) + '">▶</button>' +
       '</div>' +
       '<div class="card__body"><div class="card__text"><h3 class="card__name">' + esc(item.name) + '</h3><p class="card__id">' + esc(item.id) + '</p>' +
-      '<p class="sound-desc">' + esc(item.desc) + '</p><p class="sound-usage mono">' + esc(usageText(item)) + '</p>' +
-      '<div class="sound-actions"><button class="btn btn--primary btn--sm" type="button" data-act="play">Play</button><button class="btn btn--sm" type="button" data-act="copy">Copy API</button></div>' +
+      '<p class="sound-desc">' + esc(item.desc) + '</p><p class="sound-usage mono">' + esc(usage) + '</p>' +
+      '<div class="sound-actions"><button class="btn btn--primary btn--sm" type="button" data-act="play">' + (loop ? 'Play loop' : 'Play') + '</button><button class="btn btn--sm" type="button" data-act="copy">Copy API</button></div>' +
       '</div></div>';
-    drawWave(art.querySelector('canvas'), item);
+    drawWave(art.querySelector('canvas'), item, loop);
     art.addEventListener('click', function (ev) {
       var act = ev.target && ev.target.dataset ? ev.target.dataset.act : '';
       if (act === 'copy') {
         ev.stopPropagation();
-        copy(snippet(item));
+        copy(snippet(item, loop));
         var btn = ev.target;
         btn.textContent = 'Copied';
         setTimeout(function () { btn.textContent = 'Copy API'; }, 900);
         return;
       }
-      play(item, art);
-    });
-    art.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Enter' || ev.key === ' ') {
-        ev.preventDefault();
-        play(item, art);
-      }
+      play(item, art, loop);
     });
     return art;
   }
@@ -174,12 +202,17 @@
     var grid = el('sounds-grid');
     if (!grid) return;
     grid.innerHTML = '';
+    grid.appendChild(section('Environment loops', ambience, 'ambience'));
     grid.appendChild(section('2D effect attack sounds', attack, 'attack'));
     grid.appendChild(section('UX / interface sounds', ux, 'ux'));
     var count = el('sounds-count');
-    if (count) count.textContent = attack.length + ' attack types · ' + ux.length + ' UX cues · procedural WebAudio';
+    if (count) count.textContent = summary() + ' · WebAudio only (no WAV/OGG downloads)';
     var rail = el('nav-sounds-count');
-    if (rail) rail.textContent = String(attack.length + ux.length);
+    if (rail) rail.textContent = String(ambience.length + attack.length + ux.length);
+  }
+
+  function summary() {
+    return ambience.length + ' environment loops · ' + attack.length + ' attack types · ' + ux.length + ' UX cues';
   }
 
   function wire() {
@@ -207,13 +240,13 @@
   }
   function setActive(on) {
     if (on) mount();
+    else stopLoop();
   }
 
   window.SoundsLabUI = {
     mount: mount,
     setActive: setActive,
-    count: function () { return attack.length + ux.length; },
-    attackCount: function () { return attack.length; },
-    uxCount: function () { return ux.length; }
+    count: function () { return ambience.length + attack.length + ux.length; },
+    summary: summary
   };
 })();

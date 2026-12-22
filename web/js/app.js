@@ -612,8 +612,8 @@
       if (window.MobsLab) window.MobsLab.setActive(false);
     } else if (sounds) {
       $('#view-title').textContent = 'Sounds';
-      $('#view-sub').textContent = 'Procedural WebAudio sound effects — one attack sound per 2D effect type, plus game UX and inventory interface cues.';
-      $('#rail-note').textContent = (window.SoundsLabUI ? SoundsLabUI.attackCount() : 0) + ' attack types · ' + (window.SoundsLabUI ? SoundsLabUI.uxCount() : 0) + ' UX cues';
+      $('#view-sub').textContent = 'Procedural WebAudio — environment loops, 2D effect attack layers and game interface cues.';
+      $('#rail-note').textContent = window.SoundsLabUI ? SoundsLabUI.summary() : '';
       players.forEach(function (p) { p.pause(); });
       if (window.VoxelLab) window.VoxelLab.setActive(false);
       if (window.PropsLab) window.PropsLab.setActive(false);
