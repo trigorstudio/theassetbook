@@ -402,13 +402,13 @@ body.view-voxel .foot,
 body.view-voxel .search,
 body.view-voxel .leveler { display: none !important; }
 
-body.view-3d .resultbar,
-body.view-3d #grid,
-body.view-3d #empty,
-body.view-3d .search,
-body.view-3d .leveler,
-body.view-3d #motion,
-body.view-3d .modeswitch { display: none !important; }
+body.view-basic-assets .resultbar,
+body.view-basic-assets #grid,
+body.view-basic-assets #empty,
+body.view-basic-assets .search,
+body.view-basic-assets .leveler,
+body.view-basic-assets #motion,
+body.view-basic-assets .modeswitch { display: none !important; }
 
 .leveler {
   display: flex;
@@ -1536,13 +1536,6 @@ body.view-icons .modeswitch { display: none !important; }
 .mob-preview img { max-width: 100%; max-height: 284px; width: auto; height: auto; object-fit: contain; display: block; }
 .mob-card.is-boss .mob-card__art { background: transparent; }
 .mob-preview.is-boss { background: transparent; }
-body.view-mobs .resultbar,
-body.view-mobs #grid,
-body.view-mobs #empty,
-body.view-mobs .search,
-body.view-mobs .leveler,
-body.view-mobs #motion,
-body.view-mobs .modeswitch { display: none !important; }
 
 
 /* Particles tab */
@@ -1795,9 +1788,11 @@ body.view-noise .modeswitch { display: none !important; }
 }
 .proc3d-drawer .drawer__preview canvas { background: #10141c; }
 
-/* Shaders 2D / 3D toggle */
-.shader-mode { display: inline-flex; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: #0d1016; }
-.shader-mode button {
+.basic-assets-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+/* 2D / 3D toggle */
+.dimension-toggle { display: inline-flex; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: #0d1016; }
+.dimension-toggle button {
   appearance: none;
   border: 0;
   background: transparent;
@@ -1808,8 +1803,8 @@ body.view-noise .modeswitch { display: none !important; }
   border-radius: 6px;
   cursor: pointer;
 }
-.shader-mode button.is-on { background: #1c2230; color: var(--ink); }
-.shader-mode button:hover { color: var(--ink); }
+.dimension-toggle button.is-on { background: #1c2230; color: var(--ink); }
+.dimension-toggle button:hover { color: var(--ink); }
 
 /* Procedural 3D multi-theme kits */
 .proc3d-grid {

@@ -41,8 +41,8 @@ runs from `file://` as long as the folder layout is preserved.
   2–4 per tier). Drag cards to reorder or move them between tiers; the dice rerolls and the download
   icon exports the arrangement as `assetbook-levels.json`.
 - Live canvas previews driven by a single rAF; only visible cards animate.
-- Tabs: **2D effects**, **Transitions**, **Particles**, **Level design**, **Voxels & sprites**, **3D props**,
-  **Algorithms**, **Noise**, **Sounds**, **Gameplay**, **Shaders**, **Icons** and **Mobs** (10 enemies + 10 bosses).
+- Tabs: **2D effects**, **Transitions**, **Particles**, **Level design**, **Voxels & sprites**, **Basic Assets**,
+  **Algorithms**, **Noise**, **Sounds**, **Gameplay**, **Shaders** and **Icons**.
 - Detail drawer: speed, two-colour palette, background, loop, hit count, spread, damage text,
   SFX toggle, integration snippet, deep link `#/fx/<id>`. Status effects add a Full / Start / Loop /
   End preview picker.
@@ -62,13 +62,12 @@ individual assets before redistribution; the repository license is not a separat
 | [Level design](#level-design) | Dungeons, biomes, a level composer, [full worlds](#full-world) and [procedural 3D kits](#procedural-3d) | Seeded layouts, JSON exports, GLB modules | MIT |
 | [Gameplay](#gameplay-prototypes) | Playable game prototypes | Browser demos, JSON configs, WebM/MP4 previews | MIT |
 | [Voxels & sprites](#voxels--sprites) | Block textures, sprite views and block assembly | [Catalog](assets/voxels/CATALOG.md), JSON metadata, PNG exports | MIT |
-| [3D props](#3d-props) | Nature, medieval and town objects | [Catalog](3d/CATALOG.md), GLB downloads, Blender sources in the repository | MIT |
+| Basic Assets | [2D mobs and bosses](#mobs) or [3D props](#3d-props) | PNG downloads, JSON metadata, [3D catalog](3d/CATALOG.md), GLB downloads, Blender sources | MIT |
 | [Algorithms](#algorithms) | Seeded generation, navigation and sampling | JS source downloads | MIT |
 | [Noise](#noise) | Noise fields, patterns and recipes | JS sampler, JSON configs | MIT |
 | [Sounds](#sounds) | Attack and interface cues | WebAudio JS and cue IDs; no audio files needed | MIT |
 | [Shaders](#shaders) | WebGL materials and 2D sprite treatments | JS/GLSL source downloads; vendored Three.js is also MIT | MIT |
 | [Icons](#icons) | Skill and item art | PNG downloads, JSON metadata | MIT |
-| [Mobs](#mobs) | Enemy and boss illustrations | PNG downloads, JSON metadata | MIT |
 
 For machine-readable entry points, see [llms.txt](llms.txt).
 
@@ -431,6 +430,8 @@ colours and are palette-aware.
 
 ## 3D props
 
+Choose **3D** in **Basic Assets** (`#/basic-assets/3d`) to browse the props.
+
 A second library of **28** low-poly props, exported as **GLB** with embedded retro pixel textures
 (32×32 nearest-filtered images generated per palette material). One folder per prop:
 
@@ -708,8 +709,8 @@ python tools/gen_mobs.py                 # all 20 (~$0.20)
 python tools/gen_mobs.py dragon slime    # reroll selected creatures
 ```
 
-`assets/mobs/mobs.json` is compiled into `web/data/mobs.js` by `tools/build.mjs`. The **Mobs** tab
-shows cards grouped as Mobs / Bosses on the transparent page background; clicking one opens a
+`assets/mobs/mobs.json` is compiled into `web/data/mobs.js` by `tools/build.mjs`. The **2D** view
+in **Basic Assets** (`#/basic-assets/2d`) groups the cards as Mobs / Bosses; clicking one opens a
 drawer with a plains backdrop, **← / →** navigation (buttons and arrow keys) and a
 **Download .png** button.
 
