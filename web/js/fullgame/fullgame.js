@@ -133,6 +133,36 @@
     },
   ];
 
+  var SCENARIOS = [
+    {
+      id: 'aurelia-frontier', name: "Frontière d'Aurelia", seed: 42117, variants: [42131, 42159],
+      description: 'Trace a route from frontier villages through the woodlands to the ruins at the edge of Aurelia.',
+      params: {
+        genre: 'fantasy', worldSize: 160, mainSteps: 5, sideQuests: 2,
+        dungeonMode: 'integrated', dungeonCount: 2, villageCount: 3, regionScale: 3.4,
+        weights: { plains: 39, desert: 6, forest: 42, snow: 8, swamp: 5 }
+      }
+    },
+    {
+      id: 'crypt-marsh', name: 'Marais de la crypte', seed: 43109, variants: [43127, 43151],
+      description: 'Follow the raised paths through a drowned country where crypt entrances lead below the marsh.',
+      params: {
+        genre: 'dark-fantasy', worldSize: 160, mainSteps: 5, sideQuests: 2,
+        dungeonMode: 'entrances', dungeonCount: 3, villageCount: 1, regionScale: 2.4, water: 70,
+        weights: { plains: 15, desert: 0, forest: 21, snow: 4, swamp: 60 }
+      }
+    },
+    {
+      id: 'orbital-outpost', name: 'Avant-poste orbital', seed: 44119, variants: [44137, 44161],
+      description: 'Survey a stark surface outpost and investigate the stations scattered between frozen ridges and dry basins.',
+      params: {
+        genre: 'sci-fi', worldSize: 128, mainSteps: 4, sideQuests: 1, poi: 9,
+        dungeonMode: 'integrated', dungeonCount: 2, villageCount: 1, noiseMix: 57, water: 10,
+        weights: { plains: 18, desert: 39, forest: 0, snow: 40, swamp: 3 }
+      }
+    }
+  ];
+
   function defaults() {
     return {
       genre: 'fantasy',
@@ -378,6 +408,13 @@
     };
   }
 
+  function generateScenario(id, seed) {
+    var scenario = SCENARIOS.find(function (entry) { return entry.id === id; });
+    if (!scenario) throw new RangeError('Unknown Full World scenario: ' + id);
+    var game = generate(seed == null ? scenario.seed : seed, Object.assign(defaults(), scenario.params));
+    game.scenario = { id: scenario.id, name: scenario.name, canonicalSeed: scenario.seed };
+    return game;
+  }
 
   var GENRE_GRADES = {
     fantasy: { saturation: 1.42, brightness: 1.1, contrast: 1.05, r: 5, g: 10, b: 2 },
@@ -760,7 +797,7 @@
   }
 
   function serialize(game) {
-    return {
+    var data = {
       version: game.version,
       seed: game.seed,
       params: game.params,
@@ -768,14 +805,18 @@
       placements: game.placements,
       world: global.WorldLab.serialize(game.world)
     };
+    if (game.scenario) data.scenario = game.scenario;
+    return data;
   }
 
   global.FullGameLab = {
     genres: GENRES.map(function (g) { return { id: g.id, label: g.label, color: g.color }; }),
+    scenarios: SCENARIOS,
     defaults: defaults,
     paramsIn: paramsIn,
     generateStory: generateStory,
     generate: generate,
+    generateScenario: generateScenario,
     genreGrades: GENRE_GRADES,
     biomeTints: GENRE_BIOME_TINTS,
     biomeColor: biomeColor,

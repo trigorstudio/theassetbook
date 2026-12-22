@@ -899,14 +899,15 @@
 
   <div class="drawer__body">
     <div class="drawer__heading"><h2 id="fg-name">Full World</h2></div>
-    <p class="mono dim">full-world</p>
+    <p class="mono dim" id="fg-id">full-world</p>
     <p class="drawer__desc" id="fg-desc">A seeded multi-biome world with a raw World mode and a Lore mode for quests.</p>
     <p class="card__tags"><span>quest graph</span><span>world map</span><span>agent JSON</span></p>
 
+    <p class="mono dim">Playtest is a free-movement exploration preview: no terrain collision or quest completion.</p>
     <div id="fg-params"></div>
     <div id="fg-story" class="fullgame-story"></div>
 
-    <div class="ctl">
+    <div class="ctl" id="fg-custom-seed">
       <span>Seed</span>
       <div class="seedrow">
         <input id="fg-seed-input" type="number" value="42001" aria-label="Seed">

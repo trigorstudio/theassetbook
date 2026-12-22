@@ -11,6 +11,7 @@
   var params = null;
   var cardGame = null;
   var activeGame = null;
+  var activeScenario = null;
   var play = null;
   var openState = false;
   var timer = null;
@@ -25,13 +26,13 @@
     if (!params) params = window.FullGameLab.defaults();
     return params;
   }
-  function renderGameTo(cv, game, w, h) {
+  function renderGameTo(cv, game, w, h, mode) {
     cv.width = w;
     cv.height = h;
     var ctx = cv.getContext('2d');
     ctx.clearRect(0, 0, w, h);
     ctx.imageSmoothingEnabled = false;
-    if (viewMode === 'world') window.FullGameLab.renderWorld(ctx, w, h, game);
+    if (mode === 'world') window.FullGameLab.renderWorld(ctx, w, h, game);
     else window.FullGameLab.renderGame(ctx, w, h, game);
   }
   function collides(world, x, y) {
@@ -78,9 +79,10 @@
   function renderFrame() {
     if (!activeGame || !canvas) return;
     syncCanvasSize();
-    if (play) play.hideQuests = viewMode === 'world';
+    var mode = activeScenario ? 'lore' : viewMode;
+    if (play) play.hideQuests = mode === 'world';
     if (play && play.active) window.FullGameLab.renderPlay(canvas.getContext('2d'), canvas.width, canvas.height, activeGame, play);
-    else renderGameTo(canvas, activeGame, canvas.width, canvas.height);
+    else renderGameTo(canvas, activeGame, canvas.width, canvas.height, mode);
   }
   function placementObjective(pos) {
     if (!activeGame) return null;
@@ -91,7 +93,7 @@
   function updateObjective() {
     var box = el('fg-play-objective');
     if (!box) return;
-    if (!play || !play.active || !activeGame || viewMode === 'world') {
+    if (!play || !play.active || !activeGame || (!activeScenario && viewMode === 'world')) {
       box.hidden = true;
       return;
     }
@@ -208,18 +210,9 @@
     }
     var game = window.FullGameLab.generate(seed, ensureParams());
     cardGame = game;
-    if (cardCanvas) renderGameTo(cardCanvas, game, 640, 360);
+    if (cardCanvas) renderGameTo(cardCanvas, game, 640, 360, viewMode);
     updateCardMeta(game);
-    if (openState && canvas) {
-      activeGame = game;
-      if (play && play.active) resetPlay(game);
-      canvas.width = 800;
-      canvas.height = 450;
-      renderFrame();
-      updateDrawerMeta();
-      updateStory();
-      updateJSON();
-    }
+    if (openState && canvas && !activeScenario) showGame(game);
     return game;
   }
   function schedule(ms) {
@@ -231,8 +224,6 @@
   }
   function regen(newSeed) {
     if (newSeed) seed = Math.floor(Math.random() * 1000000);
-    var input = el('fg-seed-input');
-    if (input) input.value = seed;
     generate();
   }
 
@@ -240,16 +231,41 @@
     var stats = el('fullgame-card-stats');
     if (!stats || !game) return;
     stats.textContent = viewMode === 'world' ? game.world.width + '×' + game.world.height + ' · seed ' + seed : game.story.mainQuest.steps.length + ' main steps · seed ' + seed;
-    var rail = el('nav-fullgame-count');
-    if (rail) rail.textContent = '1';
-    var count = el('fullgame-count');
-    if (count) count.textContent = '1 seeded world map · raw / lore modes · ' + window.FullGameLab.genres.length + ' genres';
   }
+
+  function scenarioCard(scenario) {
+    var game = window.FullGameLab.generateScenario(scenario.id);
+    var genre = window.FullGameLab.genres.find(function (entry) { return entry.id === game.params.genre; });
+    var art = document.createElement('article');
+    art.className = 'card algo-card world-card fullgame-card';
+    art.tabIndex = 0;
+    art.setAttribute('role', 'button');
+    art.setAttribute('aria-label', 'Open ' + scenario.name);
+    art.innerHTML =
+      '<div class="card__stage"><canvas width="640" height="360" aria-hidden="true"></canvas>' +
+        '<div class="card__badges"><span class="badge badge--cat" style="--c:' + genre.color + '">' +
+        '<i class="dot" style="--c:' + genre.color + '"></i>' + esc(genre.label) + '</span><span class="badge badge--dur">seed ' + scenario.seed + '</span></div>' +
+      '</div><div class="card__body"><div class="card__text"><h3 class="card__name">' + esc(scenario.name) + '</h3>' +
+      '<p class="card__id">' + esc(scenario.id) + '</p><p class="card__tags"><span>' + game.story.mainQuest.steps.length +
+      ' main steps</span><span>' + scenario.variants.length + ' seed variants</span></p></div></div>';
+    renderGameTo(art.querySelector('canvas'), game, 640, 360, 'lore');
+    art.addEventListener('click', function () { open(scenario, game); });
+    art.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(scenario, game); }
+    });
+    return art;
+  }
+
+  function count() { return window.FullGameLab.scenarios.length + 1; }
 
   function buildCard() {
     var grid = el('fullgame-grid');
     if (!grid) return;
     grid.innerHTML = '';
+    var scenarios = window.FullGameLab.scenarios;
+    scenarios.forEach(function (scenario) { grid.appendChild(scenarioCard(scenario)); });
+    el('nav-fullgame-count').textContent = String(count());
+    el('fullgame-count').textContent = scenarios.length + ' seeded scenarios · 1 custom generator · ' + window.FullGameLab.genres.length + ' genres';
     var art = document.createElement('article');
     art.className = 'card algo-card world-card fullgame-card';
     art.tabIndex = 0;
@@ -263,10 +279,10 @@
         '<button class="btn btn--sm" type="button" data-fullgame-regen>Generate</button>' +
         '<button class="btn btn--primary btn--sm" type="button" data-fullgame-reseed>Generate + seed</button>' +
       '</div>' +
-      '<div class="card__body"><div class="card__text"><h3 class="card__name">Full World</h3><p class="card__id">full-world</p>' +
+      '<div class="card__body"><div class="card__text"><h3 class="card__name">Custom World Generator</h3><p class="card__id">full-world</p>' +
       '<p class="card__tags"><span>raw world</span><span>lore mode</span><span>seeded map</span></p></div></div>';
     cardCanvas = art.querySelector('canvas');
-    art.addEventListener('click', open);
+    art.addEventListener('click', function () { open(); });
     art.addEventListener('keydown', function (ev) {
       if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(); }
     });
@@ -327,7 +343,7 @@
   }
   function refreshMode() {
     if (cardGame && cardCanvas) {
-      renderGameTo(cardCanvas, cardGame, 640, 360);
+      renderGameTo(cardCanvas, cardGame, 640, 360, viewMode);
       updateCardMeta(cardGame);
     }
     if (openState) {
@@ -436,7 +452,12 @@
 
   function updateDrawerMeta() {
     if (!activeGame) return;
-    if (viewMode === 'world') {
+    var size = activeGame.world.width + '×' + activeGame.world.height;
+    if (activeScenario) {
+      el('fg-stats').textContent = size + ' · seed ' + activeGame.seed + ' · ' + activeGame.story.genreLabel;
+      el('fg-name').textContent = activeScenario.name;
+      el('fg-desc').textContent = activeScenario.description;
+    } else if (viewMode === 'world') {
       el('fg-stats').textContent = activeGame.world.width + '×' + activeGame.world.height + ' · seed ' + seed + ' · raw world · ' + ensureParams().noiseA + (ensureParams().noiseMix ? ' + ' + ensureParams().noiseB : '');
       el('fg-name').textContent = 'Raw World';
       el('fg-desc').textContent = 'A seeded multi-biome world map without quest or story overlays.';
@@ -452,7 +473,7 @@
   function updateStory() {
     var host = el('fg-story');
     if (!host || !activeGame) return;
-    if (viewMode === 'world') {
+    if (!activeScenario && viewMode === 'world') {
       host.hidden = true;
       host.innerHTML = '';
       return;
@@ -475,12 +496,16 @@
     }).join('');
     host.innerHTML =
       '<section class="fullgame-story-block"><h3>Main quest</h3><ol>' + main + '</ol></section>' +
-      '<section class="fullgame-story-block"><h3>Side quests</h3>' + sides + '</section>';
+      '<section class="fullgame-story-block"><h3>Side quests</h3>' + sides + '</section>' +
+      (activeScenario ? '<section class="fullgame-story-block"><h3>Points of interest</h3><ul>' +
+        activeGame.world.pois.map(function (poi) {
+          return '<li>' + esc(poi.type) + ' ' + posText(poi) + '</li>';
+        }).join('') + '</ul></section>' : '');
   }
 
   function jsonText() {
     if (!activeGame) return '{}';
-    if (viewMode === 'world') return JSON.stringify(window.WorldLab.serialize(activeGame.world), null, 2);
+    if (!activeScenario && viewMode === 'world') return JSON.stringify(window.WorldLab.serialize(activeGame.world), null, 2);
     return JSON.stringify(window.FullGameLab.serialize(activeGame), null, 2);
   }
   function updateJSON() {
@@ -488,6 +513,10 @@
     if (out) out.textContent = jsonText();
   }
   function snippet() {
+    var call = activeScenario ?
+      'const game = FullGameLab.generateScenario(' + JSON.stringify(activeScenario.id) + ', ' + activeGame.seed + ');\n' :
+      'const params = ' + JSON.stringify(ensureParams(), null, 2) + ';\n' +
+      'const game = FullGameLab.generate(' + seed + ', params);\n';
     return '<script src="web/js/algos/core.js"><\/script>\n' +
       '<script src="web/js/algos/dungeon.js"><\/script>\n' +
       '<script src="web/js/dungeons/dungeons.js"><\/script>\n' +
@@ -496,36 +525,69 @@
       '<script src="web/js/noise/noise.js"><\/script>\n' +
       '<script src="web/js/world/world.js"><\/script>\n' +
       '<script src="web/js/fullgame/fullgame.js"><\/script>\n<script>\n' +
-      'const params = ' + JSON.stringify(ensureParams(), null, 2) + ';\n' +
-      'const game = FullGameLab.generate(' + seed + ', params);\n' +
+      call +
       '// game.story.mainQuest.steps, game.placements, game.world.tiles\n' +
       '<\/script>';
   }
 
-  function open() {
-    if (!drawer) return;
-    openState = true;
-    activeGame = cardGame || generate();
-    if (!activeGame) return;
-    el('fg-seed-input').value = seed;
+  function buildScenarioParams() {
+    var host = el('fg-params');
+    var p = activeGame.params;
+    var scenario = activeScenario;
+    host.innerHTML =
+      '<div class="ctl"><span>Scenario seeds</span><div class="seedrow fullgame-seeds" role="group" aria-label="Scenario seeds">' +
+      [scenario.seed].concat(scenario.variants).map(function (value) {
+        var current = value === activeGame.seed;
+        return '<button type="button" class="btn btn--sm" data-fg-seed="' + value +
+          '" aria-pressed="' + current + '">' +
+          (value === scenario.seed ? 'Canonical ' : 'Variant ') + value + '</button>';
+      }).join('') +
+      '</div></div><p class="mono dim">' + esc(activeGame.story.genreLabel) + ' · ' + p.worldSize + '×' + p.worldSize +
+      ' · ' + p.dungeonMode + ' · ' + p.dungeonCount + ' dungeons · ' + p.villageCount + ' villages</p>';
+    host.querySelectorAll('[data-fg-seed]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var value = Number(button.dataset.fgSeed);
+        if (value === activeGame.seed) return;
+        showGame(window.FullGameLab.generateScenario(scenario.id, value));
+        host.querySelector('[data-fg-seed="' + value + '"]').focus();
+      });
+    });
+  }
+
+  function showGame(game) {
+    activeGame = game;
+    el('fg-seed-input').value = game.seed;
     el('fg-code').textContent = snippet();
-    resetPlay(activeGame);
-    buildParams();
+    resetPlay(game);
+    renderFrame();
+    updateDrawerMeta();
+    if (activeScenario) buildScenarioParams();
+    updateStory();
+    updateJSON();
+  }
+
+  function open(scenario, canonicalGame) {
+    if (!drawer) return;
+    var game = canonicalGame || cardGame || generate();
+    if (!game) return;
+    openState = true;
+    activeScenario = scenario || null;
+    el('fg-id').textContent = scenario ? scenario.id : 'full-world';
+    el('fg-custom-seed').hidden = !!scenario;
+    el('fg-quick-regen').hidden = !!scenario;
+    el('fg-quick-reseed').hidden = !!scenario;
+    if (!scenario) buildParams();
     drawer.classList.add('is-open');
     drawer.setAttribute('aria-hidden', 'false');
     el('fgscrim').hidden = false;
     document.body.classList.add('no-scroll');
-    canvas.width = 800;
-    canvas.height = 450;
-    renderFrame();
-    updateDrawerMeta();
-    updateStory();
-    updateJSON();
+    showGame(game);
   }
   function close() {
     if (!drawer) return;
     stopPlay();
     openState = false;
+    activeScenario = null;
     drawer.classList.remove('is-open');
     drawer.setAttribute('aria-hidden', 'true');
     el('fgscrim').hidden = true;
@@ -539,7 +601,8 @@
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
-    a.download = 'full-world-' + viewMode + '-seed-' + seed + '.json';
+    a.download = (activeScenario ? activeScenario.id : 'full-world-' + viewMode) +
+      '-seed-' + activeGame.seed + '.json';
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -558,6 +621,7 @@
     el('fg-copy-code').addEventListener('click', function () { copyText(el('fg-code').textContent); });
     el('fg-download').addEventListener('click', downloadJSON);
     el('fg-seed-input').addEventListener('change', function (ev) {
+      if (activeScenario) return;
       seed = Math.max(0, Math.round(Number(ev.target.value) || 0));
       ev.target.value = seed;
       generate();
@@ -644,6 +708,6 @@
     setActive: setActive,
     regenerate: regen,
     playState: function () { return play; },
-    count: function () { return 1; }
+    count: count
   };
 })();

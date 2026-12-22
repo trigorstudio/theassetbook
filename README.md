@@ -242,7 +242,7 @@ snippet, plus controls for sprite, colours, curves, motion and emission.
 The **Level design** tab (`#/level-design`, legacy `#/dungeons`) groups seeded square-tile
 maps for game levels. **Donjon 2D** contains six dungeon themes rendered with the voxel
 sprites already present in the library — **Ice Dungeon**, **Lava Dungeon**, **Forest Dungeon**,
-**Desert Dungeon**, **Ancient Crypt** and **Swamp Dungeon**. Every dungeon reuses the
+**Desert Dungeon**, **Ancient Crypt** and **Swamp Dungeon**. Every dungeon theme reuses the
 graph-based dungeon algorithm and always contains exactly one entrance, one boss room and
 one treasure room, each marked with an icon.
 
@@ -260,18 +260,34 @@ const dungeon = DungeonLab.generate('lava-dungeon', 4202, {
 and door coordinates. `web/js/dungeons/dungeons.js` owns dungeon themes, rendering and
 serialization; `web/js/algos/dungeon.js` owns the underlying room/corridor graph.
 
-The **Biomes** category contains five complete 256×256 default maps — **Plains Biome**,
-**Desert Biome**, **Forest Biome**, **Snow Biome** and **Swamp Biome**. Terrain elevation
+The **Biomes** category contains eight complete 256×256 default maps — **Plains Biome**,
+**Desert Biome**, **Forest Biome**, **Snow Biome**, **Swamp Biome**, **Coastal / Islands**,
+**Mountain** and **Volcanic**. The new themes focus on linking harbors across channels,
+finding passes through alpine ridges, and routing paths around lava vents, respectively. Terrain elevation
 and moisture come from Perlin/FBM noise; points of interest define Voronoi zones and are
 connected by cost-based paths. Local POI stamps create groves, ruins, camps, villages,
 stone circles and desert oases. POIs can also be half- or almost fully enclosed by trees
 or rocks and seeded near small ponds; enclosure and water proximity are adjustable. Size,
 POI count, path width and seed are adjustable.
 
+**Seeded Examples** includes **Key & Lock Dungeon** (4817), **Branching & Shortcut Dungeon**
+(4921), and **Multi-Biome River Crossing** (7913). Each drawer lists the fixed layout
+parameters and tile legend and lets you copy or download its JSON. To import a downloaded map,
+resolve its tile IDs against your tileset using the exported legend:
+
+```js
+const map = await (await fetch('./river-bridge-crossing-seed-7913.json')).json();
+const tilemap = Array.from({ length: map.height }, (_, y) =>
+  Array.from({ length: map.width }, (_, x) => map.legend[map.tiles[y * map.width + x]])
+);
+// Dungeon exports are already row-based: use map.legend[map.tiles[y][x]] instead.
+// In the crossing, use map.regionLegend[map.regions[y * map.width + x]] for the biome.
+```
+
 A **2D / 3D** toggle in the Level design bar switches drawer previews between flat tilemaps
 and an orbitable three.js voxel rendering for both dungeons and biomes. The **Composer**
-button (2D mode) opens a paintable 128×128 region canvas: paint Plains, Desert, Forest,
-Snow or Swamp regions with mouse/touch, then press **Generate** to create a seeded
+button (2D mode) opens a paintable 128×128 region canvas: paint biome regions with
+mouse/touch, then press **Generate** to create a seeded
 multi-biome map. Painted cells keep their biome, unpainted cells are filled from the
 nearest painted region, and terrain/POI/paths remain seed-driven.
 
@@ -411,10 +427,20 @@ can also be instanced in three.js, Unity, Godot or Unreal.
 
 ## Full World
 
-The **Full World** tab (`#/full-world`) is a single large procedural world card with two display
-modes. **World** shows the raw multi-biome tilemap; **Lore** overlays a seeded story with a
+The **Full World** tab (`#/full-world`) contains three reproducible scenarios and a custom
+procedural generator. The custom generator has two display modes. **World** shows the raw multi-biome tilemap; **Lore** overlays a seeded story with a
 randomized multi-step main quest, shorter side quests, player start, endgame location and every
 quest-step position. **Generate** keeps the current seed, while **Generate + seed** rolls a new one.
+
+| Scenario | Genre | Canonical seed | Variant seeds |
+| --- | --- | ---: | --- |
+| Frontière d'Aurelia | Fantasy | 42117 | 42131, 42159 |
+| Marais de la crypte | Dark Fantasy | 43109 | 43127, 43151 |
+| Avant-poste orbital | Science Fiction | 44119 | 44137, 44161 |
+
+Open a scenario to see its map, quest steps and POIs, switch between seeds, or export
+the selected version as JSON. In code, use `FullGameLab.generateScenario('aurelia-frontier')`
+for the canonical world, or pass a seed as the second argument for a variant.
 
 The world region mask is painted algorithmically by climate noise, then filled with matching biome
 terrain, POIs, paths, dungeons and villages. Biome presence sliders are percentages and are
@@ -443,7 +469,7 @@ percentages. In `entrances` mode dungeon/village placements are small portal str
 mode compact dungeon layouts and generated villages are stamped directly into the open-world
 tilemap.
 
-Lore mode supports **Fantasy**, **Dark Fantasy**, **Science Fiction** and **Polar / Noir**, each
+Lore mode supports **Fantasy**, **Dark Fantasy** and **Science Fiction**, each
 with its own quest grammar and world colour grade. The main route is gold; side quests use dashed
 coloured lines and lettered markers (`A1`, `B2`…).
 
@@ -457,9 +483,10 @@ game.placements.sides;           // giver + objective positions
 game.world;                      // generated WorldLab map
 ```
 
-**Playtest** switches the preview to a zoomed player-scale camera in either mode: hold WASD/arrow
+**Playtest** is a free-movement exploration preview with a zoomed player-scale camera: hold WASD/arrow
 keys or drag/hold a direction on touch to walk the small character through the much larger tilemap,
-with no terrain collision. Nearby quest markers reveal their objective in Lore mode.
+with no terrain collision. Nearby quest markers reveal their objective in Lore mode, but Playtest
+does not simulate quest completion or track quest progress.
 
 Dependencies for data generation: `web/js/algos/core.js`, `web/js/algos/dungeon.js`,
 `web/js/dungeons/dungeons.js`, `web/js/biomes/biomes.js`, `web/js/noise/noise.js`,

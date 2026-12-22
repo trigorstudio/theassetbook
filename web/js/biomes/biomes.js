@@ -64,8 +64,45 @@
         vegetation: 'oak-leaves', stone: 'prismarine', sand: 'sand', snow: 'snow', mud: 'mud', clay: 'clay', ice: 'ice', bridge: 'oak-planks'
       },
       pois: ['ruin', 'grove', 'camp', 'stones', 'village']
+    },
+    {
+      id: 'coastal-biome', name: 'Coastal / Islands', color: '#65d5d6', seed: 7606,
+      description: 'Link harbors, lighthouses and tidal pools across sandy shores and island channels.',
+      tags: ['coast', 'islands', 'harbors'], river: false,
+      tiles: {
+        grass: 'dry-grass', grassAlt: 'flower-grass', dirt: 'sand', path: 'birch-planks', water: 'water',
+        vegetation: 'oak-leaves', stone: 'prismarine', sand: 'sand', snow: 'snow', mud: 'mud', clay: 'clay', ice: 'ice', bridge: 'oak-planks'
+      },
+      pois: ['harbor', 'lighthouse', 'tidal pool']
+    },
+    {
+      id: 'mountain-biome', name: 'Mountain', color: '#bdc8ff', seed: 7707,
+      description: 'Connect alpine shelters and summits by finding routes between exposed stone ridges and snowfields.',
+      tags: ['alpine', 'ridges', 'snowline'], river: false,
+      tiles: {
+        grass: 'grass-block', grassAlt: 'calcite', dirt: 'gravel', path: 'cobblestone', water: 'water',
+        vegetation: 'oak-leaves', stone: 'deepslate', sand: 'sand', snow: 'snow', mud: 'mud', clay: 'clay', ice: 'ice', bridge: 'spruce-planks'
+      },
+      pois: ['alpine shelter', 'summit', 'mountain pass']
+    },
+    {
+      id: 'volcanic-biome', name: 'Volcanic', color: '#ff865c', seed: 7808,
+      description: 'Plot routes from observation posts to vents and obsidian fields around lava basins.',
+      tags: ['lava', 'ash', 'vents'], river: false,
+      tiles: {
+        grass: 'tuff', grassAlt: 'basalt', dirt: 'ash', path: 'terracotta', water: 'lava',
+        vegetation: 'oak-leaves', stone: 'obsidian', sand: 'sand', snow: 'snow', mud: 'mud', clay: 'clay', ice: 'ice', bridge: 'basalt'
+      },
+      pois: ['observation post', 'vent', 'obsidian field']
     }
   ];
+
+  var EXAMPLE = {
+    id: 'river-bridge-crossing', name: 'Multi-Biome River Crossing', color: '#71c9fb', seed: 7913,
+    description: 'Follow the road from the woodland camp to the desert oasis. One bridge spans the river dividing the two regions.',
+    tags: ['forest / desert', 'river', 'bridge'],
+    params: { width: 112, height: 72, riverWidth: 9, bridgeWidth: 3 }
+  };
 
   function theme(id) {
     for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) return THEMES[i];
@@ -177,6 +214,23 @@
   }
 
   function classify(themeId, e, m, river) {
+    if (themeId === 'coastal-biome') {
+      if (e < 0.48) return 'water';
+      if (e < 0.56) return 'sand';
+      if (e > 0.68) return 'stone';
+      return m > 0.55 ? 'vegetation' : 'grass';
+    }
+    if (themeId === 'mountain-biome') {
+      if (e > 0.62) return 'snow';
+      if (e > 0.47) return 'stone';
+      if (e < 0.30) return 'ice';
+      return m > 0.54 ? 'vegetation' : 'grass';
+    }
+    if (themeId === 'volcanic-biome') {
+      if (e < 0.40) return 'water';
+      if (e > 0.56) return 'stone';
+      return m > 0.50 ? 'dirt' : 'grass';
+    }
     if (themeId === 'desert-biome') {
       if (e > 0.78) return 'stone';
       if (e < 0.28 && m > 0.5) return 'water';
@@ -227,12 +281,12 @@
         if (d > radius) continue;
         var r = hash01(seed + poi.id * 977, x, y);
         var idx = y * size + x;
-        if (poi.type === 'oasis') {
+        if (poi.type === 'oasis' || poi.type === 'tidal pool' || poi.type === 'vent') {
           if (d < 2.4) terrain[idx] = 'water';
           else if (d < radius && r < 0.58) terrain[idx] = 'grass';
         } else if (poi.type === 'grove') {
           if (r < 0.72 - d * 0.055) terrain[idx] = 'vegetation';
-        } else if (poi.type === 'stones') {
+        } else if (poi.type === 'stones' || poi.type === 'summit' || poi.type === 'obsidian field') {
           if (r < 0.68 - d * 0.06) terrain[idx] = 'stone';
         } else if (poi.type === 'ruin') {
           if (d < radius * 0.82) terrain[idx] = r < 0.18 ? 'stone' : 'dirt';
@@ -419,9 +473,54 @@
     return null;
   }
 
+  function generateCrossing(seed) {
+    var p = EXAMPLE.params;
+    var actualSeed = seed == null ? EXAMPLE.seed : seed;
+    var noise = U().noise2(actualSeed);
+    var west = 'forest-biome', east = 'desert-biome';
+    var mid = p.height >> 1;
+    var pois = [
+      { id: 0, x: 17, y: mid, type: 'camp' },
+      { id: 1, x: p.width - 18, y: mid, type: 'oasis' }
+    ];
+    var legend = Object.assign({}, LEGEND, { 19: 'river', 20: 'bridge' });
+    var map = {
+      example: EXAMPLE.id, theme: west, seed: actualSeed, params: Object.assign({}, p),
+      width: p.width, height: p.height, legend: legend,
+      terrain: [], tiles: [], zones: [], regions: [], cellThemes: [],
+      regionLegend: { 0: west, 1: east }, pois: pois, edges: [[0, 1]], bridges: {}, pathCells: 0
+    };
+    for (var y = 0; y < p.height; y++) {
+      var center = (p.width >> 1) + Math.round(noise(0.3, y / 22) * 12);
+      for (var x = 0; x < p.width; x++) {
+        var region = x < center ? 0 : 1;
+        var river = Math.abs(x - center) <= (p.riverWidth >> 1);
+        var road = x >= pois[0].x && x <= pois[1].x && Math.abs(y - mid) <= (p.bridgeWidth >> 1);
+        var material = 0.5 + noise(x / 13, y / 13) * 0.6;
+        var terrain = region === 0
+          ? (material > 0.48 ? 'vegetation' : 'grass')
+          : (material > 0.63 ? 'stone' : 'sand');
+        if (river) terrain = 'water';
+        if (road) {
+          terrain = 'path';
+          map.pathCells++;
+          if (river) map.bridges[key(x, y)] = true;
+        }
+        if (y === mid && (x === pois[0].x || x === pois[1].x)) terrain = 'poi';
+        map.terrain.push(terrain);
+        map.tiles.push(river ? (road ? 20 : 19) : CODE[terrain]);
+        map.regions.push(region);
+        map.zones.push(nearestPoi(pois, x, y));
+        map.cellThemes.push(region === 0 ? west : east);
+      }
+    }
+    return map;
+  }
+
   function generate(themeId, seed, params) {
     var util = U();
     if (!util) throw new Error('ALGO.util is not loaded');
+    if (themeId === EXAMPLE.id) return generateCrossing(seed);
     var t = theme(themeId);
     var p = paramsIn(params);
     var size = p.size;
@@ -721,7 +820,7 @@
     ctx.fillStyle = '#ffffff';
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    if (type === 'village') {
+    if (type === 'village' || type === 'harbor' || type === 'observation post') {
       ctx.beginPath();
       ctx.moveTo(-s * 0.36, -s * 0.02);
       ctx.lineTo(0, -s * 0.34);
@@ -736,7 +835,7 @@
       ctx.moveTo(0, s * 0.04);
       ctx.lineTo(0, s * 0.35);
       ctx.stroke();
-    } else if (type === 'ruin') {
+    } else if (type === 'ruin' || type === 'lighthouse') {
       ctx.beginPath();
       ctx.moveTo(-s * 0.26, s * 0.3);
       ctx.lineTo(-s * 0.26, -s * 0.2);
@@ -745,7 +844,7 @@
       ctx.moveTo(-s * 0.35, -s * 0.22);
       ctx.lineTo(s * 0.32, -s * 0.22);
       ctx.stroke();
-    } else if (type === 'camp') {
+    } else if (type === 'camp' || type === 'alpine shelter') {
       ctx.beginPath();
       ctx.moveTo(-s * 0.36, s * 0.3);
       ctx.lineTo(0, -s * 0.32);
@@ -756,7 +855,7 @@
       ctx.moveTo(0, -s * 0.05);
       ctx.lineTo(0, s * 0.3);
       ctx.stroke();
-    } else if (type === 'oasis') {
+    } else if (type === 'oasis' || type === 'tidal pool' || type === 'vent') {
       ctx.beginPath();
       ctx.moveTo(0, -s * 0.35);
       ctx.bezierCurveTo(s * 0.28, -s * 0.02, s * 0.22, s * 0.28, 0, s * 0.34);
@@ -822,7 +921,10 @@
     ctx.lineWidth = 2;
     ctx.strokeRect(ox - 1, oy - 1, dw + 2, dh + 2);
     ctx.globalAlpha = 1;
-    map.pois.forEach(function (poi) { drawPoi(ctx, poi, ox, oy, scale, t); });
+    map.pois.forEach(function (poi) {
+      var poiTheme = map.example ? theme(map.cellThemes[poi.y * map.width + poi.x]) : t;
+      drawPoi(ctx, poi, ox, oy, scale, poiTheme);
+    });
     ctx.restore();
   }
 
@@ -850,13 +952,15 @@
     if (map.regions) {
       out.regions = Array.from(map.regions);
       out.regionLegend = map.regionLegend;
-      out.paintedRegions = map.paintedRegions;
+      if (map.paintedRegions != null) out.paintedRegions = map.paintedRegions;
     }
+    if (map.example) out.example = map.example;
     return out;
   }
 
   global.BiomeLab = {
     themes: THEMES,
+    examples: [EXAMPLE],
     theme: theme,
     generate: generate,
     compose: compose,

@@ -517,8 +517,8 @@
       if (window.MobsLab) window.MobsLab.setActive(false);
     } else if (fullgame) {
       $('#view-title').textContent = 'Full World';
-      $('#view-sub').textContent = 'A seeded multi-biome world with two display modes — raw World terrain or Lore with main and side quests projected onto the map.';
-      $('#rail-note').textContent = '1 world map · raw / lore · ' + (window.FullGameLab ? FullGameLab.genres.length : 0) + ' scenario genres';
+      $('#view-sub').textContent = 'Explore seeded scenarios with quests and points of interest, or build a custom map in World or Lore mode.';
+      $('#rail-note').textContent = (window.FullGameLab ? FullGameLab.scenarios.length : 0) + ' seeded scenarios · custom generator';
       players.forEach(function (p) { p.pause(); });
       if (window.VoxelLab) window.VoxelLab.setActive(false);
       if (window.PropsLab) window.PropsLab.setActive(false);
