@@ -110,8 +110,14 @@ body.no-scroll { overflow: hidden; }
   background: linear-gradient(180deg, #0c0d12 0%, #0a0b0f 100%);
 }
 
-.brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px; }
-.brand__mark { width: 26px; height: 26px; color: var(--gold); flex: none; }
+.brand-group {
+  --brand-mark: 26px;
+  --brand-gap: 10px;
+  --brand-padding: 6px;
+  display: grid;
+}
+.brand { display: flex; align-items: center; gap: var(--brand-gap); padding: 2px var(--brand-padding); }
+.brand__mark { width: var(--brand-mark); height: var(--brand-mark); color: var(--gold); flex: none; }
 .brand__text { display: flex; flex-direction: column; line-height: 1.15; }
 .brand__text strong { font-size: 15px; font-weight: 600; letter-spacing: 0.16em; }
 .brand__text em {
@@ -121,6 +127,18 @@ body.no-scroll { overflow: hidden; }
   text-transform: none;
   color: var(--dim);
 }
+.brand__github {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  margin-inline-start: calc(var(--brand-padding) + var(--brand-mark) + var(--brand-gap));
+  color: var(--muted);
+  font: 400 10px/1.4 var(--mono);
+}
+.brand__github svg { width: 11px; height: 11px; }
+.brand__github:is(:hover, :focus-visible) { color: var(--gold); }
 
 .rail__label {
   font: 500 9.5px/1 var(--mono);
@@ -1138,7 +1156,7 @@ input[type='color']::-webkit-color-swatch { border: 1px solid rgba(255, 255, 255
     border-bottom: 1px solid var(--line-soft);
     overflow: visible;
   }
-  .brand { flex: none; }
+  .brand-group { flex: none; }
   .brand__text em { display: none; }
   .rail__label, .rail__foot { display: none; }
   .lang--rail { width: auto; min-width: 64px; margin: 0 0 0 auto; flex: none; }
@@ -1274,8 +1292,7 @@ input[type='color']::-webkit-color-swatch { border: 1px solid rgba(255, 255, 255
 }
 
 @media (max-width: 520px) {
-  .brand { gap: 7px; padding: 2px 0; }
-  .brand__mark { width: 22px; height: 22px; }
+  .brand-group { --brand-mark: 22px; --brand-gap: 7px; --brand-padding: 0px; }
   .brand__text strong { font-size: 13px; letter-spacing: 0.11em; }
   .topbar__tools { gap: 8px; }
   .search { flex: 1 1 100%; }
