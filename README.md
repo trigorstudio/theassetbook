@@ -596,12 +596,17 @@ drawer with a plains backdrop, **← / →** navigation (buttons and arrow keys)
 The **Sounds** tab (`#/sounds`) exposes the procedural WebAudio bank as browsable cards:
 12 attack layers matching the 2D effect `sfx` types (`slash`, `impact`, `weapon`, `fire`, `ice`,
 `thunder`, `holy`, `heal`, `dark`, `nature`, `utility`, `ambient`) plus 15 UX/interface cues
-(`ui-click`, `ui-confirm`, `ui-error`, `ui-open`, `ui-equip`, `ui-coin`, `ui-levelup`, …).
+(`ui-click`, `ui-confirm`, `ui-error`, `ui-open`, `ui-equip`, `ui-coin`, `ui-levelup`, …),
+and three stereo environment loops: Rain (12 s), Forest (18 s) and Dungeon (16 s).
 
 `web/js/sfx.js` synthesizes one-shots with oscillators, melodies, filtered noise and generated
-reverb, so there are no audio files to ship. Use `EffectLabSFX.play(type)` in a game,
+reverb, and generates seamless loop buffers in the browser. This library is WebAudio-only;
+it does not distribute WAV or OGG files. Use `EffectLabSFX.play(type)` for one-shots.
+From a user gesture, call `const stop = EffectLabSFX.playAmbience('rain')` to start a loop
+(`'forest'` and `'dungeon'` also work); call `stop()` to fade it out and release the source.
+The gallery previews one loop at a time and stops it when you leave Sounds. Use
 `EffectLabSFX.setVolume(0…1)` for master volume and `EffectLabSFX.setMuted(true)` to mute
-everywhere. The gallery's per-effect SFX toggle remains off by default.
+everywhere. The default master level is 32%. The gallery's per-effect SFX toggle remains off by default.
 
 ## Deploy
 

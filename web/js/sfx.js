@@ -11,13 +11,14 @@
   var verbSend = null;
   var noiseBuf = null;
   var muted = false;
+  var volume = 0.32;
 
   function ensure() {
     if (!AC) return null;
     if (!ctx) {
       ctx = new AC();
       master = ctx.createGain();
-      master.gain.value = 0.32;
+      master.gain.value = muted ? 0 : volume;
       master.connect(ctx.destination);
       // small generated room so tails (holy, thunder, heal) breathe
       verb = ctx.createConvolver();
@@ -313,6 +314,126 @@
     }
   };
 
+  var ambienceDurations = Object.freeze({
+    rain: 12,
+    forest: 18,
+    dungeon: 16
+  });
+  var ambienceBuffers = Object.create(null);
+
+  function ambienceBuffer(type) {
+    if (ambienceBuffers[type]) return ambienceBuffers[type];
+    var rate = 24000;
+    var frames = ambienceDurations[type] * rate;
+    var fade = Math.round(rate * 0.15);
+    var buf = ctx.createBuffer(2, frames, rate);
+    var left = buf.getChannelData(0);
+    var right = buf.getChannelData(1);
+    var rain = type === 'rain', forest = type === 'forest';
+    var low = 0, mid = 0, common = 0, side = 0;
+
+    for (var i = 0; i < frames + fade; i++) {
+      var phase = 2 * Math.PI * i / frames;
+      var noise = Math.random() * 2 - 1;
+      low += (noise - low) * (rain ? 0.05 : forest ? 0.08 : 0.02);
+      mid += (noise - mid) * (rain ? 0.65 : forest ? 0.2 : 0.08);
+      common += (noise - common) * 0.003;
+      side += (Math.random() * 2 - 1 - side) * (rain ? 0.45 : 0.09);
+      var gust = (1 + Math.sin(phase * 3) * 0.55 + Math.sin(phase * 5) * 0.18);
+      var bed = rain ? (mid - low) * 0.4 * gust + (low - common) * 0.24 :
+        forest ? (mid - common) * 0.25 * gust :
+          (low - common) * 0.58 + (mid - low) * 0.07 * gust;
+      var stereo = side * (rain ? 0.11 : 0.045);
+      if (i < frames) {
+        left[i] = bed + stereo;
+        right[i] = bed - stereo;
+      } else {
+        var k = i - frames;
+        var mix = k / fade;
+        left[k] = (bed + stereo) * (1 - mix) + left[k] * mix;
+        right[k] = (bed - stereo) * (1 - mix) + right[k] * mix;
+      }
+    }
+
+    function scatter(start, duration, pan, voice) {
+      var from = Math.round(start * rate);
+      var length = Math.round(duration * rate);
+      for (var j = 0; j < length; j++) {
+        var sample = voice(j / rate, j / length) * Math.min(1, j / (rate * 0.006));
+        var frame = (from + j) % frames;
+        left[frame] += sample * (1 - pan);
+        right[frame] += sample * pan;
+      }
+    }
+
+    if (rain) {
+      for (var drop = 0; drop < 150; drop++) {
+        scatter(Math.random() * ambienceDurations.rain, 0.04, Math.random(), function (t, progress) {
+          return (Math.random() * 2 - 1) * 0.22 * Math.pow(1 - progress, 3);
+        });
+      }
+    } else if (forest) {
+      for (var call = 0; call < 9; call++) {
+        var start = call * 2 + Math.random() * 0.9;
+        var pitch = 1750 + Math.random() * 1300;
+        var pan = 0.12 + Math.random() * 0.76;
+        for (var note = 0; note < 2 + call % 3; note++) {
+          scatter(start + note * 0.15, 0.12, pan, function (t, progress) {
+            var angle = 2 * Math.PI * t * (pitch + 650 * progress - 540 * progress * progress);
+            var envelope = Math.sin(Math.PI * progress);
+            return (Math.sin(angle) + 0.14 * Math.sin(angle * 2)) * envelope * envelope * 0.18;
+          });
+        }
+      }
+    } else {
+      for (var drip = 0; drip < 7; drip++) {
+        var time = drip * 2.2 + Math.random() * 0.9;
+        var freq = 520 + Math.random() * 480;
+        var position = 0.15 + Math.random() * 0.7;
+        for (var echo = 0; echo < 5; echo++) {
+          var strength = 0.27 * Math.pow(0.56, echo);
+          scatter(time + echo * 0.12, 0.24, echo % 2 ? 1 - position : position, function (t, progress) {
+            return (Math.sin(2 * Math.PI * t * (freq + 210 * Math.min(1, progress * 5))) +
+              0.33 * Math.sin(2 * Math.PI * t * freq * 2.8)) * strength * Math.pow(1 - progress, 5);
+          });
+        }
+      }
+    }
+
+    ambienceBuffers[type] = buf;
+    return buf;
+  }
+
+  function playAmbience(type) {
+    if (!Object.prototype.hasOwnProperty.call(ambienceDurations, type) || !ensure()) return;
+    var source = ctx.createBufferSource();
+    source.buffer = ambienceBuffer(type);
+    source.loop = true;
+    var gain = ctx.createGain();
+    var start = ctx.currentTime;
+    var fade = 0.08;
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(1, start + fade);
+    source.connect(gain);
+    gain.connect(master);
+    source.onended = function () {
+      source.disconnect();
+      gain.disconnect();
+    };
+    source.start(start);
+
+    var stopped = false;
+    return function () {
+      if (stopped) return;
+      stopped = true;
+      var now = ctx.currentTime;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(Math.min(1, (now - start) / fade), now);
+      gain.gain.linearRampToValueAtTime(0, now + fade);
+      source.stop(now + fade);
+    };
+  }
+
   function play(type) {
     if (muted) return;
     var fn = bank[type] || bank.impact;
@@ -321,14 +442,20 @@
 
   global.EffectLabSFX = {
     play: play,
+    playAmbience: playAmbience,
+    ambienceDurations: ambienceDurations,
     unlock: function () { ensure(); },
-    setMuted: function (v) { muted = !!v; },
+    setMuted: function (v) {
+      muted = !!v;
+      if (master) master.gain.value = muted ? 0 : volume;
+    },
     isMuted: function () { return muted; },
     setVolume: function (v) {
       ensure();
-      if (master) master.gain.value = Math.max(0, Math.min(1, Number(v)));
+      volume = Math.max(0, Math.min(1, Number(v)));
+      if (master && !muted) master.gain.value = volume;
     },
-    volume: function () { return master ? master.gain.value : 0.32; },
+    volume: function () { return volume; },
     types: Object.keys(bank)
   };
 })(typeof window !== 'undefined' ? window : this);
