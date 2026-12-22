@@ -42,7 +42,7 @@ runs from `file://` as long as the folder layout is preserved.
   icon exports the arrangement as `assetbook-levels.json`.
 - Live canvas previews driven by a single rAF; only visible cards animate.
 - Tabs: **2D effects**, **Transitions**, **Particles**, **Level design**, **Voxels & sprites**, **3D props**,
-  **Algorithms**, **Noise**, **Sounds**, **Full World**, **Gameplay**, **3D procédurale**, **Shaders**, **Icons** and **Mobs** (10 enemies + 10 bosses).
+  **Algorithms**, **Noise**, **Sounds**, **Gameplay**, **Shaders**, **Icons** and **Mobs** (10 enemies + 10 bosses).
 - Detail drawer: speed, two-colour palette, background, loop, hit count, spread, damage text,
   SFX toggle, integration snippet, deep link `#/fx/<id>`. Status effects add a Full / Start / Loop /
   End preview picker.
@@ -59,12 +59,10 @@ individual assets before redistribution; the repository license is not a separat
 | [2D effects](#runtime) | RPG effects and three-phase statuses | [Catalog](assets/effects/2d/CATALOG.md), Canvas 2D JS, JSON metadata | MIT |
 | [Transitions](#screen-transitions) | Scene and interface changes | Canvas 2D JS, integration snippets | MIT |
 | [Particles](#particles) | Burst and continuous emitter presets | Canvas 2D JS, JSON configs | MIT |
-| [Level design](#level-design) | Dungeons, biomes and a level composer | Seeded layouts, JSON exports | MIT |
-| [Full World](#full-world) | Procedural world and region previews | World generator JS, seeded JSON exports | MIT |
+| [Level design](#level-design) | Dungeons, biomes, a level composer, [full worlds](#full-world) and [procedural 3D kits](#procedural-3d) | Seeded layouts, JSON exports, GLB modules | MIT |
 | [Gameplay](#gameplay-prototypes) | Playable game prototypes | Browser demos, JSON configs, WebM/MP4 previews | MIT |
 | [Voxels & sprites](#voxels--sprites) | Block textures, sprite views and block assembly | [Catalog](assets/voxels/CATALOG.md), JSON metadata, PNG exports | MIT |
 | [3D props](#3d-props) | Nature, medieval and town objects | [Catalog](3d/CATALOG.md), GLB downloads, Blender sources in the repository | MIT |
-| [Procedural 3D](#procedural-3d) | Modular dungeon kits and scenes | GLB modules, JSON data | MIT |
 | [Algorithms](#algorithms) | Seeded generation, navigation and sampling | JS source downloads | MIT |
 | [Noise](#noise) | Noise fields, patterns and recipes | JS sampler, JSON configs | MIT |
 | [Sounds](#sounds) | Attack and interface cues | WebAudio JS and cue IDs; no audio files needed | MIT |
@@ -468,7 +466,7 @@ plus a **Download .glb** button (built from the embedded GLB, so it also works o
 
 ## Procedural 3D
 
-The **3D procédurale** tab (`#/proc3d`) contains modular kits designed to be assembled by
+The **Procedural** tab in **Level design** (`#/level-design/procedural`) contains modular kits designed to be assembled by
 generation algorithms. Four themed tilesets are included on the same 2-unit grid —
 **temple**, **castle**, **cave** and **forest** — each with straight walls,
 corners, floor and ornate floor tiles, roof edges/corners/fill plates, doors, pillars,
@@ -514,7 +512,7 @@ can also be instanced in three.js, Unity, Godot or Unreal.
 
 ## Full World
 
-The **Full World** tab (`#/full-world`) contains three reproducible scenarios and a custom
+The **Full World** tab in **Level design** (`#/level-design/full-world`) contains three reproducible scenarios and a custom
 procedural generator. The custom generator has two display modes. **World** shows the raw multi-biome tilemap; **Lore** overlays a seeded story with a
 randomized multi-step main quest, shorter side quests, player start, endgame location and every
 quest-step position. **Generate** keeps the current seed, while **Generate + seed** rolls a new one.

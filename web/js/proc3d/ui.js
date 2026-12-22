@@ -155,12 +155,8 @@
   function updateCounts() {
     var n = themes.length;
     var modules = window.Proc3DLab.tiles().length;
-    var nav = el('nav-proc3d-count');
-    if (nav) nav.textContent = String(n);
     var count = el('proc3d-count');
     if (count) count.textContent = n + ' theme cards · ' + modules + ' modular GLB pieces';
-    var rail = el('rail-note');
-    if (rail && document.body.classList.contains('view-proc3d')) rail.textContent = n + ' themes · ' + modules + ' pieces · GLB';
   }
 
   function renderDrawer() {

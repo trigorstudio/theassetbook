@@ -340,8 +340,6 @@
     addGroup(grid, 'Biomes', 'Full-map Perlin terrain · Voronoi zones · points of interest connected by paths', biomes, '#8dd97a');
     var count = el('dungeons-count');
     if (count) count.textContent = seeded.length + ' seeded examples · ' + dungeons.length + ' dungeon themes · ' + biomes.length + ' biome maps';
-    var rail = el('nav-dungeons-count');
-    if (rail) rail.textContent = String(allEntries().length);
   }
 
   function slider(label, key, min, max, step) {
@@ -641,20 +639,9 @@
     }, 50);
   }
 
-  function updateModeButtons() {
-    document.body.classList.toggle('leveldesign-3d', viewMode === '3d');
-    var wrap = el('ldmode');
-    if (wrap) wrap.querySelectorAll('button').forEach(function (btn) {
-      btn.classList.toggle('is-on', btn.dataset.levelMode === viewMode);
-    });
-    var composerBtn = el('level-composer');
-    if (composerBtn) composerBtn.hidden = viewMode !== '2d';
-  }
-
   function setViewMode(mode) {
     viewMode = mode === '3d' ? '3d' : '2d';
     try { localStorage.setItem('assetbook:leveldesign-mode', viewMode); } catch (e) {}
-    updateModeButtons();
     if (active) draw();
   }
 
@@ -663,11 +650,6 @@
     canvas = el('dg-canvas');
     canvas3d = el('dg-canvas-3d');
     if (!drawer || !canvas) return;
-    updateModeButtons();
-    var modeWrap = el('ldmode');
-    if (modeWrap) modeWrap.querySelectorAll('button').forEach(function (btn) {
-      btn.addEventListener('click', function () { setViewMode(btn.dataset.levelMode); });
-    });
     var composerBtn = el('level-composer');
     if (composerBtn) composerBtn.addEventListener('click', openComposer);
     buildComposerPalette();
@@ -748,9 +730,33 @@
     wire();
   }
 
-  function setActive(on) {
-    if (on) mount();
-    else close();
+  function setActive(on, mode) {
+    var procedural = on && mode === 'procedural';
+    var world = on && mode === 'full-world';
+    var tilemaps = on && !procedural && !world;
+    if (on) {
+      if (tilemaps) {
+        mount();
+        if (mode) setViewMode(mode);
+        mode = viewMode;
+      }
+      document.body.classList.toggle('leveldesign-3d', mode === '3d');
+      el('ldmode').querySelectorAll('button').forEach(function (btn) {
+        var selected = btn.dataset.levelMode === mode;
+        btn.classList.toggle('is-on', selected);
+        btn.setAttribute('aria-pressed', String(selected));
+      });
+      el('level-composer').hidden = mode !== '2d';
+      el('dungeons-grid').hidden = !tilemaps;
+      el('dungeons-count').hidden = !tilemaps;
+      el('fullgame-grid').hidden = !world;
+      el('fullgame-count').hidden = !world;
+      el('proc3d-grid').hidden = !procedural;
+      el('proc3d-count').hidden = !procedural;
+    }
+    if (!tilemaps) close();
+    if (window.FullGameLabUI) window.FullGameLabUI.setActive(world);
+    if (window.Proc3DUI) window.Proc3DUI.setActive(procedural);
   }
 
   window.LevelDesignUI = {
@@ -758,7 +764,10 @@
     setActive: setActive,
     open: open,
     openComposer: openComposer,
-    count: function () { return allEntries().length; }
+    count: function () {
+      return allEntries().length + (window.FullGameLabUI ? FullGameLabUI.count() : 0) +
+        (window.Proc3DUI ? Proc3DUI.count() : 0);
+    }
   };
   window.DungeonsLabUI = window.LevelDesignUI;
 })();
