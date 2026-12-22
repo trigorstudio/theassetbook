@@ -1579,6 +1579,12 @@
 
   /* ----------------------------------------------------------------- boot -- */
   function boot() {
+    fetch('data/version.json', { cache: 'no-cache' })
+      .then(function (response) { return response.ok ? response.json() : null; })
+      .then(function (data) {
+        if (data && /^\d+\.\d+$/.test(data.version)) $('#site-version').textContent = 'v' + data.version;
+      })
+      .catch(function () {});
     $('#nav-count').textContent = String(EFFECTS.length);
     buildLangSelect();
     renderGrid();

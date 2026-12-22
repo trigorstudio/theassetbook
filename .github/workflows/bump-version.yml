@@ -1,0 +1,49 @@
+name: Bump site version
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    if: github.actor != 'github-actions[bot]' && !contains(github.event.head_commit.message, '[skip version]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Bump the site minor version
+        env:
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_SHA: ${{ github.sha }}
+        run: |
+          version_file=web/data/version.json
+          if ! git diff --quiet "$PUSH_BEFORE" "$PUSH_SHA" -- "$version_file"; then
+            echo "This push already updates the site version."
+            exit 0
+          fi
+
+          export GIT_AUTHOR_NAME='github-actions[bot]' GIT_COMMITTER_NAME='github-actions[bot]'
+          export GIT_AUTHOR_EMAIL='41898282+github-actions[bot]@users.noreply.github.com'
+          export GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+          for attempt in 1 2 3 4 5; do
+            git fetch --no-tags origin main
+            git checkout --detach FETCH_HEAD
+            if [ -n "$(git log -1 --format=%H --fixed-strings --grep="Version-For: $PUSH_SHA")" ]; then
+              echo "The site version was already bumped for $PUSH_SHA."
+              exit 0
+            fi
+
+            version=$(node --input-type=module -e "import { bumpVersion } from './tools/bump-version.mjs'; console.log(bumpVersion());")
+            git add -- "$version_file"
+            git commit -m "Bump site version to v$version [skip version]" -m "Version-For: $PUSH_SHA"
+            if git push origin HEAD:refs/heads/main; then
+              exit 0
+            fi
+
+            sleep "$attempt"
+          done
+          exit 1
