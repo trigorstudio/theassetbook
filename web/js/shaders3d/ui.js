@@ -19,6 +19,7 @@ const el = function (id) { return document.getElementById(id); };
 let mounted = false;
 let drawer = null;
 let canvas = null;
+let preview = null;
 let viewer = null;
 let active = null;
 let values = {};
@@ -186,7 +187,7 @@ function paramsUI(type) {
       input.addEventListener('input', () => {
         v[p.key] = input.value;
         out.textContent = input.value;
-        if (playing) draw();
+        draw();
       });
     } else {
       row.innerHTML = '<span><span>' + p.label + '</span> <b>' + v[p.key] + '</b></span>' +
@@ -196,7 +197,7 @@ function paramsUI(type) {
       input.addEventListener('input', () => {
         v[p.key] = Number(input.value);
         out.textContent = input.value;
-        if (playing) draw();
+        draw();
       });
     }
     box.appendChild(row);
@@ -208,6 +209,28 @@ function draw() {
   viewer.render(time);
   const hud = el('s-time');
   if (hud) hud.textContent = time.toFixed(2) + ' s';
+}
+
+function resizeFullscreen() {
+  if (!active || !preview.classList.contains('is-fullscreen')) return;
+  const { width, height } = canvas.getBoundingClientRect();
+  if (!width || !height) return;
+  const scale = Math.min(1, Math.sqrt((1280 * 720) / (width * height)));
+  const w = Math.max(1, Math.floor(width * scale));
+  const h = Math.max(1, Math.floor(height * scale));
+  if (canvas.width === w && canvas.height === h) return;
+  viewer.resize(w, h);
+  draw();
+}
+
+function setFullscreen(fullscreen) {
+  preview.classList.toggle('is-fullscreen', fullscreen);
+  if (fullscreen) {
+    resizeFullscreen();
+  } else {
+    viewer.resize(800, 450);
+    draw();
+  }
 }
 
 function open(type) {
@@ -228,11 +251,10 @@ function open(type) {
   if (dlLink && type.file) dlLink.href = type.file;
   paramsUI(type);
 
-  if (!viewer) viewer = new Viewer(canvas, true);
+  if (!viewer) viewer = new Viewer(canvas, true, () => { if (!playing) draw(); });
   else if (viewer.inst) viewer.inst.dispose();
   const inst = type.create();
   viewer.renderer.toneMapping = inst.flat2d ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
-  if (inst.resize) inst.resize(canvas.width, canvas.height);
   viewer.setInstance(inst, defaults(type));
   viewer.resize(canvas.width, canvas.height);
   viewer.resetOrbit();
@@ -272,12 +294,15 @@ function close() {
   active = null;
   if (timer) { clearInterval(timer); timer = null; }
   if (viewer && viewer.inst) { viewer.inst.dispose(); viewer.inst = null; }
+  if (preview.classList.contains('is-fullscreen')) setFullscreen(false);
 }
 
 function wire() {
   drawer = el('sdrawer');
   canvas = el('s-canvas');
   if (!drawer || !canvas) return;
+  preview = canvas.parentElement;
+  new ResizeObserver(resizeFullscreen).observe(canvas);
 
   el('s-close').addEventListener('click', close);
   const modeBox = el('s-mode');
@@ -323,26 +348,14 @@ function wire() {
 
   const full = el('s-full');
   if (full) full.addEventListener('click', () => {
-    const prev = document.querySelector('#sdrawer .drawer__preview');
-    if (!viewer) return;
-    if (prev.classList.contains('is-fullscreen')) {
-      prev.classList.remove('is-fullscreen');
-      viewer.resize(800, 450);
-    } else {
-      prev.classList.add('is-fullscreen');
-      viewer.resize(1280, 720);
-    }
-    draw();
+    if (active) setFullscreen(!preview.classList.contains('is-fullscreen'));
   });
 
   document.addEventListener('keydown', ev => {
     if (!active) return;
     if (ev.key === 'Escape') {
-      const prev = document.querySelector('#sdrawer .drawer__preview');
-      if (prev && prev.classList.contains('is-fullscreen')) {
-        prev.classList.remove('is-fullscreen');
-        if (viewer) viewer.resize(800, 450);
-        draw();
+      if (preview.classList.contains('is-fullscreen')) {
+        setFullscreen(false);
         return;
       }
       close();
