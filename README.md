@@ -12,8 +12,8 @@ previews, retune the two colours, inspect the impact timeline, then drop the fil
 
 ## Why
 
-- **76 effects, 12 categories** — sword slashes, impacts, weapons, fire, ice, lightning, holy,
-  dark, nature, chaos, status auras (debuffs and buffs) and legendary weapons.
+- **81 effects, 12 categories** — sword slashes, impacts, weapons, fire, ice, lightning, holy,
+  dark, nature, chaos, status auras (debuffs and buffs), legendary weapons and utility feedback.
 - **Agent-readable** — a JSON manifest and an effect contract an LLM can follow without opening
   a canvas.
 - **Playable parameters** — two hex colours per effect, hit count, random spread *and* starting
@@ -34,8 +34,8 @@ runs from `file://` as long as the folder layout is preserved.
 
 ## Gallery
 
-- English by default; the interface switches between EN, FR, 中文, 日本語 and ES. Effect names,
-  ids and tags stay English.
+- English by default; the interface switches between EN, FR, 中文, 日本語 and ES. Effect descriptions
+  are available in English and French; names, IDs and tags stay English.
 - Search, favourites (kept for the browser session).
 - Progression slider (OFF by default): shuffles skills into LV tiers of N−2…N skills (LV 4 gives
   2–4 per tier). Drag cards to reorder or move them between tiers; the dice rerolls and the download
@@ -530,7 +530,7 @@ and `ui.js` (cards use one offscreen renderer; the drawer owns a single WebGL co
 
 ## Icons
 
-**91 painted icons** (512×512 PNG): 26 base skill icons, 15 basic item icons plus the 50 effect-specific icons with soft gradient backgrounds, grouped as
+**96 icons** (512×512 PNG): 26 base skill icons, 15 basic item icons and 55 effect-specific icons, grouped as
 **Attack**, **Elemental** (fire, ice, lightning, holy, nature and dark spells), **Support** and **Items**: sword slash, sword strike, hammer slam, axe cleave, bow shot, dagger throw, spear thrust, arcane
 staff, tornado, fireball, ice shard, lightning, holy light, poison, earth spike, shadow bolt, meteor,
 frost nova, chain lightning, divine smite, entangling roots, life drain, heal, shield, regeneration,
@@ -558,8 +558,9 @@ tab groups cards by category; clicking one opens a drawer with a large preview p
 
 Every 2D effect card also shows an icon thumbnail to the left of its name, id and tags, and
 **no two effects share an icon**. The 26 skill icons are used by the effects with the same id;
-the other 50 effects have their own generated icon in `assets/icons/effects/<id>.png`
-(`python tools/gen_effect_icons.py`, ~$0.01 per icon). `tools/build.mjs` fails if an icon path
+the other 55 effects have their own icon in `assets/icons/effects/<id>.png`. These include 50
+painted icons (`python tools/gen_effect_icons.py`, ~$0.01 per icon) and five locally drawn Utility
+icons. `tools/build.mjs` fails if an icon path
 would be reused by two effects.
 
 ## Mobs

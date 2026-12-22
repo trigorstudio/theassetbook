@@ -1,0 +1,20 @@
+{
+  "id": "loot-pickup",
+  "name": "Loot Pickup",
+  "category": "utility",
+  "tags": [
+    "loot",
+    "pickup",
+    "reward"
+  ],
+  "description": "A faceted gem pops up from the ground, then bursts into golden sparks as it is collected.",
+  "description_fr": "Une gemme taillée bondit du sol, puis éclate en étincelles dorées au ramassage.",
+  "duration": 0.9,
+  "blend": "lighter",
+  "order": 1,
+  "colors": {
+    "primary": "#ffbc43",
+    "secondary": "#fff1aa"
+  },
+  "sfx": "utility"
+}

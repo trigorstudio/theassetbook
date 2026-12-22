@@ -376,7 +376,7 @@ if (fs.existsSync(ICONS_JSON)) {
     combat: 'attack', weapons: 'attack', legendary: 'attack',
     fire: 'elemental', ice: 'elemental', lightning: 'elemental', holy: 'elemental',
     dark: 'elemental', nature: 'elemental', chaos: 'elemental',
-    status: 'support'
+    status: 'support', utility: 'support'
   };
   for (const e of effects) {
     if (!e.icon || !e.icon.startsWith('assets/icons/effects/')) continue;
@@ -514,6 +514,10 @@ if (fs.existsSync(path.join(ROOT, '3d', 'procedural'))) {
 for (const file of ['README.md', 'llms.txt', 'LICENSE']) {
   const src = path.join(ROOT, file);
   if (fs.existsSync(src)) fs.copyFileSync(src, path.join(PUBLIC, file));
+}
+fs.mkdirSync(path.join(PUBLIC, 'docs'), { recursive: true });
+for (const file of ['preview.png', 'icons.png', 'mobs-facing.png']) {
+  fs.copyFileSync(path.join(ROOT, 'docs', file), path.join(PUBLIC, 'docs', file));
 }
 let bundleFiles = 0;
 const countFiles = (dir) => {

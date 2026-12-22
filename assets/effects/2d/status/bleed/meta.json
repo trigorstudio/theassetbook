@@ -4,6 +4,7 @@
   "category": "status",
   "tags": ["status", "bleed", "dot", "wound"],
   "description": "A wound drips: droplets fall and pool, keep bleeding in a loop, then stop. Start / loop / end states.",
+  "description_fr": "Une blessure saigne : les gouttes tombent et forment une flaque, puis le saignement se poursuit en boucle avant de s'arrêter. Début, boucle et fin.",
   "duration": 2.9,
   "blend": "lighter",
   "order": 5,

@@ -4,6 +4,7 @@
   "category": "status",
   "tags": ["status", "buff", "focus", "concentration"],
   "description": "Calm rings and orbiting runes lock the mind in place. Appears, circles steadily, then dissolves. Start / loop / end states.",
+  "description_fr": "Des anneaux paisibles et des runes en orbite fixent l'attention. L'effet apparaît, tourne à un rythme régulier, puis se dissipe. Début, boucle et fin.",
   "duration": 3.25,
   "blend": "lighter",
   "order": 12,

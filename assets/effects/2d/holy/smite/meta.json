@@ -9,6 +9,7 @@
     "spell"
   ],
   "description": "A lance of golden light strikes the target from above: flash, shock ring and a cross-shaped flare. The basic holy attack.",
+  "description_fr": "Une lance de lumière dorée frappe la cible d'en haut : flash, onde de choc et éclat en forme de croix. L'attaque sacrée de base.",
   "duration": 0.9,
   "blend": "lighter",
   "order": 3,

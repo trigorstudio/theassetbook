@@ -4,6 +4,7 @@
   "category": "legendary",
   "tags": ["legendary", "glaive", "ice", "sweep"],
   "description": "A frozen glaive sweeps wide and leaves a row of ice spikes along the path before shattering at the tip.",
+  "description_fr": "Une vouge givrée balaie un large arc, laissant une rangée de pics de glace dans son sillage avant que la glace n'éclate à la pointe.",
   "duration": 0.85,
   "blend": "lighter",
   "order": 4,

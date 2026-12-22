@@ -9,6 +9,7 @@
     "phoenix"
   ],
   "description": "A fire heal: warm embers spiral upward around the target, soft flame feathers and a golden pulse. Mending by controlled flame.",
+  "description_fr": "Un soin de feu : des braises chaudes montent en spirale autour de la cible, accompagnées de plumes de flamme et d'une pulsation dorée. Le feu maîtrisé devient guérisseur.",
   "duration": 1.25,
   "blend": "lighter",
   "order": 6,

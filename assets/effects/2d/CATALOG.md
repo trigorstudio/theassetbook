@@ -1,6 +1,6 @@
 # Catalogue — Effets 2D
 
-> Généré par `tools/build.mjs` le 2026-12-14 · 76 effets · 12 catégories · 99.56 s cumulées.
+> Généré par `tools/build.mjs` le 2026-12-22 · 81 effets · 12 catégories · 105.06 s cumulées.
 
 Chaque effet vit dans son dossier : `meta.json` décrit la carte du catalogue, `<slug>.js` contient l'implémentation Canvas 2D (stage logique 320×180, temps normalisé 0→1).
 
@@ -95,7 +95,7 @@ Ombres, malédictions, drain de vie
 | **Shadow Bolt** — Shadow bolt streaks towards the target, undulating, with a trail of purple wisps and a dark impact flash. The basic dark projectile. | `shadow-bolt` | 0.78s | `#8a4bff` `#e0c8ff` | 0.55 | dark | `assets/effects/2d/dark/shadow-bolt/shadow-bolt.js` |
 | **Curse Mark** — Runic circle draws on the ground, pulses, then projects shadow spikes. Perfect for a placed curse or an AOE debuff. | `curse-mark` | 1.2s | `#a04bff` `#ffb0d0` | 0.55 | dark | `assets/effects/2d/dark/curse-mark/curse-mark.js` |
 | **Drain Life** — Life drain: wisps of life are ripped from the target and flow to the caster, with a pulsing red aura and two jolts. The spell that heals by hurting. | `drain-life` | 1.25s | `#c0306a` `#ff9ac0` | 0.35 · 0.65 | dark | `assets/effects/2d/dark/drain-life/drain-life.js` |
-| **Void Collapse** — Le vide aspire tout : particules qui convergent vers un noyau noir, puis implosion et onde violette. Un sort ultime qui prend son temps avant de claquer. | `void-collapse` | 1.15s | `#7a3cff` `#e8d8ff` | 0.78 | dark | `assets/effects/2d/dark/void-collapse/void-collapse.js` |
+| **Void Collapse** — The void pulls everything in: particles converge on a dark core before an implosion sends out a violet shockwave. A slow-building ultimate spell. | `void-collapse` | 1.15s | `#7a3cff` `#e8d8ff` | 0.78 | dark | `assets/effects/2d/dark/void-collapse/void-collapse.js` |
 | **Life Drain** — A shadowy link connects target to caster: life orbs flow up the beam. | `life-drain` | 1.4s | `#c46ad8` `#ff7a8a` | 0.3 | dark | `assets/effects/2d/dark/life-drain/life-drain.js` |
 
 ## Nature (9)
@@ -157,11 +157,17 @@ Armes de héros — katana, marteau d'orage, épée de feu, faux du vide
 | **Void Scythe** — A scythe of pure void sweeps a wide crescent, tearing a rift that pulls soul wisps inward. | `void-scythe` | 0.9s | `#b06bff` `#ffd6f0` | 0.36 | dark | `assets/effects/2d/legendary/void-scythe/void-scythe.js` |
 | **Dragon Spear** — A dragon-headed spear pierces forward, its energy coiling around the shaft before bursting at the tip. | `dragon-spear` | 0.8s | `#ffb35c` `#ffe066` | 0.34 | weapon | `assets/effects/2d/legendary/dragon-spear/dragon-spear.js` |
 
-## Utilitaire (0)
+## Utilitaire (5)
 
-Niveau supérieur, étourdissement, téléportation
+Ramassage, sauvegarde, validation de quête, interaction indisponible, apparition et disparition
 
-_À venir._
+| Effet | id | Durée | Couleurs | Impacts (0→1) | Son | Fichier |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Loot Pickup** — A faceted gem pops up from the ground, then bursts into golden sparks as it is collected. | `loot-pickup` | 0.9s | `#ffbc43` `#fff1aa` | — | utility | `assets/effects/2d/utility/loot-pickup/loot-pickup.js` |
+| **Save Point** — A cyan beacon lights up over a ground seal, sending soft rings upward to confirm a save. | `save-point` | 1.35s | `#55cbff` `#d3faff` | — | utility | `assets/effects/2d/utility/save-point/save-point.js` |
+| **Quest Complete** — A green check mark draws itself inside a bright badge, followed by a small fan of celebratory sparks. | `quest-complete` | 1.15s | `#5ee48b` `#d9ffe1` | — | utility | `assets/effects/2d/utility/quest-complete/quest-complete.js` |
+| **Interaction Unavailable** — A red prohibition sign gives a quick side-to-side shake and fades, signaling that an action is unavailable. | `interaction-unavailable` | 0.65s | `#ff625c` `#ffd2bb` | — | utility | `assets/effects/2d/utility/interaction-unavailable/interaction-unavailable.js` |
+| **Spawn & Despawn** — Particles gather into a lit silhouette and scatter again, showing an entity appearing and disappearing. | `spawn-despawn` | 1.45s | `#ac83ff` `#f3dcff` | — | utility | `assets/effects/2d/utility/spawn-despawn/spawn-despawn.js` |
 
 ## Paramètres runtime
 

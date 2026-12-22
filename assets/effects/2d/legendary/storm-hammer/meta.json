@@ -4,6 +4,7 @@
   "category": "legendary",
   "tags": ["legendary", "hammer", "lightning", "slam"],
   "description": "A rune hammer falls wreathed in lightning and detonates on impact, bolts crawling outward from the crater.",
+  "description_fr": "Un marteau runique s'abat, enveloppé d'éclairs, et explose à l'impact. Des arcs électriques se propagent depuis le cratère.",
   "duration": 0.95,
   "blend": "lighter",
   "order": 2,

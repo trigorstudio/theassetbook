@@ -1,0 +1,21 @@
+{
+  "id": "spawn-despawn",
+  "name": "Spawn & Despawn",
+  "category": "utility",
+  "tags": [
+    "spawn",
+    "despawn",
+    "summon",
+    "vanish"
+  ],
+  "description": "Particles gather into a lit silhouette and scatter again, showing an entity appearing and disappearing.",
+  "description_fr": "Des particules s'assemblent en une silhouette lumineuse, puis se dispersent : une entité apparaît avant de disparaître.",
+  "duration": 1.45,
+  "blend": "lighter",
+  "order": 5,
+  "colors": {
+    "primary": "#ac83ff",
+    "secondary": "#f3dcff"
+  },
+  "sfx": "utility"
+}

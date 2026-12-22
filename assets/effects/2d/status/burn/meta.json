@@ -9,6 +9,7 @@
     "dots"
   ],
   "description": "Flames float in mid-air around an invisible body: no character drawn, just fire clinging to the silhouette. Start / loop / end states.",
+  "description_fr": "Des flammes flottent autour d'un corps invisible : aucun personnage n'est dessiné, seul le feu épouse la silhouette. Début, boucle et fin.",
   "duration": 2.5,
   "blend": "lighter",
   "order": 3,

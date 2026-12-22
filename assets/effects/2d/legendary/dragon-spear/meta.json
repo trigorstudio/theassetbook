@@ -4,6 +4,7 @@
   "category": "legendary",
   "tags": ["legendary", "spear", "dragon", "thrust"],
   "description": "A dragon-headed spear pierces forward, its energy coiling around the shaft before bursting at the tip.",
+  "description_fr": "Une lance à tête de dragon frappe droit devant. Son énergie s'enroule autour de la hampe avant d'éclater à la pointe.",
   "duration": 0.8,
   "blend": "lighter",
   "order": 6,

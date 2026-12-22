@@ -9,6 +9,7 @@
     "slash"
   ],
   "description": "A burning greatsword cleaves diagonally: the blade leaves a trail of fire and the tip erupts.",
+  "description_fr": "Une épée à deux mains enflammée fend l'air en diagonale : la lame laisse une traînée de feu et la pointe jaillit dans une gerbe de flammes.",
   "duration": 0.7,
   "blend": "lighter",
   "order": 3,

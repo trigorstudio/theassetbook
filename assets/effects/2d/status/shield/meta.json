@@ -4,6 +4,7 @@
   "category": "status",
   "tags": ["status", "buff", "shield", "protection"],
   "description": "A hexagonal barrier snaps up around the target and shimmers while it holds, then cracks and falls. Start / loop / end states.",
+  "description_fr": "Une barrière hexagonale se déploie d'un coup autour de la cible et scintille tant qu'elle tient, puis se fissure et s'effondre. Début, boucle et fin.",
   "duration": 3.6,
   "blend": "lighter",
   "order": 9,

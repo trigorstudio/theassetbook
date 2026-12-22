@@ -9,6 +9,7 @@
     "ultimate"
   ],
   "description": "A pillar of judgment slams down on a rune circle, pulsing twice. Big holy damage with a ground seal and rising light.",
+  "description_fr": "Un pilier de jugement s'abat sur un cercle de runes et pulse deux fois. De lourds dégâts sacrés, un sceau au sol et une lumière qui s'élève.",
   "duration": 1.2,
   "blend": "lighter",
   "order": 5,

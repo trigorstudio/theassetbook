@@ -4,6 +4,7 @@
   "category": "status",
   "tags": ["status", "buff", "fairy", "heal"],
   "description": "A tiny fairy circles the target trailing sparkles. Appears, keeps orbiting, then flutters away. Start / loop / end states.",
+  "description_fr": "Une petite fée tourne autour de la cible en semant des étincelles. Elle apparaît, poursuit sa ronde, puis s'envole. Début, boucle et fin.",
   "duration": 3.4,
   "blend": "lighter",
   "order": 7,
