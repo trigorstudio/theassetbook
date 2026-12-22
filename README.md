@@ -49,6 +49,89 @@ runs from `file://` as long as the folder layout is preserved.
 - `web/qa.html?cat=combat&t=0.2,0.45,0.7` renders a contact sheet of every effect at three
   frames — useful when tuning a batch.
 
+## Section Index
+
+The License column refers to the repository’s [MIT license](LICENSE). Check the provenance of
+individual assets before redistribution; the repository license is not a separate rights clearance.
+
+| Section | Content | Formats/Downloads | License |
+| --- | --- | --- | --- |
+| [2D effects](#runtime) | RPG effects and three-phase statuses | [Catalog](assets/effects/2d/CATALOG.md), Canvas 2D JS, JSON metadata | MIT |
+| [Transitions](#screen-transitions) | Scene and interface changes | Canvas 2D JS, integration snippets | MIT |
+| [Particles](#particles) | Burst and continuous emitter presets | Canvas 2D JS, JSON configs | MIT |
+| [Level design](#level-design) | Dungeons, biomes and a level composer | Seeded layouts, JSON exports | MIT |
+| [Full World](#full-world) | Procedural world and region previews | World generator JS, seeded JSON exports | MIT |
+| [Gameplay](#gameplay-prototypes) | Playable game prototypes | Browser demos, JSON configs, WebM/MP4 previews | MIT |
+| [Voxels & sprites](#voxels--sprites) | Block textures, sprite views and block assembly | [Catalog](assets/voxels/CATALOG.md), JSON metadata, PNG exports | MIT |
+| [3D props](#3d-props) | Nature, medieval and town objects | [Catalog](3d/CATALOG.md), GLB downloads, Blender sources in the repository | MIT |
+| [Procedural 3D](#procedural-3d) | Modular dungeon kits and scenes | GLB modules, JSON data | MIT |
+| [Algorithms](#algorithms) | Seeded generation, navigation and sampling | JS source downloads | MIT |
+| [Noise](#noise) | Noise fields, patterns and recipes | JS sampler, JSON configs | MIT |
+| [Sounds](#sounds) | Attack and interface cues | WebAudio JS and cue IDs; no audio files needed | MIT |
+| [Shaders](#shaders) | WebGL materials and 2D sprite treatments | JS/GLSL source downloads; vendored Three.js is also MIT | MIT |
+| [Icons](#icons) | Skill and item art | PNG downloads, JSON metadata | MIT |
+| [Mobs](#mobs) | Enemy and boss illustrations | PNG downloads, JSON metadata | MIT |
+
+For machine-readable entry points, see [llms.txt](llms.txt).
+
+## Minimal Assembly Example
+
+Save this as `arena.html` at the repository root and open `/arena.html` through `npm start`.
+It draws a tile map with a cave troll and a skill icon. Click **Slash** to play the effect and its
+matching sound. The click also unlocks browser audio.
+
+```html
+<canvas id="arena" width="320" height="180"></canvas>
+<button id="slash" disabled>Slash</button>
+<script src="web/js/core.js"></script>
+<script src="web/js/sfx.js"></script>
+<script src="assets/effects/2d/combat/slash-arc/slash-arc.js"></script>
+<script type="module">
+  const canvas = document.querySelector('#arena');
+  const ctx = canvas.getContext('2d');
+  const button = document.querySelector('#slash');
+  async function load(path) {
+    const image = new Image();
+    image.src = path;
+    await image.decode();
+    return image;
+  }
+  const [troll, icon] = await Promise.all([
+    load('assets/mobs/transparent/cave-troll.png'),
+    load('assets/icons/sword-slash.png')
+  ]);
+  const duration = 0.45;
+  const effect = EffectLab.player(canvas, { id: 'slash-arc', duration }).instance;
+  const map = ['########', '#......#', '#..##..#', '#......#', '########'];
+  function scene() {
+    map.forEach((row, y) => [...row].forEach((tile, x) => {
+      ctx.fillStyle = tile === '#' ? '#343b4e' : '#222b31';
+      ctx.fillRect(x * 40, y * 36, 40, 36);
+    }));
+    ctx.drawImage(troll, 119, 52, 82, 76);
+    ctx.drawImage(icon, 8, 8, 28, 28);
+  }
+  scene();
+  button.disabled = false;
+  button.onclick = () => {
+    button.disabled = true;
+    EffectLabSFX.play('slash');
+    const start = performance.now();
+    function frame(now) {
+      const t = Math.min(1, (now - start) / (duration * 1000));
+      scene();
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      effect.draw(ctx, t);
+      ctx.restore();
+      if (t < 1) requestAnimationFrame(frame);
+      else button.disabled = false;
+    }
+    requestAnimationFrame(frame);
+  };
+</script>
+```
+
 ## Gameplay prototypes
 
 The **Gameplay** tab turns the library into a playable design laboratory: nine prototypes cover platformer physics with ground/air dash, arcade racing with drift and a follow camera, a Three.js 3D racer with chase cam, two-hero turn-based RPG combat with target selection, projectile-based raycast FPS rendering, a Three.js 3D first-person shooter, twin-stick arena survival, a Vampire-Survivors-style auto-shooter with stacking level-up power-ups and grid puzzle rules. Cards loop video previews; opening one boots the live prototype with keyboard, mouse and touch controls, restart/pause, fullscreen, a copyable integration snippet and agent-readable JSON metadata.
@@ -184,14 +267,17 @@ functions of a 0→1 progress.
 
 ## Screen transitions
 
-The **Transitions** tab ships 22 full-screen Canvas 2D wipes: four directional black swooshes
+The **Transitions** tab ships 27 Canvas 2D transitions: four directional black swooshes
 (left→right, right→left, top→bottom, bottom→top), ten pixelated patterns (dissolve,
 checkerboard, diamond, spiral, blinds, iris, stripes, diagonal, curtains and cascade), four
 shape mosaics (circle, diamond, square and triangle cells) and four creative scene effects
-(blur, pixelate, spinning pinwheel and glitch slices).
+(blur, pixelate, spinning pinwheel and glitch slices), plus Fade Black, Fade White, Crossfade,
+Slide Push and UI Crossfade.
 
-Every renderer is a pure function of normalized time `t` (`0→1`); the outgoing screen is fully
-covered at `t = 0.5`, which is the frame where the game should swap scenes.
+Renderers take normalized time `t` (`0→1`). For wipes and fades through a solid color, swap
+scenes at the covered midpoint. Crossfade, Slide Push and UI Crossfade instead take
+`opts.from(ctx, width, height)` and `opts.to(ctx, width, height)` callbacks that draw the two
+scenes. Pass `reducedMotion: true` to UI Crossfade to show the destination immediately.
 
 ```js
 const type = TransitionLab.byId('swoosh-left-right');
@@ -209,10 +295,11 @@ function drawTransition(ctx, startedAt, now) {
 ## Particles
 
 The **Particles** tab (`#/particles`) exposes one reusable Canvas 2D particle engine with
-**18 presets** grouped as Weather & atmosphere, Magic & support, Combat bursts and Nature &
+**24 presets** grouped as Weather & atmosphere, Magic & support, Combat bursts and Nature &
 ambient: explosion, magic explosion, rain, snow, fog, tornado, fire fountain, smoke plume,
 healing wisps, arcane vortex, ember burst, ice shard burst, poison bubbles, leaf swirl,
-spark nova, confetti burst, dust motes and fireflies.
+spark nova, confetti burst, dust motes, fireflies, Water Splash, Underwater Bubbles,
+Projectile Trail, Footstep Dust, Stone & Wood Debris and Pollen Drift.
 
 The engine is data-first JSON: every preset can be copied from the drawer, edited live and
 reused by a game or an AI agent. It includes twelve procedural sprites (soft blurry round,
@@ -494,9 +581,10 @@ Dependencies for data generation: `web/js/algos/core.js`, `web/js/algos/dungeon.
 
 ## Noise
 
-The **Noise** tab (`#/noise`) exposes 12 seeded noise fields used in game development:
-Perlin, Simplex, value noise, fractal Brownian motion, billow, ridged multifractal,
-Worley F1, Voronoi cells, Voronoi F2−F1 cracks, domain-warped fBm, curl noise and white noise.
+The **Noise** tab (`#/noise`) has three tiers: **12 fundamental noises**, **7 patterns**,
+and **8 Noise × Noise recipes**. The fundamentals include Perlin, Simplex, value noise,
+fractal Brownian motion, billow, ridged multifractal, Worley F1, Voronoi cells,
+Voronoi F2−F1 cracks, domain-warped fBm, curl noise and white noise.
 Cards render deterministic previews; the drawer edits scale, octaves, gain, lacunarity,
 contrast, posterization, palette, inversion and seed, then copies/downloads a serializable
 JSON config.
@@ -513,8 +601,7 @@ NoiseLab.render(ctx, width, height, NoiseLab.byId('fbm-noise'), config.params, c
 
 ## Algorithms
 
-Five generative building blocks useful in any game, each previewed with the same voxel block
-textures as the rest of the library:
+Ten building blocks for game generation and navigation, each with a live, seeded preview:
 
 | Algorithm | Technique | Reference |
 | --- | --- | --- |
@@ -524,16 +611,21 @@ textures as the rest of the library:
 | **Dungeon** | graph of rooms + L-shaped corridors + doors, room types | [Edgar](https://github.com/OndrejNepozitek/Edgar-DotNet) |
 | **WFC 2D (overlap)** | learns 3×3 patterns from a sample bitmap, then grows a larger result — input shown next to the output | [mxgmn/WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse) |
 | **WFC Terrain 3D** | same terrain collapse, extruded into voxel columns | [marian42/wavefunctioncollapse](https://github.com/marian42/wavefunctioncollapse) |
+| **A* / Dijkstra** | weighted grid search over four terrains, with expansion heat and a highlighted route | — |
+| **Poisson Disk** | Bridson's blue-noise sampling for prop placement, with exclusion rings and nearest-neighbor links | [Fast Poisson Disk Sampling](https://www.cs.ubc.ca/~rbridson/docs/bridson-siggraph07-poissondisk.pdf) |
+| **BSP Dungeon** | binary space partitioning, rooms and connecting corridors, with optional split lines | — |
+| **Cellular Caves** | cellular automata smoothing and flood fill to count and highlight connected caverns | — |
 
 Every card opens a drawer with live parameters (scale, octaves, density, room count…) plus a
 seed, a reroll button, fullscreen, and **Open .js / Download** links to the algorithm source
 file, just like the 2D effects drawer. Sliders regenerate immediately; the seed drives every
 layout so a result is reproducible.
 
-Files: `web/js/algos/core.js` (noise, texture access, isometric helpers) and one file per
-algorithm (`perlin2d.js`, `perlin3d.js`, `maze.js`, `dungeon.js`, `wfc.js`); `ui.js` builds
-the cards and the drawer. Algorithms read the voxel textures through
-`window.VoxelLab.face(id, side)`, so they render the same blocks as the Voxels & sprites tab.
+In `web/js/algos/`, `core.js` provides noise, texture access, and isometric helpers;
+`wfc-core.js` is shared by `wfc2d.js` and `wfc3d.js`. The other demos are in
+`perlin2d.js`, `perlin3d.js`, `maze.js`, `dungeon.js`, `pathfinding.js`, `poisson.js`,
+`bsp.js`, and `cellular.js`. `ui.js` builds the cards and drawer. Demos that use block
+textures read them through `window.VoxelLab.face(id, side)`.
 
 ## Shaders
 
@@ -551,6 +643,10 @@ fullscreen and **Open .js / Download** links.
 | **PBR** | GGX + Smith + Schlick fresnel, metallic albedo, fake env reflection, tone mapping |
 | **Lava** | displaced noise sphere with emissive cracked veins |
 | **Hologram** | additive fresnel sphere, latitude bands, scanlines, wireframe overlay |
+
+The **2D** mode offers 12 WebGL sprite demos, including three-tone Palette Swap,
+animated Heat Distortion, a radial Vignette and Sprite Normal Light derived from sprite
+brightness and alpha. These use the same live-controls drawer as the 3D previews.
 
 Files: `web/js/shaders3d/` — `core3d.js` (viewer, orbit, GLSL noise) plus one module per shader
 and `ui.js` (cards use one offscreen renderer; the drawer owns a single WebGL context).

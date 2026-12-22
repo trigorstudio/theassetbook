@@ -17,6 +17,7 @@
   .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
   .head b { font-size: 13px; font-weight: 600; }
   .head code { font: 10px 'JetBrains Mono', monospace; color: #6b7182; }
+  .empty { display: inline-block; margin: 0; padding: 5px 8px; border: 1px solid #242833; border-radius: 4px; color: #8b909e; font: 11px 'JetBrains Mono', monospace; }
   .bad { color: #ff6f5e !important; }
 </style>
 </head>
@@ -31,6 +32,7 @@
   var q = new URLSearchParams(location.search);
   var filter = q.get('cat') || '';
   var times = (q.get('t') || '0.2,0.45,0.7').split(',').map(Number);
+  var phases = ['start', 'loop', 'end'];
   var effects = window.EFFECT_MANIFEST.effects.filter(function (e) { return !filter || e.category === filter; });
   var cats = window.EFFECT_MANIFEST.categories;
   document.getElementById('sub').textContent = effects.length + ' effets · frames ' + times.join(' / ');
@@ -44,14 +46,24 @@
   });
   if (!effects.length) render();
 
+  function hasPhases(instance) {
+    return phases.some(function (phase) { return typeof instance[phase] === 'function'; });
+  }
+
   function render() {
     var sheet = document.getElementById('sheet');
     var all = [];
     cats.forEach(function (cat) {
       var list = effects.filter(function (e) { return e.category === cat.key; });
-      if (!list.length) return;
+      if (filter && !list.length) return;
       var section = document.createElement('section');
       section.innerHTML = '<h2 style="color:' + cat.color + '">' + cat.label + ' — ' + list.length + '</h2>';
+      if (!list.length) {
+        var note = document.createElement('p');
+        note.className = 'empty';
+        note.textContent = 'Catégorie vide · 0 effet';
+        section.appendChild(note);
+      }
       list.forEach(function (e) {
         var row = document.createElement('div');
         row.className = 'row';
@@ -60,19 +72,40 @@
         head.style.gridColumn = '1 / -1';
         head.innerHTML = '<b>' + e.name + ' · ' + e.duration + 's</b><code>' + e.id + '</code>';
         row.appendChild(head);
-        times.forEach(function (t) {
-          var cell = document.createElement('div');
-          cell.className = 'cell';
+        function canvas() {
           var cv = document.createElement('canvas');
           cv.width = 640; cv.height = 360;
+          return cv;
+        }
+        var firstCanvas = canvas();
+        var meta = Object.assign({}, e, { status: e.status || e.category === 'status' });
+        var first = window.EffectLab.player(firstCanvas, meta, { loop: false, bg: 'night' });
+        var instance = first.instance;
+        if (!meta.status && instance && typeof instance.draw !== 'function' && hasPhases(instance)) {
+          meta.status = true;
+          first = window.EffectLab.player(firstCanvas, meta, { loop: false, bg: 'night' });
+        }
+        var frames = meta.status ? phases : times;
+        frames.forEach(function (frame, i) {
+          var cell = document.createElement('div');
+          cell.className = 'cell';
+          var cv = i === 0 ? firstCanvas : canvas();
           cell.appendChild(cv);
           var label = document.createElement('span');
-          label.textContent = 't=' + t;
+          label.textContent = meta.status ? frame : 't=' + frame;
           cell.appendChild(label);
           row.appendChild(cell);
-          var p = window.EffectLab.player(cv, { id: e.id, duration: e.duration, blend: e.blend, colors: e.colors, impact: e.impact, sfx: e.sfx }, { loop: false, bg: 'night' });
-          if (!p.instance || !p.instance.draw) { label.className = 'bad'; label.textContent = 'ERREUR BUILD'; return; }
-          p.seek(t);
+          var p = i === 0 ? first : window.EffectLab.player(cv, meta, { loop: false, bg: 'night' });
+          if (!p.instance || p.instance.error || !(meta.status ? hasPhases(p.instance) : typeof p.instance.draw === 'function')) {
+            label.className = 'bad';
+            label.textContent += ' · ERREUR BUILD';
+            return;
+          }
+          if (meta.status) {
+            p.opts.phaseMode = frame;
+            if (typeof p.instance[frame] !== 'function') label.textContent += ' · non disponible';
+          }
+          p.seek(meta.status ? (times[i] === undefined ? 0.5 : times[i]) : frame);
           all.push(p);
         });
         section.appendChild(row);

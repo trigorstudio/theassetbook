@@ -52,6 +52,11 @@ vec2 fitUv(vec2 uv) {
   vec2 m = ca > ta ? vec2(ca / ta, 1.0) : vec2(1.0, ta / ca);
   return (uv - 0.5) * m + 0.5;
 }
+vec4 spriteSample(vec2 uv) {
+  vec4 tex = texture2D(uTex, clamp(uv, 0.0, 1.0));
+  tex.a *= step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
+  return tex;
+}
 vec3 backdrop(vec2 uv) {
   vec3 top = vec3(0.10, 0.12, 0.16);
   vec3 bot = vec3(0.035, 0.04, 0.055);
@@ -61,6 +66,9 @@ float hash21(vec2 p) {
   p = fract(p * vec2(123.34, 345.45));
   p += dot(p, p + 34.345);
   return fract(p.x * p.y);
+}
+float luminance(vec3 col) {
+  return dot(col, vec3(0.299, 0.587, 0.114));
 }
 `;
 
@@ -242,6 +250,67 @@ void main() {
   vec3 col = hsv2rgb(hsv);
   gl_FragColor = vec4(mix(backdrop(vUv), col, inside * tex.a), 1.0);
 }
+`,
+  paletteSwap: `
+uniform vec3 uShadow;
+uniform vec3 uMidtone;
+uniform vec3 uHighlight;
+uniform float uStrength;
+void main() {
+  vec4 tex = spriteSample(fitUv(vUv));
+  float tone = luminance(tex.rgb);
+  vec3 palette = tone < 0.33 ? uShadow : tone < 0.64 ? uMidtone : uHighlight;
+  vec3 col = mix(tex.rgb, palette, uStrength);
+  gl_FragColor = vec4(mix(backdrop(vUv), col, tex.a), 1.0);
+}
+`,
+  heatDistortion: `
+uniform float uStrength;
+uniform float uSpeed;
+uniform float uFrequency;
+void main() {
+  vec2 p = fitUv(vUv);
+  float phase = p.y * uFrequency - uTime * uSpeed * 5.0;
+  float wave = sin(phase) * 0.68 + sin(phase * 2.17 + p.x * 6.0) * 0.32;
+  p.x += wave * uStrength * smoothstep(0.05, 0.60, p.y);
+  vec4 tex = spriteSample(p);
+  gl_FragColor = vec4(mix(backdrop(vUv), tex.rgb, tex.a), 1.0);
+}
+`,
+  vignette: `
+uniform float uStrength;
+uniform float uRadius;
+uniform float uSoftness;
+void main() {
+  vec4 tex = spriteSample(fitUv(vUv));
+  vec3 col = mix(backdrop(vUv), tex.rgb, tex.a);
+  float d = length((vUv - 0.5) * vec2(uAspect, 1.0));
+  float edge = smoothstep(uRadius, uRadius + uSoftness, d);
+  gl_FragColor = vec4(col * (1.0 - edge * uStrength), 1.0);
+}
+`,
+  spriteNormal: `
+uniform float uStrength;
+uniform float uRelief;
+uniform float uSpeed;
+float heightAt(vec2 p) {
+  vec4 tex = spriteSample(p);
+  return tex.a * (0.2 + 0.8 * luminance(tex.rgb));
+}
+void main() {
+  vec2 p = fitUv(vUv);
+  vec4 tex = spriteSample(p);
+  vec2 dx = vec2(0.008 / uTexAspect, 0.0);
+  vec2 dy = vec2(0.0, 0.008);
+  float gx = heightAt(p - dx) - heightAt(p + dx);
+  float gy = heightAt(p - dy) - heightAt(p + dy);
+  vec3 normal = normalize(vec3(vec2(gx, gy) * uRelief, 1.0));
+  float angle = uTime * uSpeed + 0.8;
+  vec3 light = normalize(vec3(cos(angle), sin(angle), 0.55));
+  float lambert = max(0.0, dot(normal, light));
+  vec3 lit = tex.rgb * (0.30 + lambert * 1.15);
+  gl_FragColor = vec4(mix(backdrop(vUv), mix(tex.rgb, lit, uStrength), tex.a), 1.0);
+}
 `
 };
 
@@ -304,7 +373,14 @@ function baseUniforms() {
     uColor: { value: hexToVec3('#ffffff') },
     uDark: { value: 1 },
     uHue: { value: 35 },
-    uSaturation: { value: 1.25 }
+    uSaturation: { value: 1.25 },
+    uShadow: { value: hexToVec3('#292854') },
+    uMidtone: { value: hexToVec3('#287783') },
+    uHighlight: { value: hexToVec3('#ffe5a0') },
+    uFrequency: { value: 34 },
+    uRadius: { value: 0.36 },
+    uSoftness: { value: 0.38 },
+    uRelief: { value: 7 }
   };
 }
 
@@ -396,6 +472,51 @@ export const TYPES2D = [
       { key: 'color', label: 'Flash color', type: 'color', value: '#ffffff' }
     ],
     create: function () { return make2D(FRAGS.stretchImpact, baseUniforms(), this.params); }
+  },
+  {
+    id: 'palette-swap', file: 'js/shaders3d/two-d.js', name: 'Palette Swap', badge: 'UI EFFECT', kind: 'stylize',
+    tags: ['palette', 'sprite', 'recolor'],
+    description: 'Remap the sprite’s luminance to three editable colour bands. Blend back toward the original sprite without changing its silhouette.',
+    params: [
+      { key: 'shadow', label: 'Shadow', type: 'color', value: '#292854' },
+      { key: 'midtone', label: 'Midtone', type: 'color', value: '#287783' },
+      { key: 'highlight', label: 'Highlight', type: 'color', value: '#ffe5a0' },
+      { key: 'strength', label: 'Strength', min: 0, max: 1, step: 0.01, value: 1 }
+    ],
+    create: function () { return make2D(FRAGS.paletteSwap, baseUniforms(), this.params); }
+  },
+  {
+    id: 'heat-distortion', file: 'js/shaders3d/two-d.js', name: 'Heat Distortion', badge: 'UI EFFECT', kind: 'motion',
+    tags: ['heat', 'uv', 'distortion'],
+    description: 'Rising heat ripples bend sprite UVs most strongly above the feet. Adjust the wave amplitude, frequency and speed.',
+    params: [
+      { key: 'strength', label: 'Amplitude', min: 0, max: 0.1, step: 0.001, value: 0.045 },
+      { key: 'frequency', label: 'Frequency', min: 8, max: 80, step: 1, value: 34 },
+      { key: 'speed', label: 'Speed', min: 0, max: 2, step: 0.01, value: 0.9 }
+    ],
+    create: function () { return make2D(FRAGS.heatDistortion, baseUniforms(), this.params); }
+  },
+  {
+    id: 'vignette', file: 'js/shaders3d/two-d.js', name: 'Vignette', badge: 'UI EFFECT', kind: 'stylize',
+    tags: ['vignette', 'post-processing', 'focus'],
+    description: 'Darken the sprite and backdrop toward the edges with an aspect-correct radial mask and adjustable softness.',
+    params: [
+      { key: 'strength', label: 'Darkness', min: 0, max: 1, step: 0.01, value: 0.8 },
+      { key: 'radius', label: 'Clear radius', min: 0.1, max: 0.9, step: 0.01, value: 0.36 },
+      { key: 'softness', label: 'Edge softness', min: 0.02, max: 0.7, step: 0.01, value: 0.38 }
+    ],
+    create: function () { return make2D(FRAGS.vignette, baseUniforms(), this.params); }
+  },
+  {
+    id: 'sprite-normal', file: 'js/shaders3d/two-d.js', name: 'Sprite Normal Light', badge: 'UI EFFECT', kind: 'stylize',
+    tags: ['sprite', 'normals', 'lighting'],
+    description: 'Derive approximate surface normals from sprite brightness and alpha, then light the relief with a rotating directional light. No normal-map texture is required.',
+    params: [
+      { key: 'strength', label: 'Lighting', min: 0, max: 1, step: 0.01, value: 1 },
+      { key: 'relief', label: 'Relief', min: 0, max: 14, step: 0.1, value: 7 },
+      { key: 'speed', label: 'Light speed', min: 0, max: 2, step: 0.01, value: 0.65 }
+    ],
+    create: function () { return make2D(FRAGS.spriteNormal, baseUniforms(), this.params); }
   },
 ];
 
