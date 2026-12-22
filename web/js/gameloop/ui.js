@@ -4,6 +4,8 @@
 
   const lab = window.GameloopLab;
   const el = id => document.getElementById(id);
+  const i18n = window.AssetBookI18n;
+  const t = (key, vars) => i18n.t('gameloop.' + key, vars);
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const cards = new Map();
   const visible = new Set();
@@ -11,6 +13,7 @@
   let raf = 0;
   let last = 0;
   let drawer, preview, canvas, ctx, current, simulation, origin;
+  let exampleCtx;
   let paused = false;
   let phaseRows = [];
   let currentPhase = -1;
@@ -26,7 +29,6 @@
     const card = node('article', 'card gameloop-card');
     card.tabIndex = 0;
     card.setAttribute('role', 'button');
-    card.setAttribute('aria-label', 'Explore ' + def.name);
     const stage = node('div', 'card__stage');
     const art = node('canvas');
     art.width = 320;
@@ -35,9 +37,13 @@
     stage.append(art);
     const body = node('div', 'card__body');
     const content = node('div', 'card__text');
+    const title = node('h3', 'card__name');
+    const category = node('span');
+    const timescale = node('span');
+    const summary = node('p', 'gameloop-summary');
     const tags = node('p', 'card__tags');
-    tags.append(node('span', '', def.category), node('span', '', def.timescale));
-    content.append(node('h3', 'card__name', def.name), tags, node('p', 'gameloop-summary', def.summary));
+    tags.append(category, timescale);
+    content.append(title, tags, summary);
     body.append(content);
     card.append(stage, body);
     card.addEventListener('click', () => open(def, card));
@@ -47,7 +53,16 @@
         open(def, card);
       }
     });
-    cards.set(card, { art, ctx: art.getContext('2d'), simulation: lab.create(def.id) });
+    function translate() {
+      const localized = lab.localized(def);
+      card.setAttribute('aria-label', t('explore', { name: localized.name }));
+      title.textContent = localized.name;
+      category.textContent = localized.category;
+      timescale.textContent = localized.timescale;
+      summary.textContent = localized.summary;
+    }
+    translate();
+    cards.set(card, { art, ctx: art.getContext('2d'), simulation: lab.create(def.id), translate });
     return card;
   }
 
@@ -89,17 +104,20 @@
 
   function renderDrawer(refresh = false) {
     if (!simulation) return;
-    simulation.draw(ctx, canvas.width, canvas.height);
     const state = simulation.getState();
+    const def = lab.localized(current);
+    simulation.draw(ctx, canvas.width, canvas.height);
+    window.GameloopExample.draw(exampleCtx, def, state, t('cycle', { n: state.cycles + 1 }));
     if (currentPhase !== state.index || refresh) {
       if (currentPhase !== -1) phaseRows[currentPhase].removeAttribute('aria-current');
       currentPhase = state.index;
       phaseRows[currentPhase].setAttribute('aria-current', 'step');
+      const decisionIndex = current.decisions.findIndex(decision => decision.label === state.action);
       el('gl-status').textContent = [
-        paused ? 'Paused' : 'Playing',
-        current.phases[state.index].label,
-        'Cycle ' + (state.cycles + 1),
-        state.action
+        t(paused ? 'paused' : 'playing'),
+        def.phases[state.index].label,
+        t('cycle', { n: state.cycles + 1 }),
+        def.decisions[decisionIndex]?.label
       ].filter(Boolean).join(' · ');
       if (refresh || el('gl-json-panel').open) showJSON();
     }
@@ -107,14 +125,14 @@
 
   function setPaused(value) {
     paused = value;
-    el('gl-pause').textContent = paused ? 'Play' : 'Pause';
+    el('gl-pause').textContent = t(paused ? 'play' : 'pause');
     renderDrawer(true);
     schedule();
   }
 
   function fillDrawer() {
-    const def = current;
-    el('gl-category').textContent = def.category.toUpperCase();
+    const def = lab.localized(current);
+    el('gl-category').textContent = def.category.toLocaleUpperCase(i18n.get());
     el('gl-category').style.color = def.color;
     drawer.style.setProperty('--loop-color', def.color);
     el('gl-name').textContent = def.name;
@@ -124,9 +142,10 @@
     el('gl-tags').replaceChildren(...def.tags.map(tag => node('span', '', tag)));
     el('gl-code').textContent = simulation.snippet();
 
+    const duration = new Intl.NumberFormat(i18n.get());
     phaseRows = def.phases.map(phase => {
       const row = node('li');
-      row.append(node('strong', '', phase.label), node('span', 'mono dim', ' · ' + phase.role + ' · ' + phase.duration + ' s'),
+      row.append(node('strong', '', phase.label), node('span', 'mono dim', ' · ' + phase.role + ' · ' + duration.format(phase.duration) + ' s'),
         node('p', '', phase.detail));
       return row;
     });
@@ -141,28 +160,19 @@
       });
       return button;
     }));
-    el('gl-params').replaceChildren(...Object.entries(def.params).map(([key, param]) => {
-      const label = node('label');
-      const slider = node('input');
-      slider.id = 'gl-param-' + key;
-      slider.type = 'range';
-      slider.min = param.min;
-      slider.max = param.max;
-      slider.step = param.step;
-      slider.value = param.default;
-      const value = node('output', 'mono dim');
-      value.setAttribute('for', slider.id);
-      value.setAttribute('aria-live', 'off');
-      value.value = slider.value + '×';
-      slider.addEventListener('input', () => {
-        simulation.setParam(key, slider.valueAsNumber);
-        value.value = slider.value + '×';
-        el('gl-code').textContent = simulation.snippet();
-        renderDrawer(true);
-      });
-      label.append(node('span', '', param.label), slider, value);
-      return label;
-    }));
+  }
+
+  function refreshLanguage() {
+    if (!drawer) return;
+    drawer.querySelectorAll('[data-gl-label]').forEach(item => item.setAttribute('aria-label', t(item.dataset.glLabel)));
+    cards.forEach((entry, card) => {
+      entry.translate();
+      if (visible.has(card)) drawCard(card);
+    });
+    if (simulation) {
+      fillDrawer();
+      setPaused(paused);
+    }
   }
 
   function open(def, source) {
@@ -208,13 +218,13 @@
       if (preview.classList.contains('is-fullscreen')) preview.classList.remove('is-fullscreen');
       else if (document.fullscreenElement !== preview) close();
     } else if (ev.key === 'Tab' && document.fullscreenElement !== preview) {
-      const items = [...drawer.querySelectorAll('button, input, summary')].filter(item => item.getClientRects().length);
+      const items = [...drawer.querySelectorAll('button, summary')].filter(item => item.getClientRects().length);
       const focus = document.activeElement;
       if (ev.shiftKey ? focus === items[0] || !items.includes(focus) : focus === items.at(-1)) {
         ev.preventDefault();
         (ev.shiftKey ? items.at(-1) : items[0]).focus();
       }
-    } else if (ev.target.tagName !== 'INPUT' && (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight')) {
+    } else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
       ev.preventDefault();
       navigate(ev.key === 'ArrowLeft' ? -1 : 1);
     }
@@ -233,9 +243,9 @@
     const feedback = el('gl-feedback');
     try {
       await navigator.clipboard.writeText(text);
-      feedback.textContent = 'Copied';
+      feedback.textContent = t('copied');
     } catch {
-      feedback.textContent = 'Clipboard unavailable — open the details to copy manually.';
+      feedback.textContent = t('clipboard');
     }
   }
 
@@ -253,6 +263,7 @@
     drawer = el('gldrawer');
     canvas = el('gl-canvas');
     ctx = canvas.getContext('2d');
+    exampleCtx = el('gl-minigame').getContext('2d');
     preview = canvas.parentElement;
     grid.replaceChildren(...lab.loops.map(buildCard));
     if ('IntersectionObserver' in window) {
@@ -290,6 +301,7 @@
 
   window.GameloopLabUI = {
     count: () => lab.loops.length,
+    refreshLanguage,
     setActive(value) {
       active = value;
       if (!active) close();

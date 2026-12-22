@@ -872,26 +872,30 @@
   <div class="drawer__top">
     <span class="mono" id="gl-category">GAMELOOP</span>
     <div class="drawer__nav">
-      <button class="icon-btn" id="gl-prev" type="button" aria-label="Previous loop" title="Previous loop">←</button>
-      <button class="icon-btn" id="gl-next" type="button" aria-label="Next loop" title="Next loop">→</button>
-      <button class="icon-btn" id="gl-close" type="button" aria-label="Close" title="Close (Esc)">✕</button>
+      <button class="icon-btn" id="gl-prev" type="button" aria-label="Previous loop" data-gl-label="previous" data-i18n-title="gameloop.previous" title="Previous loop">←</button>
+      <button class="icon-btn" id="gl-next" type="button" aria-label="Next loop" data-gl-label="next" data-i18n-title="gameloop.next" title="Next loop">→</button>
+      <button class="icon-btn" id="gl-close" type="button" aria-label="Close" data-gl-label="close" data-i18n-title="gameloop.closeTitle" title="Close (Esc)">✕</button>
     </div>
   </div>
 
   <div class="drawer__preview">
-    <canvas id="gl-canvas" width="960" height="540" role="img" aria-label="Animated gameplay loop diagram"></canvas>
-    <button class="icon-btn fullbtn" id="gl-full" type="button" aria-label="Toggle fullscreen" title="Fullscreen">
+    <canvas id="gl-canvas" width="960" height="540" role="img" data-gl-label="diagram" aria-label="Animated gameplay loop diagram"></canvas>
+    <p class="gameloop-status mono dim" id="gl-status"></p>
+    <button class="icon-btn fullbtn" id="gl-full" type="button" aria-label="Fullscreen" data-gl-label="fullscreen" data-i18n-title="gameloop.fullscreen" title="Fullscreen">
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
         <path d="M6 2H2v4m8-4h4v4M2 10v4h4m8-4v4h-4"/>
       </svg>
     </button>
   </div>
-  <p class="gameloop-status mono dim" id="gl-status"></p>
   <div class="drawer-quick-actions">
     <button class="btn btn--primary btn--sm" id="gl-pause" type="button">Pause</button>
-    <button class="btn btn--sm" id="gl-step" type="button">Step</button>
-    <button class="btn btn--sm" id="gl-reset" type="button">Reset</button>
+    <button class="btn btn--sm" id="gl-step" type="button" data-i18n="gameloop.step">Step</button>
+    <button class="btn btn--sm" id="gl-reset" type="button" data-i18n="gameloop.reset">Reset</button>
   </div>
+  <figure class="gameloop-example">
+    <figcaption class="mono dim" data-i18n="gameloop.example">Gameplay example · follows the loop</figcaption>
+    <canvas id="gl-minigame" width="640" height="220" role="img" data-gl-label="example" aria-label="Gameplay example · follows the loop"></canvas>
+  </figure>
 
   <div class="drawer__body">
     <div class="drawer__heading"><h2 id="gl-name">Gameloop</h2></div>
@@ -900,28 +904,27 @@
     <p class="card__tags" id="gl-tags"></p>
 
     <div class="gameloop-controls">
-      <h3>Decisions</h3>
-      <div class="gameloop-decisions" id="gl-decisions" role="group" aria-label="Decisions"></div>
-      <div class="gameloop-params" id="gl-params"></div>
+      <h3 data-i18n="gameloop.decisions">Decisions</h3>
+      <div class="gameloop-decisions" id="gl-decisions" role="group" data-gl-label="decisions" aria-label="Decisions"></div>
     </div>
 
-    <h3>Phase Breakdown</h3>
+    <h3 data-i18n="gameloop.phases">Phase Breakdown</h3>
     <ol class="gameloop-phases" id="gl-phases"></ol>
 
     <div class="drawer__actions">
-      <button class="btn btn--primary" id="gl-copy-json" type="button">Copy JSON</button>
-      <button class="btn" id="gl-download" type="button">Download JSON</button>
+      <button class="btn btn--primary" id="gl-copy-json" type="button" data-i18n="gameloop.copyJson">Copy JSON</button>
+      <button class="btn" id="gl-download" type="button" data-i18n="gameloop.download">Download JSON</button>
       <span class="mono dim" id="gl-feedback" role="status"></span>
     </div>
 
     <details class="code" id="gl-json-panel">
-      <summary>Gameloop JSON for agents</summary>
+      <summary data-i18n="gameloop.agentJson">Gameloop JSON for agents</summary>
       <pre><code id="gl-json"></code></pre>
     </details>
     <details class="code">
-      <summary>Use it in a game</summary>
+      <summary data-i18n="gameloop.use">Use it in a game</summary>
       <pre><code id="gl-code"></code></pre>
-      <button class="btn btn--sm" id="gl-copy-code" type="button">Copy code</button>
+      <button class="btn btn--sm" id="gl-copy-code" type="button" data-i18n="gameloop.copyCode">Copy code</button>
     </details>
   </div>
 </aside>
@@ -1339,6 +1342,7 @@
 <script src="js/gameplay/gameplay.js"></script>
 <script src="js/gameplay/ui.js"></script>
 <script src="js/gameloop/gameloop.js"></script>
+<script src="js/gameloop/minigame.js"></script>
 <script src="js/gameloop/ui.js"></script>
 <script src="js/app.js?v=16"></script>
 <script src="js/voxel.js"></script>

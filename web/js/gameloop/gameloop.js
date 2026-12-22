@@ -135,6 +135,128 @@
       ], [2, 2])
   ];
 
+  const french = {
+    'core-combat-loot': [
+      'Combattre → Récupérer → Améliorer', 'RPG d’action', 'D’un combat à l’autre', 'Puissance',
+      'Avec un meilleur équipement, le boss d’hier devient l’échauffement de demain.',
+      'Les combats rapportent du butin, le butin améliore l’équipement, et l’équipement ouvre des combats plus difficiles et mieux récompensés.',
+      ['Progression', 'Équipement', 'Difficulté'],
+      {
+        fight: ['Combattre', 'Défi', 'Mobilise une partie de ta puissance pour remporter le combat.'],
+        loot: ['Obtenir du butin', 'Récompense', 'La victoire rapporte de l’équipement et des matériaux d’amélioration.'],
+        equip: ['S’équiper', 'Investissement', 'Utilise le surplus de butin pour renforcer ton équipement.'],
+        harder: ['Ennemis coriaces', 'Difficulté', 'Monte d’un cran pour que la prochaine victoire rapporte davantage.']
+      }, { upgrade: 'Améliorer l’équipement', push: 'Affronter un ennemi d’élite' }
+    ],
+    'extraction-risk-reward': [
+      'Extraction : risque et récompense', 'Extraction', 'Du raid à la réserve', 'Butin net',
+      'Plus tu restes, plus tu peux rapporter… ou perdre.',
+      'Au fil du raid, les gains potentiels augmentent, mais le danger aussi. Une extraction réussie met le butin à l’abri et finance le prochain raid. En cas d’échec, tu perds ce que tu transportes.',
+      ['Risque', 'Mise en réserve', 'Équipement'],
+      {
+        deploy: ['Se déployer', 'Coût d’entrée', 'Investis une partie du butin précédent dans un nouvel équipement.'],
+        scavenge: ['Fouiller', 'Récompense', 'Ramasse des objets de valeur qui ne sont pas encore à l’abri.'],
+        threat: ['Menace accrue', 'Danger croissant', 'Si la menace devient trop forte, la tentative d’extraction échoue.'],
+        extract: ['S’extraire', 'Sortie', 'Rejoins la sortie pour conserver ton butin.'],
+        wipe: ['Perdre le butin', 'Échec', 'Une sortie ratée te coûte le butin que tu transportes.'],
+        stash: ['Stocker et s’équiper', 'Réinvestissement', 'Mets à l’abri ce que tu as sauvé et prépare le prochain raid.']
+      }, { deeper: 'Pousser plus loin', extract: 'S’extraire maintenant', wipe: 'Tenter une sortie risquée' }
+    ],
+    'roguelike-meta': [
+      'Roguelike : partie et progression', 'Roguelike', 'De la salle au compte', 'Déblocages',
+      'La puissance gagnée pendant une partie nourrit la progression à long terme.',
+      'Enchaîne les salles et choisis des bonus pour façonner ta partie. À la victoire comme à la défaite, tes gains deviennent une monnaie de progression. Les déblocages permanents offrent de nouvelles options au départ.',
+      ['Boucles imbriquées', 'Parties', 'Déblocages'],
+      {
+        clear: ['Vider la salle', 'Défi', 'Gagne de la monnaie et progresse vers le boss.'],
+        perk: ['Choisir un bonus', 'Puissance temporaire', 'Crée une synergie temporaire, puis traverse une autre salle avant le boss.'],
+        boss: ['Boss / défaite', 'Fin de partie', 'La partie se termine et tu perds les bonus temporaires.'],
+        spend: ['Dépenser', 'Investissement permanent', 'Échange la monnaie mise de côté contre une amélioration durable.'],
+        unlock: ['Débloquer', 'Récompense durable', 'Élargis le choix d’options au départ de la prochaine partie.'],
+        restart: ['Nouvelle partie', 'Retour', 'Repars avec les nouvelles options débloquées.']
+      }, { reroll: 'Relancer le choix de bonus', end: 'Terminer la partie' }
+    ],
+    'survival-craft-expand': [
+      'Récolter → Fabriquer → Explorer', 'Survie', 'De la récolte au palier suivant', 'Portée',
+      'Chaque outil donne accès à des ressources qui permettent de fabriquer le suivant.',
+      'Les ressources récoltées servent à fabriquer des outils et un abri. Ces investissements ouvrent de nouvelles zones, dont les matériaux permettent de récolter et de construire à un niveau supérieur.',
+      ['Fabrication', 'Territoire', 'Paliers techniques'],
+      {
+        gather: ['Récolter', 'Collecte', 'Récupère des matériaux dans la zone déjà sûre.'],
+        craft: ['Fabriquer', 'Investissement', 'Transforme les matériaux récoltés en outils et en abri.'],
+        biome: ['Nouveau biome', 'Expansion', 'Sers-toi du nouvel équipement pour atteindre des ressources plus rares.'],
+        tier: ['Récolte palier +1', 'Récompense', 'Rapporte des matériaux rares pour fabriquer de meilleurs outils.']
+      }, { base: 'Fortifier l’abri', expedition: 'Risquer une expédition' }
+    ],
+    'idle-prestige': [
+      'Jeu incrémental et prestige', 'Jeu incrémental', 'Du revenu au prestige', 'Revenu',
+      'Abandonne une économie bien développée pour repartir plus vite.',
+      'Les revenus financent des générateurs dont les gains se cumulent. Le prix des améliorations finit par freiner la croissance. Le prestige remet l’économie à zéro, mais accélère la progression suivante.',
+      ['Croissance composée', 'Ralentissement', 'Réinitialisation'],
+      {
+        earn: ['Gagner', 'Revenu', 'Récupère les gains au rythme de production actuel.'],
+        buy: ['Acheter des générateurs', 'Investissement', 'Réinvestis les revenus pour augmenter la production à long terme.'],
+        grow: ['Cumuler les gains', 'Accélération', 'Les gains de production s’accumulent à mesure que le rythme augmente.'],
+        cap: ['Ralentissement', 'Frein', 'La hausse des prix rend chaque amélioration moins rentable.'],
+        prestige: ['Passer au prestige', 'Nouveau départ', 'Remets la production à zéro en conservant un multiplicateur pour la suite.']
+      }, { reinvest: 'Réinvestir les revenus', prestige: 'Passer au prestige' }
+    ],
+    'collection-synergy': [
+      'Collection et synergies', 'Collection', 'Du défi au palier suivant', 'Force de l’équipe',
+      'Une nouvelle unité compte surtout si elle change le fonctionnement de l’équipe.',
+      'Les défis rapportent des tirages ou des cartes. La collection ouvre de nouvelles compositions, et une meilleure synergie permet de réussir des défis plus difficiles qui donnent accès à de meilleures récompenses.',
+      ['Collection', 'Synergie', 'Paliers de récompenses'],
+      {
+        pulls: ['Gagner des tirages', 'Monnaie', 'Gagne de la monnaie en remportant des victoires et en franchissant des paliers.'],
+        unit: ['Obtenir une unité', 'Récompense', 'Ajoute une nouvelle option à ta collection.'],
+        synergy: ['Créer une synergie', 'Investissement', 'Associe des unités complémentaires plutôt que de seulement augmenter leurs statistiques.'],
+        challenge: ['Réussir le défi', 'Mise à l’épreuve', 'Affronte une opposition plus forte avec ta composition.'],
+        tier: ['Meilleur palier', 'Progression', 'Débloque de meilleurs tirages pour renforcer l’équipe.']
+      }, { pull: 'Faire un tirage', swap: 'Changer la composition' }
+    ],
+    'stealth-heist': [
+      'Repérer → Agir → S’échapper', 'Infiltration', 'Du repérage au contrat', 'Marge de manœuvre',
+      'Une sortie réussie finance de meilleurs renseignements pour le prochain casse.',
+      'Le repérage guide le choix de l’itinéraire, qui crée une fenêtre pour dérober la cible. Une fois à l’abri, le butin finance des contacts et des outils pour des contrats plus risqués.',
+      ['Planification', 'Exposition', 'Réinvestissement'],
+      {
+        scout: ['Repérer les gardes', 'Renseignements', 'Repère les passages que les patrouilles ne couvrent pas.'],
+        plan: ['Tracer l’itinéraire', 'Préparation', 'Utilise les renseignements pour préparer l’entrée et la fuite.'],
+        execute: ['Agir', 'Passage à l’action', 'Dérobe la cible avant que l’occasion ne se referme.'],
+        evade: ['Semer les gardes', 'Risque', 'Sacrifie une partie de ta marge de manœuvre si les gardes bloquent la sortie.'],
+        escape: ['S’échapper', 'Retour', 'Utilise le butin pour te renseigner sur le prochain contrat.']
+      }, { detour: 'Revoir l’itinéraire', alert: 'Déclencher l’alerte' }
+    ],
+    'session-meta-retention': [
+      'Action / Match / Jour / Saison', 'Rythme de jeu', 'De 30 s à une saison', 'XP de saison',
+      'Chaque action courte fait avancer un objectif à plus long terme.',
+      'Une action satisfaisante contribue au résultat d’un match. Les matchs font progresser une quête quotidienne, puis la saison. Les paliers de saison donnent de nouveaux objectifs pour les matchs suivants.',
+      ['Échelles de temps', 'Paliers', 'Objectifs'],
+      {
+        micro: ['Action de 30 s', 'Action', 'Récompense un court moment de jeu.'],
+        core: ['Match de 5 min', 'Match', 'Les actions font le résultat du match ; trois matchs débloquent l’objectif du jour.'],
+        daily: ['Quête du jour', 'Journée', 'Cumule les résultats des matchs pour franchir le palier quotidien.'],
+        meta: ['Parcours de saison', 'Saison', 'Convertis les paliers en récompenses et en nouveaux objectifs de match.']
+      }, { match: 'Lancer un autre match', claim: 'Valider l’objectif du jour' }
+    ]
+  };
+
+  const frenchLoops = Object.fromEntries(loops.map(def => {
+    const [name, category, timescale, metric, summary, description, tags, phases, decisions] = french[def.id];
+    return [def.id, {
+      ...def, name, category, timescale, metric, summary, description, tags,
+      phases: def.phases.map(phase => {
+        const [label, role, detail] = phases[phase.id];
+        return { ...phase, label, role, detail };
+      }),
+      decisions: def.decisions.map(decision => ({ ...decision, label: decisions[decision.id] }))
+    }];
+  }));
+
+  function localized(def) {
+    return window.AssetBookI18n?.get() === 'fr' ? frenchLoops[def.id] : def;
+  }
+
   function createMachine(def, opts = {}) {
     const params = Object.fromEntries(Object.entries(def.params).map(([key, param]) => [key, param.default]));
     let index, elapsed, cycles, metric, time, history, action, prestige, repeats;
@@ -218,23 +340,73 @@
   }
 
   function layout(def) {
-    const count = def.rings.length;
-    let offset = 0;
-    return def.rings.flatMap((length, ring) => {
-      const points = Array.from({ length }, (_, i) => {
-        const angle = -Math.PI / 2 + (i / length) * Math.PI * 2 + (count > 1 ? ring * Math.PI / 2 : 0);
-        return {
-          x: 160 + (count > 1 && ring === 0 ? 61 : 104) * Math.cos(angle),
-          y: 80 + (count > 1 && ring === 0 ? 32 : 47) * Math.sin(angle),
-          phase: def.phases[offset + i]
-        };
-      });
-      offset += length;
-      return points;
+    const arrangements = {
+      'extraction-risk-reward': [[57, 42], [153, 35], [255, 47], [159, 78], [255, 108], [65, 108]],
+      'roguelike-meta': [[45, 65], [111, 73], [117, 111], [198, 111], [267, 74], [214, 38]],
+      'session-meta-retention': [[160, 33], [234, 79], [160, 120], [86, 79]]
+    };
+    const controls = {
+      'threat:extract': [217, 81],
+      'extract:stash': [100, 75],
+      'wipe:stash': [158, 125],
+      'restart:clear': [100, 16],
+      'clear:perk': [81, 48],
+      'perk:clear': [75, 91]
+    };
+    const nodes = def.phases.map((phase, i) => {
+      const angle = -Math.PI / 2 + i * Math.PI * 2 / def.phases.length;
+      const [x, y] = arrangements[def.id]?.[i] || [160 + 96 * Math.cos(angle), 78 + 44 * Math.sin(angle)];
+      return { x, y, phase };
     });
+    const edges = nodes.flatMap((from, i) => {
+      const { next, repeat, risk } = from.phase;
+      return [next || nodes[(i + 1) % nodes.length].phase.id, repeat?.target, risk?.target].filter(Boolean).map(id => {
+        const to = nodes.find(n => n.phase.id === id);
+        const dx = to.x - from.x, dy = to.y - from.y;
+        const [cx, cy] = controls[from.phase.id + ':' + id] ||
+          [(from.x + to.x) / 2 + dy * 0.15, (from.y + to.y) / 2 - dx * 0.15];
+        const start = Math.hypot(cx - from.x, cy - from.y);
+        const end = Math.hypot(cx - to.x, cy - to.y);
+        const x0 = from.x + 10 * (cx - from.x) / start, y0 = from.y + 10 * (cy - from.y) / start;
+        const x1 = to.x + 12 * (cx - to.x) / end, y1 = to.y + 12 * (cy - to.y) / end;
+        const at = t => [(1 - t) ** 2 * x0 + 2 * t * (1 - t) * cx + t * t * x1,
+          (1 - t) ** 2 * y0 + 2 * t * (1 - t) * cy + t * t * y1];
+        const samples = Array.from({ length: 41 }, (_, j) => at(j / 40));
+        return { from: i, id, x0, y0, x1, y1, cx, cy, at, samples };
+      });
+    });
+    return { nodes, edges, labels: new Map() };
   }
 
-  function paint(ctx, w, h, def, nodes, state) {
+  function placeLabels(ctx, def, nodes, edges) {
+    const labels = [];
+    ctx.font = '700 9px system-ui, sans-serif';
+    for (const [i, { x, y }] of nodes.entries()) {
+      const half = ctx.measureText(def.phases[i].label).width / 2 + 3;
+      const sign = y < 78 ? -1 : 1;
+      const offsets = [[0, 16 * sign], [0, -16 * sign], [half + 12, 0], [-half - 12, 0]];
+      for (const distance of [22, 29, 36, 46, 57]) {
+        for (const direction of [sign, -sign]) {
+          offsets.push([0, distance * direction], [20, distance * direction], [-20, distance * direction]);
+        }
+      }
+      let best;
+      for (const [dx, dy] of offsets) {
+        const lx = Math.max(half + 3, Math.min(317 - half, x + dx));
+        const ly = Math.max(8, Math.min(140, y + dy));
+        const collisions = nodes.filter(n => Math.abs(n.x - lx) < half + 10 && Math.abs(n.y - ly) < 17).length +
+          labels.filter(l => Math.abs(l.x - lx) < half + l.half + 3 && Math.abs(l.y - ly) < 14).length +
+          edges.filter(edge => edge.samples.some(([ex, ey]) => Math.abs(ex - lx) < half + 4 && Math.abs(ey - ly) < 9)).length;
+        if (!best || collisions < best.collisions) best = { x: lx, y: ly, half, collisions };
+        if (!collisions) break;
+      }
+      labels.push(best);
+    }
+    return labels;
+  }
+
+  function paint(ctx, w, h, def, graph, state) {
+    const { nodes, edges, labels } = graph;
     ctx.save();
     ctx.fillStyle = '#090e17';
     ctx.fillRect(0, 0, w, h);
@@ -249,25 +421,8 @@
     for (let y = 16; y < 145; y += 16) { ctx.moveTo(0, y); ctx.lineTo(320, y); }
     ctx.stroke();
 
-    if (def.rings.length > 1) {
-      ctx.strokeStyle = '#273649';
-      ctx.setLineDash([3, 4]);
-      for (const [rx, ry] of [[61, 32], [104, 47]]) {
-        ctx.beginPath();
-        ctx.ellipse(160, 80, rx, ry, 0, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-      ctx.setLineDash([]);
-    }
-
-    function drawEdge(from, to, active) {
-      const dx = to.x - from.x, dy = to.y - from.y;
-      const d = Math.hypot(dx, dy);
-      const x0 = from.x + 10 * dx / d, y0 = from.y + 10 * dy / d;
-      const x1 = to.x - 11 * dx / d, y1 = to.y - 11 * dy / d;
-      const cx = (x0 + x1) / 2 + dy * 0.16, cy = (y0 + y1) / 2 - dx * 0.16;
-      const at = t => [(1 - t) ** 2 * x0 + 2 * t * (1 - t) * cx + t * t * x1,
-        (1 - t) ** 2 * y0 + 2 * t * (1 - t) * cy + t * t * y1];
+    for (const { from, id, x0, y0, x1, y1, cx, cy, at } of edges) {
+      const active = from === state.index && id === state.nextPhase;
       ctx.strokeStyle = active ? def.color : '#456078';
       ctx.beginPath();
       ctx.moveTo(x0, y0);
@@ -293,15 +448,8 @@
       }
     }
 
-    nodes.forEach((from, i) => {
-      const { next, repeat, risk } = from.phase;
-      const following = nodes[(i + 1) % nodes.length].phase.id;
-      for (const id of [next || following, repeat?.target, risk?.target].filter(Boolean)) {
-        drawEdge(from, nodes.find(node => node.phase.id === id), i === state.index && id === state.nextPhase);
-      }
-    });
-
-    nodes.forEach(({ x, y, phase }, i) => {
+    if (!labels.has(def)) labels.set(def, placeLabels(ctx, def, nodes, edges));
+    nodes.forEach(({ x, y }, i) => {
       const active = state.index === i;
       ctx.fillStyle = active ? def.color : '#152231';
       ctx.strokeStyle = active ? '#f5f8ff' : '#526c83';
@@ -312,16 +460,15 @@
       ctx.fill();
       ctx.stroke();
       ctx.shadowBlur = 0;
-      const labelY = y < 85 ? y - 18 : Math.min(140, y + 16);
+      const label = def.phases[i].label;
+      const { x: labelX, y: labelY, half } = labels.get(def)[i];
       ctx.font = (active ? '700 ' : '600 ') + '9px system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      const labelWidth = ctx.measureText(phase.label).width + 6;
-      const labelX = Math.max(labelWidth / 2 + 2, Math.min(318 - labelWidth / 2, x));
       ctx.fillStyle = '#090e17';
-      ctx.fillRect(labelX - labelWidth / 2, labelY - 6, labelWidth, 12);
+      ctx.fillRect(labelX - half, labelY - 6, half * 2, 12);
       ctx.fillStyle = active ? def.color : '#d9e3ef';
-      ctx.fillText(phase.label, labelX, labelY);
+      ctx.fillText(label, labelX, labelY);
     });
 
     ctx.fillStyle = '#101924';
@@ -329,9 +476,9 @@
     ctx.font = '10px monospace';
     ctx.textAlign = 'left';
     ctx.fillStyle = def.color;
-    ctx.fillText(def.metric.toUpperCase() + ' ' + Math.round(state.metric), 10, 159);
+    ctx.fillText(def.metric.toUpperCase() + ' ' + Math.round(state.metric), 10, 159, 138);
     ctx.fillStyle = '#b1c1d4';
-    ctx.fillText('CYCLES ' + state.cycles, 10, 172);
+    ctx.fillText((window.AssetBookI18n?.t('gameloop.cycles') || 'CYCLES') + ' ' + state.cycles, 10, 172);
     const samples = state.history.length > 1 ? state.history : [state.metric, state.metric];
     ctx.strokeStyle = def.color;
     ctx.beginPath();
@@ -347,10 +494,10 @@
     const def = loops.find(loop => loop.id === id);
     if (!def) throw new RangeError('Unknown gameplay loop: ' + id);
     const machine = createMachine(def, opts);
-    const nodes = layout(def);
+    const graph = layout(def);
     return {
       ...machine,
-      draw(ctx, w, h) { paint(ctx, w, h, def, nodes, machine.getState()); },
+      draw(ctx, w, h) { paint(ctx, w, h, localized(def), graph, machine.getState()); },
       serialize() { return { schemaVersion: 1, ...def, state: machine.getState() }; },
       snippet() {
         const params = machine.getState().params;
@@ -365,5 +512,5 @@
     };
   }
 
-  window.GameloopLab = { loops, create };
+  window.GameloopLab = { loops, create, localized };
 })();

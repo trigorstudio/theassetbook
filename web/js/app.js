@@ -143,6 +143,7 @@
       updateGameText();
     }
     if (state.view === 'basic-assets') updateBasicAssetsCopy();
+    if (window.GameloopLabUI) GameloopLabUI.refreshLanguage();
     if (drawer.effect) {
       $('#d-cat').textContent = t('cat.' + drawer.effect.category).toUpperCase();
       $('#d-cat').style.color = (catMap.get(drawer.effect.category) || {}).color || 'var(--dim)';

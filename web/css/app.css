@@ -2018,18 +2018,17 @@ body.view-sounds .modeswitch { display: none !important; }
 .gameloop-card .card__text { min-width: 0; }
 .gameloop-card .gameloop-summary { color: var(--dim); font-size: 12px; margin: 3px 0 0; }
 .gameloop-drawer .drawer__preview canvas { object-fit: contain; }
-.gameloop-status { padding: 8px 16px; margin: 0; }
+.gameloop-status { padding: 10px 52px 10px 16px; margin: 0; min-height: 36px; }
+.gameloop-drawer .drawer__preview:not(:fullscreen):not(.is-fullscreen) .fullbtn { top: auto; bottom: 4px; height: 28px; width: 28px; }
+.gameloop-drawer :is(.drawer__preview:fullscreen, .drawer__preview.is-fullscreen) .gameloop-status { display: none; }
+.gameloop-example { margin: 12px 16px 0; }
+.gameloop-example figcaption { margin-bottom: 6px; }
+.gameloop-example canvas { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
 .gameloop-drawer h3 { margin: 0; font-size: 13px; }
 .gameloop-controls { display: grid; gap: 10px; }
 .gameloop-decisions { display: flex; flex-wrap: wrap; gap: 6px; }
 .gameloop-decisions .btn { border-color: var(--line); color: var(--text); }
 .gameloop-decisions .btn:hover { border-color: var(--gold); color: var(--gold); }
-.gameloop-params { display: grid; gap: 8px; }
-.gameloop-params label {
-  display: grid; grid-template-columns: 88px minmax(0, 1fr) 48px; align-items: center; gap: 8px;
-}
-.gameloop-params input { width: 100%; accent-color: var(--gold); }
-.gameloop-params output { text-align: right; }
 .gameloop-phases { display: grid; gap: 6px; padding-left: 24px; margin: 0; }
 .gameloop-phases li { padding: 6px 8px; border-left: 2px solid var(--line); }
 .gameloop-phases li[aria-current="step"] { border-color: var(--loop-color); background: rgba(255,255,255,.06); }
