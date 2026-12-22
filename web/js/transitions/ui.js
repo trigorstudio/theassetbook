@@ -125,17 +125,58 @@
     return clamp(p, 0, 1);
   }
 
+  function panel(ctx, w, h, isMap) {
+    sceneBase(ctx, w, h, function (g) {
+      g.fillStyle = '#111823';
+      g.fillRect(0, 0, 320, 180);
+      g.fillStyle = '#202b3a';
+      g.fillRect(54, 18, 212, 144);
+      g.font = 'bold 15px monospace';
+      g.fillStyle = '#dce6ee';
+      g.fillText(isMap ? 'MAP' : 'INVENTORY', 68, 43);
+      if (isMap) {
+        g.strokeStyle = '#8dd9b7';
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(82, 110);
+        g.lineTo(120, 85);
+        g.lineTo(159, 116);
+        g.lineTo(197, 77);
+        g.lineTo(235, 103);
+        g.stroke();
+        g.fillStyle = '#8dd9b7';
+        g.fillRect(229, 97, 12, 12);
+      } else {
+        for (var i = 0; i < 6; i++) {
+          var x = 68 + i % 3 * 63;
+          var y = 54 + Math.floor(i / 3) * 48;
+          g.fillStyle = '#324156';
+          g.fillRect(x, y, 54, 40);
+          g.fillStyle = i % 2 ? '#dba97a' : '#b6a4e7';
+          g.fillRect(x + 18, y + 11, 18, 18);
+        }
+      }
+    });
+  }
+
+  function inventoryPanel(ctx, w, h) { panel(ctx, w, h, false); }
+  function mapPanel(ctx, w, h) { panel(ctx, w, h, true); }
+
   function drawFrame(cv, type, progress, opts) {
     var ctx = cv.getContext('2d');
     var w = cv.width;
     var h = cv.height;
     ctx.clearRect(0, 0, w, h);
-    if (progress < 0.5) sceneA(ctx, w, h);
+    if (type.composite) {
+      opts.from = type.id === 'ui-crossfade' ? inventoryPanel : sceneA;
+      opts.to = type.id === 'ui-crossfade' ? mapPanel : sceneB;
+    } else if (progress < 0.5) sceneA(ctx, w, h);
     else sceneB(ctx, w, h);
     window.TransitionLab.render(type, ctx, w, h, progress, opts);
   }
 
   function kindColor(kind) {
+    if (kind === 'fade') return '#8dd9b7';
     return kind === 'swoosh' ? '#dfe3ec' : kind === 'shape' ? '#e7c37d' : kind === 'fx' ? '#8fd6ff' : '#9db8ff';
   }
 
@@ -170,7 +211,8 @@
       { key: 'swoosh', label: 'Black swooshes', color: '#dfe3ec' },
       { key: 'pixel', label: 'Pixel patterns', color: '#9db8ff' },
       { key: 'shape', label: 'Shape mosaics', color: '#e7c37d' },
-      { key: 'fx', label: 'Creative FX', color: '#8fd6ff' }
+      { key: 'fx', label: 'Creative FX', color: '#8fd6ff' },
+      { key: 'fade', label: 'Fades & scene changes', color: kindColor('fade') }
     ].forEach(function (group) {
       var list = window.TransitionLab.types.filter(function (type) { return type.kind === group.key; });
       if (!list.length) return;
@@ -275,22 +317,28 @@
       '  type: TransitionLab.byId(\'' + type.id + '\'),\n' +
       '  start: 0,\n' +
       '  duration: ' + drawerState.duration.toFixed(2) + ',\n' +
-      '  active: false\n' +
+      '  active: false,\n' +
+      '  complete: false\n' +
       '};\n\n' +
       'function startTransition(now) {\n' +
       '  transition.start = now;\n' +
       '  transition.active = true;\n' +
       '}\n\n' +
       'function drawScreen(ctx, now) {\n' +
-      '  drawCurrentScene(ctx);        // your game scene\n' +
-      '  if (!transition.active) return;\n' +
+      '  if (!transition.active) {\n' +
+      '    (transition.complete ? drawNextScene : drawCurrentScene)(ctx);\n' +
+      '    return;\n' +
+      '  }\n' +
       '  const t = Math.min(1, (now - transition.start) / (transition.duration * 1000));\n' +
-      '  if (t >= 0.5) drawNextScene(ctx);   // swap scene under full cover\n' +
+      (type.composite ? '' : '  if (t < 0.5) drawCurrentScene(ctx); else drawNextScene(ctx);\n') +
       '  TransitionLab.render(transition.type, ctx, canvas.width, canvas.height, t, {\n' +
-      '    color: \'' + drawerState.color + '\',\n' +
-      '    pixel: ' + drawerState.pixel + '\n' +
+      (type.composite ?
+        '    from: (g, w, h) => drawCurrentScene(g, w, h),\n' +
+        '    to: (g, w, h) => drawNextScene(g, w, h)' +
+        (type.id === 'ui-crossfade' ? ',\n    reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches' : '') + '\n' :
+        '    color: \'' + drawerState.color + '\',\n    pixel: ' + drawerState.pixel + '\n') +
       '  });\n' +
-      '  if (t >= 1) transition.active = false;\n' +
+      '  if (t >= 1) { transition.active = false; transition.complete = true; }\n' +
       '}';
   }
 
@@ -308,6 +356,8 @@
     el('tr-id').textContent = type.id;
     el('tr-desc').textContent = type.description;
     el('tr-tags').innerHTML = type.tags.map(function (tag) { return '<span>' + esc(tag) + '</span>'; }).join('');
+    el('tr-color').disabled = type.kind === 'fade';
+    el('tr-pixel').disabled = type.kind === 'fade';
     var openLink = el('tr-open');
     var dl = el('tr-dl');
     if (openLink) openLink.href = type.file;

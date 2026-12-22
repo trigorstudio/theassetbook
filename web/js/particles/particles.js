@@ -649,6 +649,45 @@
       origin: { x: 0.5, y: 0.55 }, shape: 'screen', direction: 'random', spread: 0,
       life: [3.5, 7], speed: [0.018, 0.055], size: [0.006, 0.015], sprite: 'soft', colors: ['#fff8a8', '#d9a83c'],
       turbulence: 0.02, alphaCurve: 'fadeInOut', scaleCurve: 'pulse', speedCurve: 'constant', blend: 'lighter'
+    }),
+    makePreset('water-splash', 'Water Splash', 'nature', 'Impact drops fan upward before falling back under gravity.', ['water', 'impact', 'drops', 'burst'], {
+      duration: 1.5, maxParticles: 64, rate: 0, burst: 46,
+      origin: { x: 0.5, y: 0.76 }, shape: 'line', width: 0.09, direction: 'up', spread: 120,
+      life: [0.42, 0.95], speed: [0.26, 0.76], size: [0.011, 0.032], sprite: 'drop', colors: ['#dafbff', '#54b7ec'],
+      gravity: { x: 0, y: 1.16 }, drag: 0.09, alphaCurve: 'fadeOut', scaleCurve: 'shrink', blend: 'source-over',
+      orient: true, rotation: [0, 0], spin: [0, 0]
+    }),
+    makePreset('underwater-bubbles', 'Underwater Bubbles', 'nature', 'Translucent bubbles drift up from below and swell as they rise.', ['water', 'bubble', 'buoyancy', 'ambient'], {
+      duration: 4, maxParticles: 110, rate: 27, burst: 0,
+      origin: { x: 0.5, y: 0.99 }, shape: 'line', width: 0.52, direction: 'up', spread: 18,
+      life: [2.1, 3.6], speed: [0.09, 0.21], size: [0.023, 0.063], sprite: 'bubble', colors: ['#d2fff3', '#64bbd3'],
+      gravity: { x: 0, y: -0.034 }, turbulence: 0.13, alpha: 0.78, alphaCurve: 'fadeInOut', scaleCurve: 'grow', blend: 'source-over',
+      rotation: [0, 0], spin: [-12, 12]
+    }),
+    makePreset('projectile-trail', 'Projectile Trail', 'combat', 'A narrow wake of fading streaks behind a projectile. Update the emitter origin to follow it in game.', ['projectile', 'trail', 'streak', 'combat'], {
+      duration: 1.8, maxParticles: 100, rate: 114, burst: 0,
+      origin: { x: 0.76, y: 0.48 }, shape: 'circle', radius: 0.024, direction: 'left', spread: 14,
+      life: [0.23, 0.65], speed: [0.26, 0.78], size: [0.013, 0.028], sprite: 'streak', colors: ['#e7fcff', '#5d96fb'],
+      drag: 0.6, turbulence: 0.025, alphaCurve: 'fadeOut', scaleCurve: 'shrink', blend: 'lighter',
+      orient: true, stretch: 2.5, rotation: [90, 90], spin: [0, 0]
+    }),
+    makePreset('footstep-dust', 'Footstep Dust', 'nature', 'A low puff that expands and dissipates behind a step on dry ground.', ['dust', 'footstep', 'surface', 'burst'], {
+      duration: 1.2, maxParticles: 42, rate: 0, burst: 26,
+      origin: { x: 0.55, y: 0.72 }, shape: 'box', width: 0.04, height: 0.04, direction: 'angle', angle: -160, spread: 64,
+      life: [0.28, 0.72], speed: [0.08, 0.37], size: [0.04, 0.095], sprite: 'smoke', colors: ['#d9ba89', '#906749'],
+      gravity: { x: 0, y: -0.06 }, drag: 2, alpha: 0.45, alphaCurve: 'fadeOut', scaleCurve: 'grow', blend: 'source-over'
+    }),
+    makePreset('stone-debris', 'Stone & Wood Debris', 'combat', 'Tumbling grey stone chips and warm wood splinters scatter after a surface breaks.', ['stone', 'wood', 'debris', 'surface'], {
+      duration: 1.7, maxParticles: 56, rate: 0, burst: 39,
+      origin: { x: 0.5, y: 0.66 }, shape: 'circle', radius: 0.052, direction: 'up', spread: 148,
+      life: [0.52, 1.05], speed: [0.22, 0.74], size: [0.018, 0.049], sprite: 'shard', colors: ['#b6bbc6', '#a06338'],
+      gravity: { x: 0, y: 0.94 }, drag: 0.45, alphaCurve: 'fadeOut', scaleCurve: 'constant', blend: 'source-over', spin: [-410, 410]
+    }),
+    makePreset('pollen-drift', 'Pollen Drift', 'nature', 'Small golden grains drift with the wind and catch the light.', ['pollen', 'motes', 'nature', 'ambient'], {
+      duration: 5, maxParticles: 92, rate: 15, burst: 24,
+      origin: { x: 0.44, y: 0.55 }, shape: 'box', width: 0.72, height: 0.65, direction: 'right', spread: 35,
+      life: [2.6, 4.6], speed: [0.055, 0.13], size: [0.006, 0.016], sprite: 'dot', colors: ['#fff4b0', '#d8a04c'],
+      gravity: { x: 0.012, y: -0.014 }, turbulence: 0.036, alpha: 0.76, alphaCurve: 'fadeInOut', scaleCurve: 'pulse', blend: 'source-over'
     })
   ];
 

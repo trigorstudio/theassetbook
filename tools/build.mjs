@@ -511,9 +511,13 @@ if (fs.existsSync(path.join(ROOT, '3d', 'glb'))) {
 if (fs.existsSync(path.join(ROOT, '3d', 'procedural'))) {
   copyDir(path.join(ROOT, '3d', 'procedural'), path.join(PUBLIC, '3d', 'procedural'));
 }
-for (const file of ['README.md', 'llms.txt', 'LICENSE']) {
+for (const file of ['README.md', 'llms.txt', 'LICENSE', '3d/CATALOG.md']) {
   const src = path.join(ROOT, file);
-  if (fs.existsSync(src)) fs.copyFileSync(src, path.join(PUBLIC, file));
+  if (fs.existsSync(src)) {
+    const dest = path.join(PUBLIC, file);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.copyFileSync(src, dest);
+  }
 }
 let bundleFiles = 0;
 const countFiles = (dir) => {

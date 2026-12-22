@@ -1,6 +1,6 @@
 /* ASSET BOOK · screen transitions
    Pure Canvas 2D transition renderers. Every draw function is a pure function
-   of normalized time t (0→1): the screen is fully covered at t = 0.5. */
+   of normalized time t (0→1). Wipes cover the midpoint; composite types render both scenes. */
 (function (global) {
   'use strict';
 
@@ -462,6 +462,70 @@
   fxType('fx-pixelate', 'Pixelate / Depixelate', ['pixelate', 'mosaic', 'scene'], 'The whole screen collapses into huge pixels before resolving into the next scene.', pixelateScene);
   fxType('fx-spin-wipe', 'Spinning Pinwheel', ['spin', 'pinwheel', 'rotation'], 'A rotating black pinwheel spins across the frame like a fast camera whip.', spinWipe);
   fxType('fx-glitch-slices', 'Glitch Slices', ['glitch', 'slices', 'digital'], 'Horizontal image slices shear apart with digital noise before snapping to the next screen.', glitchSlices);
+
+  function fadeType(id, name, badge, tags, description, render, composite) {
+    register({
+      id: id,
+      name: name,
+      kind: 'fade',
+      badge: badge,
+      tags: tags,
+      description: description,
+      render: render,
+      composite: !!composite
+    });
+  }
+
+  function fadeThrough(fill) {
+    return function (ctx, w, h, t) {
+      ctx.globalAlpha *= ease(1 - Math.abs(t * 2 - 1));
+      ctx.fillStyle = fill;
+      ctx.fillRect(0, 0, w, h);
+    };
+  }
+
+  function crossfade(ctx, w, h, t, opts) {
+    if (typeof opts.from !== 'function' || typeof opts.to !== 'function') return;
+    if (t >= 1) { opts.to(ctx, w, h); return; }
+    ctx.save();
+    opts.from(ctx, w, h);
+    ctx.restore();
+    if (t <= 0) return;
+    var layer = scratch(w, h, false);
+    if (!layer) return;
+    var g = layer.getContext('2d');
+    g.clearRect(0, 0, w, h);
+    g.save();
+    opts.to(g, w, h);
+    g.restore();
+    ctx.globalAlpha *= t;
+    ctx.drawImage(layer, 0, 0);
+  }
+
+  function slidePush(ctx, w, h, t, opts) {
+    if (typeof opts.from !== 'function' || typeof opts.to !== 'function') return;
+    var offset = Math.round(w * ease(t));
+    if (offset < w) {
+      ctx.save();
+      ctx.translate(-offset, 0);
+      opts.from(ctx, w, h);
+      ctx.restore();
+    }
+    if (offset > 0) {
+      ctx.save();
+      ctx.translate(w - offset, 0);
+      opts.to(ctx, w, h);
+      ctx.restore();
+    }
+  }
+
+  fadeType('fade-black', 'Fade Black', 'FADE', ['fade', 'black', 'scene'], 'Fade to black, swap scenes at full cover, then fade back in.', fadeThrough('#000000'));
+  fadeType('fade-white', 'Fade White', 'FADE', ['fade', 'white', 'scene'], 'Fade gently through solid white before revealing the destination scene.', fadeThrough('#ffffff'));
+  fadeType('crossfade', 'Crossfade', 'BLEND', ['fade', 'blend', 'scene'], 'Blend both scenes directly with a linear opacity ramp, without an intervening solid colour.', crossfade, true);
+  fadeType('slide-push', 'Slide Push', 'PUSH', ['slide', 'push', 'scene'], 'The new scene enters from the right and pushes the previous scene out to the left.', slidePush, true);
+  fadeType('ui-crossfade', 'UI Crossfade', 'UI', ['fade', 'interface', 'reduced motion'], 'Flash-free interface transition: ease between panels without moving them. For reduced motion, skip the animation and show the new panel immediately.', function (ctx, w, h, t, opts) {
+    crossfade(ctx, w, h, opts.reducedMotion ? 1 : ease(t), opts);
+  }, true);
 
   function byId(id) {
     for (var i = 0; i < TYPES.length; i++) if (TYPES[i].id === id) return TYPES[i];
