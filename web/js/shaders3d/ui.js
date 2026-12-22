@@ -44,10 +44,10 @@ function defaults(type) {
 }
 
 function cardThumb(type) {
-  const inst = type.create();
+  const inst = type.create({ thumbnail: true });
   if (viewer && viewer.renderer) viewer.renderer.toneMapping = inst.flat2d ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
   if (inst.resize) inst.resize(320, 180);
-  viewer.setInstance(inst, defaults(type));
+  viewer.setInstance(inst, { ...defaults(type), ...type.thumbnailParams });
   viewer.render(1.4);
   const out = document.createElement('canvas');
   out.width = 320;

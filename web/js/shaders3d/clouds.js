@@ -6,42 +6,45 @@ uniform float uCoverage;
 uniform float uScale;
 uniform vec2 uRes;
 ${NOISE_GLSL}
+float puff(vec3 p, vec3 center, vec3 size) {
+  return 1.0 - length((p - center) / size);
+}
 float density(vec3 p) {
-  float d = fbm3(p * uScale + vec3(0.0, uTime * 0.03, uTime * 0.05));
-  d = smoothstep(0.42 - uCoverage * 0.25, 0.78, d);
-  return d;
+  float shape = max(
+    puff(p, vec3(-1.35, -0.20, -0.20), vec3(1.35, 0.72, 0.95)),
+    puff(p, vec3(-0.45, 0.25, 0.15), vec3(1.05, 1.10, 1.05))
+  );
+  shape = max(shape, puff(p, vec3(0.65, -0.08, 0.05), vec3(1.30, 0.92, 1.15)));
+  shape = max(shape, puff(p, vec3(1.65, -0.30, -0.35), vec3(1.05, 0.60, 0.78)));
+  float noise = fbm3(p * (uScale * 1.6) + vec3(0.0, uTime * 0.03, uTime * 0.05));
+  return smoothstep(0.04, 0.6, shape + (noise - 0.6) * 0.95 + (uCoverage - 0.5) * 0.48);
 }
 void main() {
   vec2 uv = gl_FragCoord.xy / uRes;
   vec2 q = (uv - 0.5) * vec2(uRes.x / uRes.y, 1.0);
-  vec3 ro = vec3(0.0, 0.1, 3.2);
-  vec3 rd = normalize(vec3(q, -1.4));
-  float t0 = 0.0, t1 = 6.0;
-  if (abs(rd.y) < 0.001) rd.y = 0.001;
-  float a = (0.2 - ro.y) / rd.y;
-  float b = (1.6 - ro.y) / rd.y;
-  t0 = max(0.0, min(a, b));
-  t1 = max(t0, max(a, b));
+  vec3 ro = vec3(0.0, 0.2, 5.2);
+  vec3 rd = normalize(vec3(q, -1.5));
+  float t0 = (ro.z - 1.8) / -rd.z;
+  float t1 = (ro.z + 1.8) / -rd.z;
 
-  vec3 col = mix(vec3(0.05, 0.12, 0.2), vec3(0.45, 0.62, 0.78), uv.y);
-  vec3 sunDir = normalize(vec3(0.7, 0.5, -0.4));
+  vec3 sky = mix(vec3(0.49, 0.66, 0.79), vec3(0.13, 0.27, 0.45), uv.y);
+  vec3 sunDir = normalize(vec3(-0.65, 0.70, 0.30));
   float acc = 0.0;
   vec3 cloud = vec3(0.0);
   float stepSize = (t1 - t0) / 40.0;
   for (int i = 0; i < 40; i++) {
-    vec3 p = ro + rd * (t0 + stepSize * float(i));
+    vec3 p = ro + rd * (t0 + stepSize * (float(i) + 0.5));
     float d = density(p);
     if (d > 0.01) {
-      float light = density(p + sunDir * 0.25);
-      float shade = clamp(1.25 - light, 0.25, 1.1);
-      vec3 c = mix(vec3(0.55, 0.6, 0.68), vec3(1.0, 0.98, 0.94), shade);
-      cloud += (1.0 - acc) * d * c * stepSize * 1.6;
-      acc += (1.0 - acc) * d * stepSize * 1.6;
+      float shadow = density(p + sunDir * 0.44);
+      vec3 c = mix(vec3(1.0, 0.97, 0.91), vec3(0.41, 0.51, 0.66), shadow);
+      float weight = (1.0 - acc) * (1.0 - exp(-d * stepSize * 5.0));
+      cloud += weight * c;
+      acc += weight;
     }
     if (acc > 0.98) break;
   }
-  col = mix(col, cloud, clamp(acc, 0.0, 1.0));
-  gl_FragColor = vec4(col, 1.0);
+  gl_FragColor = vec4(cloud + sky * (1.0 - acc), 1.0);
 }
 `;
 

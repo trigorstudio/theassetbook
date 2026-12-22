@@ -7,6 +7,7 @@
     { key: 'medieval', label: 'Medieval', color: '#d8a35f', blurb: 'Camp props, storage and tavern dressing.' },
     { key: 'town', label: 'Town', color: '#9fc6e8', blurb: 'Streets, housing and quiet roadside clutter.' }
   ];
+  var DARK_PREVIEWS = ['dead-tree', 'tree', 'bush', 'cactus', 'fern', 'flowers'];
 
   var el = function (id) { return document.getElementById(id); };
   var manifest = null;
@@ -37,7 +38,13 @@
     if (!m) return;
     cardCanvas.width = 320;
     cardCanvas.height = 180;
-    window.GLB.render(cardCanvas, m, { yaw: -0.62, pitch: 0.3, dist: fitDist(m) });
+    var darkPreview = DARK_PREVIEWS.indexOf(prop.id) !== -1;
+    window.GLB.render(cardCanvas, m, {
+      yaw: prop.id === 'dead-tree' ? -0.28 : -0.62,
+      pitch: darkPreview ? 0.22 : 0.3,
+      dist: fitDist(m) * (darkPreview ? 1.12 : 1),
+      darkPreview: darkPreview
+    });
   }
 
   function card(prop) {
