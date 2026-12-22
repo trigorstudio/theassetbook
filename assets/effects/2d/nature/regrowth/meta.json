@@ -9,6 +9,7 @@
     "leaves"
   ],
   "description": "A nature heal: leaves spiral up around the target, soft green rings bloom and golden motes drift. Restoration without violence.",
+  "description_fr": "Un soin de la nature : des feuilles montent en spirale autour de la cible, des anneaux vert tendre s'épanouissent et des particules dorées dérivent. Une guérison tout en douceur.",
   "duration": 1.3,
   "blend": "lighter",
   "order": 5,

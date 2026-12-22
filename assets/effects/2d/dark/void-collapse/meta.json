@@ -8,7 +8,8 @@
     "implosion",
     "ultimate"
   ],
-  "description": "Le vide aspire tout : particules qui convergent vers un noyau noir, puis implosion et onde violette. Un sort ultime qui prend son temps avant de claquer.",
+  "description": "The void pulls everything in: particles converge on a dark core before an implosion sends out a violet shockwave. A slow-building ultimate spell.",
+  "description_fr": "Le vide aspire tout : des particules convergent vers un noyau noir, puis laissent place à une implosion et à une onde violette. Un sort ultime qui monte lentement en puissance.",
   "duration": 1.15,
   "blend": "lighter",
   "order": 4,

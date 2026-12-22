@@ -4,6 +4,7 @@
   "category": "status",
   "tags": ["status", "regen", "heal", "buff"],
   "description": "A soft green blessing: motes bloom around the target, keep rising in a loop, then settle. Start / loop / end states.",
+  "description_fr": "Une douce bénédiction verte : des particules éclosent autour de la cible, continuent de s'élever en boucle, puis retombent. Début, boucle et fin.",
   "duration": 3.1,
   "blend": "lighter",
   "order": 6,

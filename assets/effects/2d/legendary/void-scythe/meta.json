@@ -4,6 +4,7 @@
   "category": "legendary",
   "tags": ["legendary", "scythe", "dark", "void"],
   "description": "A scythe of pure void sweeps a wide crescent, tearing a rift that pulls soul wisps inward.",
+  "description_fr": "Une faux de vide pur décrit un large croissant et déchire une faille qui aspire des lueurs d'âmes.",
   "duration": 0.9,
   "blend": "lighter",
   "order": 5,

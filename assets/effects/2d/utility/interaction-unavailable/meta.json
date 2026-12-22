@@ -1,0 +1,20 @@
+{
+  "id": "interaction-unavailable",
+  "name": "Interaction Unavailable",
+  "category": "utility",
+  "tags": [
+    "interaction",
+    "blocked",
+    "denied"
+  ],
+  "description": "A red prohibition sign gives a quick side-to-side shake and fades, signaling that an action is unavailable.",
+  "description_fr": "Un symbole d'interdiction rouge oscille brièvement de gauche à droite, puis s'efface pour signaler une action indisponible.",
+  "duration": 0.65,
+  "blend": "lighter",
+  "order": 4,
+  "colors": {
+    "primary": "#ff625c",
+    "secondary": "#ffd2bb"
+  },
+  "sfx": "utility"
+}

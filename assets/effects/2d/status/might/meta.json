@@ -4,6 +4,7 @@
   "category": "status",
   "tags": ["status", "buff", "rage", "aura"],
   "description": "A red battle aura pulses around the target with shockwaves and rising embers. Ignites, keeps pulsing, then burns out. Start / loop / end states.",
+  "description_fr": "Une aura de combat rouge pulse autour de la cible, avec des ondes de choc et des braises ascendantes. Elle s'embrase, pulse, puis s'éteint. Début, boucle et fin.",
   "duration": 2.7,
   "blend": "lighter",
   "order": 11,

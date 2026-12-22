@@ -4,6 +4,7 @@
   "category": "status",
   "tags": ["status", "buff", "haste", "speed"],
   "description": "Cyan wind streaks whip around the target in the direction of travel. Spins up, keeps rushing, then settles. Start / loop / end states.",
+  "description_fr": "Des traînées de vent cyan tourbillonnent autour de la cible dans le sens de son déplacement. Elles accélèrent, gardent leur élan, puis s'apaisent. Début, boucle et fin.",
   "duration": 2.5,
   "blend": "lighter",
   "order": 8,

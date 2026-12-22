@@ -1,0 +1,20 @@
+{
+  "id": "quest-complete",
+  "name": "Quest Complete",
+  "category": "utility",
+  "tags": [
+    "quest",
+    "complete",
+    "success"
+  ],
+  "description": "A green check mark draws itself inside a bright badge, followed by a small fan of celebratory sparks.",
+  "description_fr": "Une coche verte se dessine dans un médaillon lumineux, puis une petite gerbe d'étincelles célèbre la validation de la quête.",
+  "duration": 1.15,
+  "blend": "lighter",
+  "order": 3,
+  "colors": {
+    "primary": "#5ee48b",
+    "secondary": "#d9ffe1"
+  },
+  "sfx": "utility"
+}

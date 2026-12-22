@@ -4,6 +4,7 @@
   "category": "status",
   "tags": ["status", "poison", "dots", "debuff"],
   "description": "Green bubbles rise from a sickly pool: the aura appears, keeps bubbling, then dissolves. Start / loop / end states.",
+  "description_fr": "Des bulles vertes montent d'une flaque malsaine. L'aura apparaît, continue de bouillonner, puis se dissipe. Début, boucle et fin.",
   "duration": 3.25,
   "blend": "lighter",
   "order": 2,

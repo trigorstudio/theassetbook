@@ -4,6 +4,7 @@
   "category": "status",
   "tags": ["status", "buff", "charge", "energy"],
   "description": "Golden energy erupts around the target and keeps streaming upward, anime-style. Charges up, holds with lightning, then dissipates. Start / loop / end states.",
+  "description_fr": "Une énergie dorée jaillit autour de la cible et fuse vers le haut, façon anime. Elle se charge, persiste avec des éclairs, puis se dissipe. Début, boucle et fin.",
   "duration": 2.95,
   "blend": "lighter",
   "order": 10,

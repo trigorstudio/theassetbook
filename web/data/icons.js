@@ -3,7 +3,7 @@ window.ICON_MANIFEST = {
   "name": "ASSET BOOK",
   "kind": "icons",
   "stats": {
-    "icons": 91
+    "icons": 96
   },
   "icons": [
     {
@@ -858,7 +858,7 @@ window.ICON_MANIFEST = {
         "implosion",
         "ultimate"
       ],
-      "description": "Le vide aspire tout : particules qui convergent vers un noyau noir, puis implosion et onde violette. Un sort ultime qui prend son temps avant de claquer.",
+      "description": "The void pulls everything in: particles converge on a dark core before an implosion sends out a violet shockwave. A slow-building ultimate spell.",
       "file": "assets/icons/effects/void-collapse.png",
       "source": "effect"
     },
@@ -1196,6 +1196,72 @@ window.ICON_MANIFEST = {
       ],
       "description": "A dragon-headed spear pierces forward, its energy coiling around the shaft before bursting at the tip.",
       "file": "assets/icons/effects/dragon-spear.png",
+      "source": "effect"
+    },
+    {
+      "id": "loot-pickup",
+      "name": "Loot Pickup",
+      "category": "support",
+      "tags": [
+        "loot",
+        "pickup",
+        "reward"
+      ],
+      "description": "A faceted gem pops up from the ground, then bursts into golden sparks as it is collected.",
+      "file": "assets/icons/effects/loot-pickup.png",
+      "source": "effect"
+    },
+    {
+      "id": "save-point",
+      "name": "Save Point",
+      "category": "support",
+      "tags": [
+        "save",
+        "checkpoint",
+        "beacon"
+      ],
+      "description": "A cyan beacon lights up over a ground seal, sending soft rings upward to confirm a save.",
+      "file": "assets/icons/effects/save-point.png",
+      "source": "effect"
+    },
+    {
+      "id": "quest-complete",
+      "name": "Quest Complete",
+      "category": "support",
+      "tags": [
+        "quest",
+        "complete",
+        "success"
+      ],
+      "description": "A green check mark draws itself inside a bright badge, followed by a small fan of celebratory sparks.",
+      "file": "assets/icons/effects/quest-complete.png",
+      "source": "effect"
+    },
+    {
+      "id": "interaction-unavailable",
+      "name": "Interaction Unavailable",
+      "category": "support",
+      "tags": [
+        "interaction",
+        "blocked",
+        "denied"
+      ],
+      "description": "A red prohibition sign gives a quick side-to-side shake and fades, signaling that an action is unavailable.",
+      "file": "assets/icons/effects/interaction-unavailable.png",
+      "source": "effect"
+    },
+    {
+      "id": "spawn-despawn",
+      "name": "Spawn & Despawn",
+      "category": "support",
+      "tags": [
+        "spawn",
+        "despawn",
+        "summon",
+        "vanish"
+      ],
+      "description": "Particles gather into a lit silhouette and scatter again, showing an entity appearing and disappearing.",
+      "file": "assets/icons/effects/spawn-despawn.png",
       "source": "effect"
     }
   ]

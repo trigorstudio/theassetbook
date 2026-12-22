@@ -4,6 +4,7 @@
   "category": "status",
   "tags": ["status", "stun", "control", "debuff"],
   "description": "Dizzy stars orbit the target: pop in, spin while the stun lasts, then fall away. Start / loop / end states.",
+  "description_fr": "Des étoiles de vertige apparaissent, tournent autour de la cible pendant l'étourdissement, puis retombent. Début, boucle et fin.",
   "duration": 2.7,
   "blend": "lighter",
   "order": 1,

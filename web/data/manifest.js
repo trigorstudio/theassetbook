@@ -2,15 +2,15 @@
 window.EFFECT_MANIFEST = {
   "name": "ASSET BOOK",
   "version": "1.0.0",
-  "generatedAt": "2026-12-14T15:57:05.932Z",
+  "generatedAt": "2026-12-22T00:12:41.407Z",
   "stage": {
     "width": 320,
     "height": 180
   },
   "stats": {
-    "effects": 76,
+    "effects": 81,
     "categories": 12,
-    "totalDuration": 99.56
+    "totalDuration": 105.06
   },
   "categories": [
     {
@@ -83,7 +83,7 @@ window.EFFECT_MANIFEST = {
       "key": "utility",
       "label": "Utilitaire",
       "color": "#a8b0c2",
-      "blurb": "Niveau supérieur, étourdissement, téléportation"
+      "blurb": "Ramassage, sauvegarde, validation de quête, interaction indisponible, apparition et disparition"
     }
   ],
   "effects": [
@@ -953,7 +953,7 @@ window.EFFECT_MANIFEST = {
         "phoenix"
       ],
       "description": "A fire heal: warm embers spiral upward around the target, soft flame feathers and a golden pulse. Mending by controlled flame.",
-      "descriptionFr": null,
+      "descriptionFr": "Un soin de feu : des braises chaudes montent en spirale autour de la cible, accompagnées de plumes de flamme et d'une pulsation dorée. Le feu maîtrisé devient guérisseur.",
       "duration": 1.25,
       "blend": "lighter",
       "order": 6,
@@ -1539,7 +1539,7 @@ window.EFFECT_MANIFEST = {
         "spell"
       ],
       "description": "A lance of golden light strikes the target from above: flash, shock ring and a cross-shaped flare. The basic holy attack.",
-      "descriptionFr": null,
+      "descriptionFr": "Une lance de lumière dorée frappe la cible d'en haut : flash, onde de choc et éclat en forme de croix. L'attaque sacrée de base.",
       "duration": 0.9,
       "blend": "lighter",
       "order": 3,
@@ -1619,7 +1619,7 @@ window.EFFECT_MANIFEST = {
         "aoe"
       ],
       "description": "A burst of sacred light expands around the caster: bright ring, radiant spokes and rising motes. Offensive AoE or consecration.",
-      "descriptionFr": null,
+      "descriptionFr": "Une explosion de lumière sacrée se propage autour du lanceur : anneau brillant, rayons et particules ascendantes. Pour une attaque de zone ou une consécration.",
       "duration": 0.95,
       "blend": "lighter",
       "order": 4,
@@ -1699,7 +1699,7 @@ window.EFFECT_MANIFEST = {
         "ultimate"
       ],
       "description": "A pillar of judgment slams down on a rune circle, pulsing twice. Big holy damage with a ground seal and rising light.",
-      "descriptionFr": null,
+      "descriptionFr": "Un pilier de jugement s'abat sur un cercle de runes et pulse deux fois. De lourds dégâts sacrés, un sceau au sol et une lumière qui s'élève.",
       "duration": 1.2,
       "blend": "lighter",
       "order": 5,
@@ -1868,8 +1868,8 @@ window.EFFECT_MANIFEST = {
         "implosion",
         "ultimate"
       ],
-      "description": "Le vide aspire tout : particules qui convergent vers un noyau noir, puis implosion et onde violette. Un sort ultime qui prend son temps avant de claquer.",
-      "descriptionFr": null,
+      "description": "The void pulls everything in: particles converge on a dark core before an implosion sends out a violet shockwave. A slow-building ultimate spell.",
+      "descriptionFr": "Le vide aspire tout : des particules convergent vers un noyau noir, puis laissent place à une implosion et à une onde violette. Un sort ultime qui monte lentement en puissance.",
       "duration": 1.15,
       "blend": "lighter",
       "order": 4,
@@ -2139,7 +2139,7 @@ window.EFFECT_MANIFEST = {
         "leaves"
       ],
       "description": "A nature heal: leaves spiral up around the target, soft green rings bloom and golden motes drift. Restoration without violence.",
-      "descriptionFr": null,
+      "descriptionFr": "Un soin de la nature : des feuilles montent en spirale autour de la cible, des anneaux vert tendre s'épanouissent et des particules dorées dérivent. Une guérison tout en douceur.",
       "duration": 1.3,
       "blend": "lighter",
       "order": 5,
@@ -2510,7 +2510,7 @@ window.EFFECT_MANIFEST = {
         "debuff"
       ],
       "description": "Dizzy stars orbit the target: pop in, spin while the stun lasts, then fall away. Start / loop / end states.",
-      "descriptionFr": null,
+      "descriptionFr": "Des étoiles de vertige apparaissent, tournent autour de la cible pendant l'étourdissement, puis retombent. Début, boucle et fin.",
       "duration": 2.7,
       "blend": "lighter",
       "order": 1,
@@ -2548,7 +2548,7 @@ window.EFFECT_MANIFEST = {
         "debuff"
       ],
       "description": "Green bubbles rise from a sickly pool: the aura appears, keeps bubbling, then dissolves. Start / loop / end states.",
-      "descriptionFr": null,
+      "descriptionFr": "Des bulles vertes montent d'une flaque malsaine. L'aura apparaît, continue de bouillonner, puis se dissipe. Début, boucle et fin.",
       "duration": 3.25,
       "blend": "lighter",
       "order": 2,
@@ -2586,7 +2586,7 @@ window.EFFECT_MANIFEST = {
         "dots"
       ],
       "description": "Flames float in mid-air around an invisible body: no character drawn, just fire clinging to the silhouette. Start / loop / end states.",
-      "descriptionFr": null,
+      "descriptionFr": "Des flammes flottent autour d'un corps invisible : aucun personnage n'est dessiné, seul le feu épouse la silhouette. Début, boucle et fin.",
       "duration": 2.5,
       "blend": "lighter",
       "order": 3,
@@ -2624,7 +2624,7 @@ window.EFFECT_MANIFEST = {
         "debuff"
       ],
       "description": "Ice crystals seal the target, frost shimmers while the freeze holds, then the shell cracks apart. Start / loop / end states.",
-      "descriptionFr": null,
+      "descriptionFr": "Des cristaux de glace emprisonnent la cible. Le givre scintille tant que le gel dure, puis la coque se fissure et se brise. Début, boucle et fin.",
       "duration": 3.15,
       "blend": "lighter",
       "order": 4,
@@ -2662,7 +2662,7 @@ window.EFFECT_MANIFEST = {
         "wound"
       ],
       "description": "A wound drips: droplets fall and pool, keep bleeding in a loop, then stop. Start / loop / end states.",
-      "descriptionFr": null,
+      "descriptionFr": "Une blessure saigne : les gouttes tombent et forment une flaque, puis le saignement se poursuit en boucle avant de s'arrêter. Début, boucle et fin.",
       "duration": 2.9,
       "blend": "lighter",
       "order": 5,
@@ -2700,7 +2700,7 @@ window.EFFECT_MANIFEST = {
         "buff"
       ],
       "description": "A soft green blessing: motes bloom around the target, keep rising in a loop, then settle. Start / loop / end states.",
-      "descriptionFr": null,
+      "descriptionFr": "Une douce bénédiction verte : des particules éclosent autour de la cible, continuent de s'élever en boucle, puis retombent. Début, boucle et fin.",
       "duration": 3.1,
       "blend": "lighter",
       "order": 6,
@@ -2738,7 +2738,7 @@ window.EFFECT_MANIFEST = {
         "heal"
       ],
       "description": "A tiny fairy circles the target trailing sparkles. Appears, keeps orbiting, then flutters away. Start / loop / end states.",
-      "descriptionFr": null,
+      "descriptionFr": "Une petite fée tourne autour de la cible en semant des étincelles. Elle apparaît, poursuit sa ronde, puis s'envole. Début, boucle et fin.",
       "duration": 3.4,
       "blend": "lighter",
       "order": 7,
@@ -2776,7 +2776,7 @@ window.EFFECT_MANIFEST = {
         "speed"
       ],
       "description": "Cyan wind streaks whip around the target in the direction of travel. Spins up, keeps rushing, then settles. Start / loop / end states.",
-      "descriptionFr": null,
+      "descriptionFr": "Des traînées de vent cyan tourbillonnent autour de la cible dans le sens de son déplacement. Elles accélèrent, gardent leur élan, puis s'apaisent. Début, boucle et fin.",
       "duration": 2.5,
       "blend": "lighter",
       "order": 8,
@@ -2814,7 +2814,7 @@ window.EFFECT_MANIFEST = {
         "protection"
       ],
       "description": "A hexagonal barrier snaps up around the target and shimmers while it holds, then cracks and falls. Start / loop / end states.",
-      "descriptionFr": null,
+      "descriptionFr": "Une barrière hexagonale se déploie d'un coup autour de la cible et scintille tant qu'elle tient, puis se fissure et s'effondre. Début, boucle et fin.",
       "duration": 3.6,
       "blend": "lighter",
       "order": 9,
@@ -2852,7 +2852,7 @@ window.EFFECT_MANIFEST = {
         "energy"
       ],
       "description": "Golden energy erupts around the target and keeps streaming upward, anime-style. Charges up, holds with lightning, then dissipates. Start / loop / end states.",
-      "descriptionFr": null,
+      "descriptionFr": "Une énergie dorée jaillit autour de la cible et fuse vers le haut, façon anime. Elle se charge, persiste avec des éclairs, puis se dissipe. Début, boucle et fin.",
       "duration": 2.95,
       "blend": "lighter",
       "order": 10,
@@ -2890,7 +2890,7 @@ window.EFFECT_MANIFEST = {
         "aura"
       ],
       "description": "A red battle aura pulses around the target with shockwaves and rising embers. Ignites, keeps pulsing, then burns out. Start / loop / end states.",
-      "descriptionFr": null,
+      "descriptionFr": "Une aura de combat rouge pulse autour de la cible, avec des ondes de choc et des braises ascendantes. Elle s'embrase, pulse, puis s'éteint. Début, boucle et fin.",
       "duration": 2.7,
       "blend": "lighter",
       "order": 11,
@@ -2928,7 +2928,7 @@ window.EFFECT_MANIFEST = {
         "concentration"
       ],
       "description": "Calm rings and orbiting runes lock the mind in place. Appears, circles steadily, then dissolves. Start / loop / end states.",
-      "descriptionFr": null,
+      "descriptionFr": "Des anneaux paisibles et des runes en orbite fixent l'attention. L'effet apparaît, tourne à un rythme régulier, puis se dissipe. Début, boucle et fin.",
       "duration": 3.25,
       "blend": "lighter",
       "order": 12,
@@ -2966,7 +2966,7 @@ window.EFFECT_MANIFEST = {
         "iai"
       ],
       "description": "An iai draw: one impossibly clean cut across the target, silver-blue afterimages and a glint where the blade leaves.",
-      "descriptionFr": null,
+      "descriptionFr": "Un dégainé d'iai : une coupe d'une netteté irréelle traverse la cible, avec des rémanences bleu argenté et un éclat au départ de la lame.",
       "duration": 0.6,
       "blend": "lighter",
       "order": 1,
@@ -3006,7 +3006,7 @@ window.EFFECT_MANIFEST = {
         "slam"
       ],
       "description": "A rune hammer falls wreathed in lightning and detonates on impact, bolts crawling outward from the crater.",
-      "descriptionFr": null,
+      "descriptionFr": "Un marteau runique s'abat, enveloppé d'éclairs, et explose à l'impact. Des arcs électriques se propagent depuis le cratère.",
       "duration": 0.95,
       "blend": "lighter",
       "order": 2,
@@ -3046,7 +3046,7 @@ window.EFFECT_MANIFEST = {
         "slash"
       ],
       "description": "A burning greatsword cleaves diagonally: the blade leaves a trail of fire and the tip erupts.",
-      "descriptionFr": null,
+      "descriptionFr": "Une épée à deux mains enflammée fend l'air en diagonale : la lame laisse une traînée de feu et la pointe jaillit dans une gerbe de flammes.",
       "duration": 0.7,
       "blend": "lighter",
       "order": 3,
@@ -3086,7 +3086,7 @@ window.EFFECT_MANIFEST = {
         "sweep"
       ],
       "description": "A frozen glaive sweeps wide and leaves a row of ice spikes along the path before shattering at the tip.",
-      "descriptionFr": null,
+      "descriptionFr": "Une vouge givrée balaie un large arc, laissant une rangée de pics de glace dans son sillage avant que la glace n'éclate à la pointe.",
       "duration": 0.85,
       "blend": "lighter",
       "order": 4,
@@ -3131,7 +3131,7 @@ window.EFFECT_MANIFEST = {
         "void"
       ],
       "description": "A scythe of pure void sweeps a wide crescent, tearing a rift that pulls soul wisps inward.",
-      "descriptionFr": null,
+      "descriptionFr": "Une faux de vide pur décrit un large croissant et déchire une faille qui aspire des lueurs d'âmes.",
       "duration": 0.9,
       "blend": "lighter",
       "order": 5,
@@ -3171,7 +3171,7 @@ window.EFFECT_MANIFEST = {
         "thrust"
       ],
       "description": "A dragon-headed spear pierces forward, its energy coiling around the shaft before bursting at the tip.",
-      "descriptionFr": null,
+      "descriptionFr": "Une lance à tête de dragon frappe droit devant. Son énergie s'enroule autour de la hampe avant d'éclater à la pointe.",
       "duration": 0.8,
       "blend": "lighter",
       "order": 6,
@@ -3199,6 +3199,172 @@ window.EFFECT_MANIFEST = {
       "file": "assets/effects/2d/legendary/dragon-spear/dragon-spear.js",
       "metaFile": "assets/effects/2d/legendary/dragon-spear/meta.json",
       "icon": "assets/icons/effects/dragon-spear.png"
+    },
+    {
+      "id": "loot-pickup",
+      "name": "Loot Pickup",
+      "category": "utility",
+      "tags": [
+        "loot",
+        "pickup",
+        "reward"
+      ],
+      "description": "A faceted gem pops up from the ground, then bursts into golden sparks as it is collected.",
+      "descriptionFr": "Une gemme taillée bondit du sol, puis éclate en étincelles dorées au ramassage.",
+      "duration": 0.9,
+      "blend": "lighter",
+      "order": 1,
+      "loopable": true,
+      "colors": {
+        "primary": "#ffbc43",
+        "secondary": "#fff1aa"
+      },
+      "impact": {
+        "times": [],
+        "count": 1,
+        "spread": 0
+      },
+      "status": null,
+      "sfx": "utility",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/utility/loot-pickup",
+      "file": "assets/effects/2d/utility/loot-pickup/loot-pickup.js",
+      "metaFile": "assets/effects/2d/utility/loot-pickup/meta.json",
+      "icon": "assets/icons/effects/loot-pickup.png"
+    },
+    {
+      "id": "save-point",
+      "name": "Save Point",
+      "category": "utility",
+      "tags": [
+        "save",
+        "checkpoint",
+        "beacon"
+      ],
+      "description": "A cyan beacon lights up over a ground seal, sending soft rings upward to confirm a save.",
+      "descriptionFr": "Une balise cyan s'allume au-dessus d'un sceau au sol. Des anneaux lumineux s'élèvent pour confirmer la sauvegarde.",
+      "duration": 1.35,
+      "blend": "lighter",
+      "order": 2,
+      "loopable": true,
+      "colors": {
+        "primary": "#55cbff",
+        "secondary": "#d3faff"
+      },
+      "impact": {
+        "times": [],
+        "count": 1,
+        "spread": 0
+      },
+      "status": null,
+      "sfx": "utility",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/utility/save-point",
+      "file": "assets/effects/2d/utility/save-point/save-point.js",
+      "metaFile": "assets/effects/2d/utility/save-point/meta.json",
+      "icon": "assets/icons/effects/save-point.png"
+    },
+    {
+      "id": "quest-complete",
+      "name": "Quest Complete",
+      "category": "utility",
+      "tags": [
+        "quest",
+        "complete",
+        "success"
+      ],
+      "description": "A green check mark draws itself inside a bright badge, followed by a small fan of celebratory sparks.",
+      "descriptionFr": "Une coche verte se dessine dans un médaillon lumineux, puis une petite gerbe d'étincelles célèbre la validation de la quête.",
+      "duration": 1.15,
+      "blend": "lighter",
+      "order": 3,
+      "loopable": true,
+      "colors": {
+        "primary": "#5ee48b",
+        "secondary": "#d9ffe1"
+      },
+      "impact": {
+        "times": [],
+        "count": 1,
+        "spread": 0
+      },
+      "status": null,
+      "sfx": "utility",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/utility/quest-complete",
+      "file": "assets/effects/2d/utility/quest-complete/quest-complete.js",
+      "metaFile": "assets/effects/2d/utility/quest-complete/meta.json",
+      "icon": "assets/icons/effects/quest-complete.png"
+    },
+    {
+      "id": "interaction-unavailable",
+      "name": "Interaction Unavailable",
+      "category": "utility",
+      "tags": [
+        "interaction",
+        "blocked",
+        "denied"
+      ],
+      "description": "A red prohibition sign gives a quick side-to-side shake and fades, signaling that an action is unavailable.",
+      "descriptionFr": "Un symbole d'interdiction rouge oscille brièvement de gauche à droite, puis s'efface pour signaler une action indisponible.",
+      "duration": 0.65,
+      "blend": "lighter",
+      "order": 4,
+      "loopable": true,
+      "colors": {
+        "primary": "#ff625c",
+        "secondary": "#ffd2bb"
+      },
+      "impact": {
+        "times": [],
+        "count": 1,
+        "spread": 0
+      },
+      "status": null,
+      "sfx": "utility",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/utility/interaction-unavailable",
+      "file": "assets/effects/2d/utility/interaction-unavailable/interaction-unavailable.js",
+      "metaFile": "assets/effects/2d/utility/interaction-unavailable/meta.json",
+      "icon": "assets/icons/effects/interaction-unavailable.png"
+    },
+    {
+      "id": "spawn-despawn",
+      "name": "Spawn & Despawn",
+      "category": "utility",
+      "tags": [
+        "spawn",
+        "despawn",
+        "summon",
+        "vanish"
+      ],
+      "description": "Particles gather into a lit silhouette and scatter again, showing an entity appearing and disappearing.",
+      "descriptionFr": "Des particules s'assemblent en une silhouette lumineuse, puis se dispersent : une entité apparaît avant de disparaître.",
+      "duration": 1.45,
+      "blend": "lighter",
+      "order": 5,
+      "loopable": true,
+      "colors": {
+        "primary": "#ac83ff",
+        "secondary": "#f3dcff"
+      },
+      "impact": {
+        "times": [],
+        "count": 1,
+        "spread": 0
+      },
+      "status": null,
+      "sfx": "utility",
+      "engine": "canvas2d",
+      "stage": "320x180",
+      "path": "assets/effects/2d/utility/spawn-despawn",
+      "file": "assets/effects/2d/utility/spawn-despawn/spawn-despawn.js",
+      "metaFile": "assets/effects/2d/utility/spawn-despawn/meta.json",
+      "icon": "assets/icons/effects/spawn-despawn.png"
     }
   ]
 };

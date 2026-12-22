@@ -4,6 +4,7 @@
   "category": "status",
   "tags": ["status", "frozen", "ice", "debuff"],
   "description": "Ice crystals seal the target, frost shimmers while the freeze holds, then the shell cracks apart. Start / loop / end states.",
+  "description_fr": "Des cristaux de glace emprisonnent la cible. Le givre scintille tant que le gel dure, puis la coque se fissure et se brise. Début, boucle et fin.",
   "duration": 3.15,
   "blend": "lighter",
   "order": 4,

@@ -1,0 +1,20 @@
+{
+  "id": "save-point",
+  "name": "Save Point",
+  "category": "utility",
+  "tags": [
+    "save",
+    "checkpoint",
+    "beacon"
+  ],
+  "description": "A cyan beacon lights up over a ground seal, sending soft rings upward to confirm a save.",
+  "description_fr": "Une balise cyan s'allume au-dessus d'un sceau au sol. Des anneaux lumineux s'élèvent pour confirmer la sauvegarde.",
+  "duration": 1.35,
+  "blend": "lighter",
+  "order": 2,
+  "colors": {
+    "primary": "#55cbff",
+    "secondary": "#d3faff"
+  },
+  "sfx": "utility"
+}

@@ -9,6 +9,7 @@
     "aoe"
   ],
   "description": "A burst of sacred light expands around the caster: bright ring, radiant spokes and rising motes. Offensive AoE or consecration.",
+  "description_fr": "Une explosion de lumière sacrée se propage autour du lanceur : anneau brillant, rayons et particules ascendantes. Pour une attaque de zone ou une consécration.",
   "duration": 0.95,
   "blend": "lighter",
   "order": 4,
