@@ -186,33 +186,18 @@ body.no-scroll { overflow: hidden; }
 
 .rail__foot {
   margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  padding-top: 16px;
+  padding-top: 12px;
   border-top: 1px solid var(--line-soft);
 }
-.rail__foot a {
-  font-size: 12px;
-  color: var(--muted);
-  padding: 2px 6px;
-  border-radius: 4px;
-  display: flex;
-  justify-content: space-between;
-}
-.rail__foot a:hover { color: var(--ink); background: #14161d; }
-.rail__foot a span { color: #4e5461; }
-.rail__note {
-  font: 400 9.5px/1.6 var(--mono);
-  color: #4e5461;
-  padding: 6px 6px 0;
-  letter-spacing: 0.02em;
-  white-space: pre-line;
-}
 .rail__label--sub { padding-top: 12px; }
-.rail__social { display: flex; gap: 6px; padding: 0 6px; margin-top: 10px; }
-.rail__social a {
-  width: 28px;
+.rail__social {
+  display: flex;
+  gap: 6px;
+  padding: 0 6px;
+  anchor-name: --rail-social;
+}
+.rail__social a,
+.rail__help-button {
   height: 28px;
   display: grid;
   place-items: center;
@@ -222,12 +207,43 @@ body.no-scroll { overflow: hidden; }
   color: var(--muted);
   transition: color 0.15s, border-color 0.15s, background 0.15s;
 }
-.rail__social a:hover {
+.rail__social a { width: 28px; }
+.rail__help-button { padding: 0 9px; font-size: 12px; cursor: pointer; }
+.rail__social a:hover,
+.rail__help-button:hover,
+.rail__social:has(+ .rail__help:popover-open) .rail__help-button {
   color: var(--gold);
   border-color: rgba(231, 195, 125, 0.4);
   background: #14171e;
 }
 .rail__social svg { width: 14px; height: 14px; display: block; }
+
+.rail__help {
+  display: none;
+  position: fixed;
+  inset: auto auto 54px 16px;
+  bottom: calc(anchor(--rail-social top) + 8px);
+  left: anchor(--rail-social left);
+  width: calc(var(--rail) - 33px);
+  margin: 0;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #0e1015;
+  color: var(--muted);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+.rail__help:popover-open { display: block; }
+.rail__help a {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-radius: 4px;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+.rail__help a:hover { color: var(--ink); background: #14161d; }
+.rail__help a [aria-hidden="true"] { color: var(--dim); }
 
 /* -------------------------------------------------------------------- main -- */
 .main {

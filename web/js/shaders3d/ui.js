@@ -166,8 +166,6 @@ function buildGridNow() {
   if (count) count.textContent = total + ' shaders · ' + TYPES.length + ' 3D + ' + TYPES2D.length + ' 2D';
   const rail = el('nav-shaders-count');
   if (rail) rail.textContent = String(total);
-  const note = el('rail-note');
-  if (note) note.textContent = total + ' shaders · ' + (mode === '2d' ? '2D UI · cave troll' : 'three.js');
   const seg = el('s-mode');
   if (seg) seg.querySelectorAll('button').forEach(function (b) { b.classList.toggle('is-on', b.dataset.smode === mode); });
 }
