@@ -70,9 +70,9 @@
         <span class="nav__name"><i class="dot" style="--c:#7fd7c4"></i><span data-i18n="nav.voxel">Voxels &amp; sprites</span></span>
         <span class="nav__count" id="nav-voxel-count">0</span>
       </button>
-      <button class="nav__item" type="button" id="nav-3d">
-        <span class="nav__name"><i class="dot" style="--c:#e7c37d"></i><span data-i18n="nav.3d">3D props</span></span>
-        <span class="nav__count" id="nav-3d-count">0</span>
+      <button class="nav__item" type="button" id="nav-basic-assets">
+        <span class="nav__name"><i class="dot" style="--c:#e7c37d"></i><span data-i18n="nav.basicAssets">Basic Assets</span></span>
+        <span class="nav__count" id="nav-basic-assets-count">0</span>
       </button>
       <button class="nav__item" type="button" id="nav-algo">
         <span class="nav__name"><i class="dot" style="--c:#9db8ff"></i><span data-i18n="nav.algo">Algorithms</span></span>
@@ -93,10 +93,6 @@
       <button class="nav__item" type="button" id="nav-icons">
         <span class="nav__name"><i class="dot" style="--c:#e8a54b"></i><span data-i18n="nav.icons">Icons</span></span>
         <span class="nav__count" id="nav-icons-count">0</span>
-      </button>
-      <button class="nav__item" type="button" id="nav-mobs">
-        <span class="nav__name"><i class="dot" style="--c:#e0715c"></i><span data-i18n="nav.mobs">Mobs</span></span>
-        <span class="nav__count" id="nav-mobs-count">0</span>
       </button>
     </nav>
 
@@ -247,17 +243,22 @@
       <div class="icons-themes" id="icons-grid"></div>
     </section>
 
-    <section class="props" id="mobs-view" hidden>
-      <div class="props__bar">
-        <p class="mono dim" id="mobs-count">—</p>
+    <section class="props" id="basic-assets-view" aria-labelledby="view-title" hidden>
+      <div class="props__bar basic-assets-bar">
+        <p class="mono dim" id="basic-assets-count">—</p>
+        <div class="dimension-toggle" role="group" aria-labelledby="view-title">
+          <button type="button" data-basic-assets-mode="2d" class="is-on" aria-pressed="true" aria-controls="mobs-grid">2D</button>
+          <button type="button" data-basic-assets-mode="3d" aria-pressed="false" aria-controls="props-grid">3D</button>
+        </div>
       </div>
       <div class="mobs-themes" id="mobs-grid"></div>
+      <div class="props__themes" id="props-grid" hidden></div>
     </section>
 
     <section class="props" id="shader-view" hidden>
       <div class="props__bar">
         <p class="mono dim" id="shader-count">—</p>
-        <div class="shader-mode" id="s-mode" role="group" aria-label="Shader dimension">
+        <div class="dimension-toggle" id="s-mode" role="group" aria-label="Shader dimension">
           <button type="button" data-smode="3d" class="is-on">3D</button>
           <button type="button" data-smode="2d">2D</button>
         </div>
@@ -297,13 +298,6 @@
         </div>
       </div>
       <div class="sounds-sections" id="sounds-grid"></div>
-    </section>
-
-    <section class="props" id="props-view" hidden>
-      <div class="props__bar">
-        <p class="mono dim" id="props-count">—</p>
-      </div>
-      <div class="props__themes" id="props-grid"></div>
     </section>
 
     <footer class="foot">

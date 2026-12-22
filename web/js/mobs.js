@@ -53,10 +53,6 @@
       list.forEach(function (m) { row.appendChild(card(m)); });
       grid.appendChild(row);
     });
-    var count = el('mobs-count');
-    if (count) count.textContent = data.length + ' mobs · transparent PNG';
-    var rail = el('nav-mobs-count');
-    if (rail) rail.textContent = String(data.length);
   }
 
   function open(m) {

@@ -251,13 +251,7 @@
   function mount() {
     if (mounted) return;
     mounted = true;
-    loadProps().then(function () {
-      buildGrid();
-      var count = el('nav-3d-count');
-      if (count) count.textContent = String((manifest || []).length);
-      var rail = el('props-count');
-      if (rail) rail.textContent = (manifest || []).length + ' props';
-    });
+    loadProps().then(buildGrid);
     wire();
   }
 
