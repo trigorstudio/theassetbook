@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="dark">
 <link rel="preload" href="../assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/app.css?v=7">
+<link rel="stylesheet" href="css/app.css?v=8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0c10'/%3E%3Cpath d='M16 5l8 11-8 11-8-11z' fill='none' stroke='%23e7c37d' stroke-width='2'/%3E%3Cpath d='M16 11l4 5-4 5-4-5z' fill='%23e7c37d'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -28,7 +28,23 @@
 
     <select id="lang" class="lang lang--rail" aria-label="Language"></select>
 
-    <nav class="nav" aria-label="Library">
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">
+      <span class="nav-toggle__left">
+        <svg class="nav-toggle__icon" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M2 3.5h12M2 8h12M2 12.5h12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <span class="nav-toggle__kicker" data-i18n="nav.library">Library</span>
+      </span>
+      <span class="nav-toggle__right">
+        <i class="dot" id="nav-active-dot" style="--c:#ff6f5e"></i>
+        <span class="nav-toggle__current" id="nav-active-label" data-i18n="nav.effects">2D effects</span>
+        <svg class="nav-toggle__chev" viewBox="0 0 12 12" aria-hidden="true">
+          <path d="M2.5 4.25L6 7.75l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+    </button>
+
+    <nav class="nav" id="nav" aria-label="Library">
       <p class="rail__label" data-i18n="nav.library">Library</p>
       <a class="nav__item is-active" href="#/" id="nav-2d" aria-current="page">
         <span class="nav__name"><i class="dot" style="--c:#ff6f5e"></i><span data-i18n="nav.effects">2D effects</span></span>
@@ -112,6 +128,7 @@
       </div>
     </div>
   </aside>
+  <div class="nav-backdrop" id="nav-backdrop" hidden></div>
 
   <main class="main" id="main">
     <header class="topbar">
@@ -1264,7 +1281,7 @@
 <script src="js/proc3d/ui.js?v=15"></script>
 <script src="js/gameplay/gameplay.js"></script>
 <script src="js/gameplay/ui.js"></script>
-<script src="js/app.js?v=12"></script>
+<script src="js/app.js?v=13"></script>
 <script src="js/voxel.js"></script>
 <script type="module" src="js/voxel3d.js"></script>
 <script type="module" src="js/leveldesign3d.js"></script>

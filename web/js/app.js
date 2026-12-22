@@ -94,6 +94,11 @@
   var exportBtn = $('#levels-export');
   var dEl = $('#drawer');
   var scrim = $('#scrim');
+  var railEl = $('.rail');
+  var navToggle = $('#nav-toggle');
+  var navBackdrop = $('#nav-backdrop');
+  var navActiveDot = $('#nav-active-dot');
+  var navActiveLabel = $('#nav-active-label');
   var canvasD = $('#d-canvas');
   var toastEl = $('#toast');
   var observed = [];
@@ -141,6 +146,27 @@
       updateImpactPanel();
     }
     applyFilter();
+    syncMobileNavToggle();
+  }
+
+  function setMobileNavOpen(open) {
+    if (!railEl || !navToggle) return;
+    var next = !!open;
+    railEl.classList.toggle('is-nav-open', next);
+    navToggle.setAttribute('aria-expanded', String(next));
+    if (navBackdrop) navBackdrop.hidden = !next;
+  }
+
+  function syncMobileNavToggle() {
+    var active = document.querySelector('.nav .nav__item.is-active');
+    if (!active) return;
+    var labelEl = active.querySelector('.nav__name > span');
+    var dotEl = active.querySelector('.dot');
+    if (navActiveLabel && labelEl) navActiveLabel.textContent = labelEl.textContent;
+    if (navActiveDot && dotEl) {
+      var c = dotEl.style.getPropertyValue('--c');
+      if (c) navActiveDot.style.setProperty('--c', c);
+    }
   }
 
   function buildLangSelect() {
@@ -452,6 +478,8 @@
       if (item.classList.contains('is-active')) item.setAttribute('aria-current', 'page');
       else item.removeAttribute('aria-current');
     });
+    syncMobileNavToggle();
+    setMobileNavOpen(false);
     var activeNav = document.querySelector('.nav .nav__item.is-active');
     var navList = activeNav ? activeNav.closest('.nav') : null;
     if (activeNav && navList) {
@@ -1360,6 +1388,20 @@
   var navMobsBtn = $('#nav-mobs');
   if (navMobsBtn) navMobsBtn.addEventListener('click', function () { setView('mobs', { push: true }); });
 
+  if (navToggle) {
+    navToggle.addEventListener('click', function () {
+      setMobileNavOpen(!railEl.classList.contains('is-nav-open'));
+    });
+  }
+  if (navBackdrop) {
+    navBackdrop.addEventListener('click', function () { setMobileNavOpen(false); });
+  }
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 860 && railEl && railEl.classList.contains('is-nav-open')) {
+      setMobileNavOpen(false);
+    }
+  });
+
   scrim.addEventListener('click', function () { closeDrawer(); });
   $('#d-close').addEventListener('click', function () { closeDrawer(); });
   $('#d-prev').addEventListener('click', function () { stepDrawer(-1); });
@@ -1492,7 +1534,10 @@
       return;
     }
     if (ev.key === 'Escape') {
-      if (drawer.open) { closeDrawer(); }
+      if (railEl && railEl.classList.contains('is-nav-open')) {
+        setMobileNavOpen(false);
+        if (navToggle) navToggle.focus();
+      } else if (drawer.open) { closeDrawer(); }
       else if (document.activeElement === searchEl) {
         searchEl.value = '';
         state.q = '';
