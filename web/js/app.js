@@ -528,7 +528,7 @@
       if (window.MobsLab) window.MobsLab.setActive(false);
     } else if (particles) {
       $('#view-title').textContent = 'Particles';
-      $('#view-sub').textContent = 'One JSON-driven Canvas particle engine — weather, magic, combat and ambient presets with editable sprites, colors, curves and motion.';
+      $('#view-sub').textContent = 'Layered weather, magic, combat and ambient effects. Edit each layer and export the full composition as JSON.';
       players.forEach(function (p) { p.pause(); });
       if (window.VoxelLab) window.VoxelLab.setActive(false);
       if (window.PropsLab) window.PropsLab.setActive(false);

@@ -299,11 +299,9 @@ spark nova, confetti burst, dust motes, fireflies, Water Splash, Underwater Bubb
 Projectile Trail, Footstep Dust, Stone & Wood Debris and Pollen Drift.
 
 The engine is data-first JSON: every preset can be copied from the drawer, edited live and
-reused by a game or an AI agent. It includes twelve procedural sprites (soft blurry round,
-dot, smoke puff, water drop, snowflake, spark, flame, magic glint, leaf, shard, bubble and
-streak), spawn shapes (`point`, `circle`, `ring`, `box`, `line`, `top`, `bottom`, `screen`,
-`funnel`), inward/outward/swirl directions, continuous and burst emission, gravity, drag,
-turbulence, swirl/radial forces, alpha/speed/scale curves, rotation, stretching and blending.
+reused in a game. Each preset combines separately timed layers, such as an ignition flash,
+flames, rolling smoke and cooling ember trails. The drawer's **Edit layer** control selects
+which layer's emission, motion and appearance to edit; the JSON includes the whole effect.
 
 ```js
 const config = ParticleLab.preset('explosion').config;
@@ -319,7 +317,12 @@ Coordinates and sizes are normalized to the canvas (`0–1` or fractions of its 
 so a preset scales from a small card to a full game scene. Copy
 `web/js/particles/particles.js` into a project, create an emitter with a JSON config and call
 `update`/`draw` once per frame. The drawer also exposes copyable JSON config and an integration
-snippet, plus controls for sprite, colours, curves, motion and emission.
+snippet. Existing single-layer configs still work. The root config is the main layer and
+provides the shared `origin`, `duration` and `loop`; entries in `layers` can set a relative
+`offset`, `delay` and `emitFor` in seconds, and `order` (negative draws behind the main layer).
+Set `trail` to the length of the particle's visible motion history in seconds. An optional
+`colorOverLife` list extends the two `colors` into a gradient from birth to death.
+Run the engine tests with `node --test tools/particles.test.mjs`.
 
 ## Level design
 

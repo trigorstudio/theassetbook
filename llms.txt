@@ -54,12 +54,13 @@ Onglet `#/transitions`. Bibliothèque autonome : `web/js/transitions/transitions
 Onglet `#/particles`. Moteur autonome : `web/js/particles/particles.js` (`window.ParticleLab`),
 UI : `web/js/particles/ui.js`.
 
-- 18 presets : explosion, explosion magique, pluie, neige, brouillard, tornade,
+- 24 presets multicouches : explosion, explosion magique, pluie, neige, brouillard, tornade,
   fontaine de feu, colonne de fumée, esprits de soin, vortex arcanique, burst de braises,
   burst d’éclats de glace, bulles de poison, tourbillon de feuilles, nova d’étincelles,
-  confettis, poussières ambiantes, lucioles.
-- 12 sprites procéduraux : `soft`, `dot`, `smoke`, `drop`, `snow`, `spark`, `flame`,
-  `magic`, `leaf`, `shard`, `bubble`, `streak`.
+  confettis, poussières ambiantes, lucioles, éclaboussures, bulles sous-marines,
+  traînée de projectile, poussière de pas, débris de pierre et de bois, pollen.
+- 17 sprites procéduraux : `soft`, `dot`, `smoke`, `drop`, `snow`, `spark`, `flame`,
+  `magic`, `leaf`, `shard`, `bubble`, `streak`, `glow`, `ring`, `runes`, `paper`, `firefly`.
 - Shapes : `point`, `circle`, `ring`, `box`, `line`, `top`, `bottom`, `screen`, `funnel`.
 - Directions : `outward`, `inward`, `up`, `down`, `left`, `right`, `angle`, `swirl`, `random`.
 - Contrat : `const emitter = ParticleLab.create(config)` puis
@@ -67,7 +68,9 @@ UI : `web/js/particles/ui.js`.
   `emitter.draw(ctx, canvas.width, canvas.height)` à chaque frame.
 - Les configs sont du JSON sérialisable ; coordonnées normalisées (`origin.x/y`, `radius`,
   `speed`, `size`) pour scaler avec le canvas. `ParticleLab.serializeConfig(config)` nettoie
-  les paramètres copiables.
+  les paramètres copiables. La config racine décrit la couche principale et partage
+  `origin`, `duration` et `loop` avec ses `layers`. Chaque couche peut régler son `offset`
+  relatif, `delay`, `emitFor`, `order`, `trail` (durée en secondes) et `colorOverLife`.
 
 ## Level design
 
