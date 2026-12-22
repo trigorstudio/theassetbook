@@ -63,7 +63,7 @@
         <span class="nav__count" id="nav-dungeons-count">0</span>
       </button>
       <button class="nav__item" type="button" id="nav-gameplay">
-        <span class="nav__name"><i class="dot" style="--c:#7dd6ff"></i><span data-i18n="nav.gameplay">Gameplay</span></span>
+        <span class="nav__name"><i class="dot" style="--c:#7dd6ff"></i><span data-i18n="nav.game">Game</span></span>
         <span class="nav__count" id="nav-gameplay-count">0</span>
       </button>
       <button class="nav__item" type="button" id="nav-voxel">
@@ -213,11 +213,16 @@
     </section>
 
     <section class="props" id="gameplay-view" hidden>
+      <div class="game-mode leveldesign-mode" id="game-mode" role="group" aria-label="Game view">
+        <button type="button" class="is-on" data-game-mode="gameplay" data-i18n="game.mode.gameplay" aria-controls="gameplay-grid" aria-pressed="true">Gameplay</button>
+        <button type="button" data-game-mode="gameloop" data-i18n="game.mode.gameloop" aria-controls="gameloop-grid" aria-pressed="false">Gameloop</button>
+      </div>
       <div class="props__bar gameplay-bar">
         <p class="mono dim" id="gameplay-count">—</p>
-        <p class="gameplay-hint mono dim" data-i18n="gameplay.hint">Playable prototypes — click a card, then use the keyboard or touch controls.</p>
+        <p class="gameplay-hint mono dim" id="gameplay-hint">Playable prototypes — click a card, then use the keyboard or touch controls.</p>
       </div>
       <div class="gameplay-grid" id="gameplay-grid"></div>
+      <div class="gameloop-grid" id="gameloop-grid" hidden></div>
     </section>
 
     <section class="voxel" id="voxel-view" hidden>
@@ -861,6 +866,66 @@
   </div>
 </aside>
 
+<div class="scrim" id="glscrim" hidden></div>
+
+<aside class="drawer voxel-drawer gameloop-drawer" id="gldrawer" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="gl-name" tabindex="-1" inert>
+  <div class="drawer__top">
+    <span class="mono" id="gl-category">GAMELOOP</span>
+    <div class="drawer__nav">
+      <button class="icon-btn" id="gl-prev" type="button" aria-label="Previous loop" title="Previous loop">←</button>
+      <button class="icon-btn" id="gl-next" type="button" aria-label="Next loop" title="Next loop">→</button>
+      <button class="icon-btn" id="gl-close" type="button" aria-label="Close" title="Close (Esc)">✕</button>
+    </div>
+  </div>
+
+  <div class="drawer__preview">
+    <canvas id="gl-canvas" width="960" height="540" role="img" aria-label="Animated gameplay loop diagram"></canvas>
+    <button class="icon-btn fullbtn" id="gl-full" type="button" aria-label="Toggle fullscreen" title="Fullscreen">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <path d="M6 2H2v4m8-4h4v4M2 10v4h4m8-4v4h-4"/>
+      </svg>
+    </button>
+  </div>
+  <p class="gameloop-status mono dim" id="gl-status"></p>
+  <div class="drawer-quick-actions">
+    <button class="btn btn--primary btn--sm" id="gl-pause" type="button">Pause</button>
+    <button class="btn btn--sm" id="gl-step" type="button">Step</button>
+    <button class="btn btn--sm" id="gl-reset" type="button">Reset</button>
+  </div>
+
+  <div class="drawer__body">
+    <div class="drawer__heading"><h2 id="gl-name">Gameloop</h2></div>
+    <p class="mono dim" id="gl-timescale"></p>
+    <p class="drawer__desc" id="gl-desc"></p>
+    <p class="card__tags" id="gl-tags"></p>
+
+    <div class="gameloop-controls">
+      <h3>Decisions</h3>
+      <div class="gameloop-decisions" id="gl-decisions" role="group" aria-label="Decisions"></div>
+      <div class="gameloop-params" id="gl-params"></div>
+    </div>
+
+    <h3>Phase Breakdown</h3>
+    <ol class="gameloop-phases" id="gl-phases"></ol>
+
+    <div class="drawer__actions">
+      <button class="btn btn--primary" id="gl-copy-json" type="button">Copy JSON</button>
+      <button class="btn" id="gl-download" type="button">Download JSON</button>
+      <span class="mono dim" id="gl-feedback" role="status"></span>
+    </div>
+
+    <details class="code" id="gl-json-panel">
+      <summary>Gameloop JSON for agents</summary>
+      <pre><code id="gl-json"></code></pre>
+    </details>
+    <details class="code">
+      <summary>Use it in a game</summary>
+      <pre><code id="gl-code"></code></pre>
+      <button class="btn btn--sm" id="gl-copy-code" type="button">Copy code</button>
+    </details>
+  </div>
+</aside>
+
 <div class="scrim" id="fgscrim" hidden></div>
 
 <aside class="drawer voxel-drawer world-drawer fullgame-drawer" id="fullgamedrawer" aria-hidden="true" aria-labelledby="fg-name" tabindex="-1">
@@ -1273,7 +1338,9 @@
 <script src="js/proc3d/ui.js?v=16"></script>
 <script src="js/gameplay/gameplay.js"></script>
 <script src="js/gameplay/ui.js"></script>
-<script src="js/app.js?v=15"></script>
+<script src="js/gameloop/gameloop.js"></script>
+<script src="js/gameloop/ui.js"></script>
+<script src="js/app.js?v=16"></script>
 <script src="js/voxel.js"></script>
 <script type="module" src="js/voxel3d.js"></script>
 <script type="module" src="js/leveldesign3d.js"></script>

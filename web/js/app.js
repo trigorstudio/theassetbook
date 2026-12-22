@@ -68,6 +68,7 @@
     view: '2d',
     levelSubroute: '',
     basicAssetsMode: '2d',
+    gameMode: 'gameplay',
     tiers: (function () {
       try {
         var v = JSON.parse(store('assetbook:tiers') || 'null');
@@ -139,9 +140,7 @@
       $('#rail-note').textContent = vn + ' blocks · 16×16';
     }
     if (state.view === 'gameplay') {
-      $('#view-title').textContent = t('gameplay.title');
-      $('#view-sub').textContent = t('gameplay.subtitle');
-      $('#rail-note').textContent = t('gameplay.count', { n: window.GameplayLabUI ? GameplayLabUI.count() : 0 });
+      updateGameText();
     }
     if (state.view === 'basic-assets') updateBasicAssetsCopy();
     if (drawer.effect) {
@@ -346,9 +345,24 @@
     $('#rail-note').textContent = t('leveldesign.count', { n: window.LevelDesignUI ? LevelDesignUI.count() : 0 });
   }
 
+  function gameCount(mode) {
+    var lab = mode === 'gameloop' ? window.GameloopLabUI : window.GameplayLabUI;
+    return lab ? lab.count() : 0;
+  }
+
+  function updateGameText() {
+    var mode = state.gameMode;
+    var count = t(mode + '.count', { n: gameCount(mode) });
+    $('#view-title').textContent = t(mode + '.title');
+    $('#view-sub').textContent = t(mode + '.subtitle');
+    $('#rail-note').textContent = count;
+    $('#gameplay-count').textContent = count;
+    $('#gameplay-hint').textContent = t(mode + '.hint');
+  }
+
   function viewHash(viewName) {
     if (viewName === 'leveldesign') return '#/level-design' + (state.levelSubroute ? '/' + state.levelSubroute : '');
-    if (viewName === 'gameplay') return '#/gameplay';
+    if (viewName === 'gameplay') return '#/' + state.gameMode;
     if (viewName === 'particles') return '#/particles';
     if (viewName === 'transitions') return '#/transitions';
     if (viewName === 'voxel') return '#/voxel';
@@ -382,16 +396,24 @@
     opts = opts || {};
     var previousView = state.view;
     var previousLevelSubroute = state.levelSubroute;
+    var previousGameMode = state.gameMode;
+    if (name === 'game' || name === 'gameloop' || name === 'gameplay') {
+      state.gameMode = name === 'gameloop' ? 'gameloop' : 'gameplay';
+      if (name === 'game') opts.hash = '#/game';
+      name = 'gameplay';
+    }
     state.view = name === 'leveldesign' || name === 'dungeons' ? 'leveldesign' : name === 'gameplay' ? 'gameplay' : name === 'voxel' ? 'voxel' : name === 'basic-assets' ? 'basic-assets' : name === 'algo' ? 'algo' : name === 'noise' ? 'noise' : name === 'sounds' ? 'sounds' : name === 'shaders' ? 'shaders' : name === 'icons' ? 'icons' : name === 'particles' ? 'particles' : name === 'transitions' ? 'transitions' : '2d';
     state.levelSubroute = state.view === 'leveldesign' ? levelSubroute(opts.levelMode) : '';
     var basicAssets = state.view === 'basic-assets';
     var previousMode = state.basicAssetsMode;
     if (basicAssets && opts.mode) state.basicAssetsMode = opts.mode;
-    if (previousView !== state.view || previousLevelSubroute !== state.levelSubroute || previousMode !== state.basicAssetsMode) closeOverlayDrawers();
+    if (previousView !== state.view || previousLevelSubroute !== state.levelSubroute ||
+        previousMode !== state.basicAssetsMode || previousGameMode !== state.gameMode) closeOverlayDrawers();
     var transitions = state.view === 'transitions';
     var particles = state.view === 'particles';
     var leveldesign = state.view === 'leveldesign';
     var gameplay = state.view === 'gameplay';
+    var gameloop = state.gameMode === 'gameloop';
     var voxel = state.view === 'voxel';
     var algo = state.view === 'algo';
     var noise = state.view === 'noise';
@@ -450,7 +472,11 @@
     if (navTransitions) navTransitions.classList.toggle('is-active', transitions);
     if (navParticles) navParticles.classList.toggle('is-active', particles);
     if (navDungeons) navDungeons.classList.toggle('is-active', leveldesign);
-    if (navGameplay) navGameplay.classList.toggle('is-active', gameplay);
+    if (navGameplay) {
+      navGameplay.classList.toggle('is-active', gameplay);
+      if (gameplay) navGameplay.setAttribute('aria-current', 'page');
+      else navGameplay.removeAttribute('aria-current');
+    }
     if (navVox) navVox.classList.toggle('is-active', voxel);
     if (navBasicAssets) navBasicAssets.classList.toggle('is-active', basicAssets);
     if (navAlgo) navAlgo.classList.toggle('is-active', algo);
@@ -488,9 +514,14 @@
       if (window.IconsLab) window.IconsLab.setActive(false);
       if (window.MobsLab) window.MobsLab.setActive(false);
     } else if (gameplay) {
-      $('#view-title').textContent = t('gameplay.title');
-      $('#view-sub').textContent = t('gameplay.subtitle');
-      $('#rail-note').textContent = t('gameplay.count', { n: window.GameplayLabUI ? GameplayLabUI.count() : 0 });
+      updateGameText();
+      $('#gameplay-grid').hidden = gameloop;
+      $('#gameloop-grid').hidden = !gameloop;
+      $$('#game-mode [data-game-mode]').forEach(function (button) {
+        var selected = button.dataset.gameMode === state.gameMode;
+        button.classList.toggle('is-on', selected);
+        button.setAttribute('aria-pressed', String(selected));
+      });
       players.forEach(function (p) { p.pause(); });
       if (window.VoxelLab) window.VoxelLab.setActive(false);
       if (window.PropsLab) window.PropsLab.setActive(false);
@@ -603,8 +634,9 @@
     if (window.LevelDesignUI) window.LevelDesignUI.setActive(leveldesign, opts.levelMode);
     if (window.NoiseLabUI) window.NoiseLabUI.setActive(noise);
     if (window.SoundsLabUI) window.SoundsLabUI.setActive(sounds);
-    if (window.GameplayLabUI) window.GameplayLabUI.setActive(gameplay);
-    var hash = viewHash(state.view);
+    if (window.GameplayLabUI) window.GameplayLabUI.setActive(gameplay && !gameloop);
+    if (window.GameloopLabUI) window.GameloopLabUI.setActive(gameplay && gameloop);
+    var hash = opts.hash || viewHash(state.view);
     if (!opts.keepHash && location.hash !== hash) {
       if (opts.push) history.pushState({ view: state.view }, '', hash);
       else history.replaceState(null, '', hash);
@@ -1173,6 +1205,8 @@
   function viewNameFromHash(hash) {
     if (hash === '#/level-design' || hash === '#/dungeons' || levelModeFromHash(hash)) return 'leveldesign';
     if (hash === '#/gameplay' || hash === '#/games') return 'gameplay';
+    if (hash === '#/game') return 'game';
+    if (hash === '#/gameloop') return 'gameloop';
     if (hash === '#/particles') return 'particles';
     if (hash === '#/transitions') return 'transitions';
     if (hash === '#/voxel') return 'voxel';
@@ -1221,7 +1255,10 @@
       return;
     }
     var viewName = viewNameFromHash(location.hash || '#/');
-    if (viewName && (state.view !== viewName || (viewName === 'leveldesign' && location.hash !== viewHash(viewName)))) {
+    if (viewName === 'game' || viewName === 'gameplay' || viewName === 'gameloop') {
+      var gameMode = viewName === 'gameloop' ? 'gameloop' : 'gameplay';
+      if (state.view !== 'gameplay' || state.gameMode !== gameMode) setView(viewName, { keepHash: true });
+    } else if (viewName && (state.view !== viewName || (viewName === 'leveldesign' && location.hash !== viewHash(viewName)))) {
       setView(viewName, { levelMode: levelModeFromHash(location.hash) });
     }
   }
@@ -1365,7 +1402,12 @@
   var navAlgoBtn = $('#nav-algo');
   if (navAlgoBtn) navAlgoBtn.addEventListener('click', function () { setView('algo', { push: true }); });
   var navGameplayBtn = $('#nav-gameplay');
-  if (navGameplayBtn) navGameplayBtn.addEventListener('click', function () { setView('gameplay', { push: true }); });
+  if (navGameplayBtn) navGameplayBtn.addEventListener('click', function () { setView('game', { push: true }); });
+  $$('#game-mode [data-game-mode]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      if (state.gameMode !== button.dataset.gameMode) setView(button.dataset.gameMode, { push: true });
+    });
+  });
   var navNoiseBtn = $('#nav-noise');
   if (navNoiseBtn) navNoiseBtn.addEventListener('click', function () { setView('noise', { push: true }); });
   var navSoundsBtn = $('#nav-sounds');
@@ -1577,7 +1619,7 @@
     var acount = $('#nav-algo-count');
     if (acount && window.ALGO) acount.textContent = String(ALGO.types.length);
     var gpcount = $('#nav-gameplay-count');
-    if (gpcount && window.GameplayLabUI) gpcount.textContent = String(GameplayLabUI.count());
+    if (gpcount) gpcount.textContent = String(gameCount('gameplay') + gameCount('gameloop'));
     var ncount = $('#nav-noise-count');
     if (ncount && window.NoiseLabUI) ncount.textContent = String(NoiseLabUI.count());
     var sndcount = $('#nav-sounds-count');
