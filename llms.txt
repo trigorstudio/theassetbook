@@ -114,12 +114,12 @@ Moteur : `web/js/biomes/biomes.js` (`window.BiomeLab`).
 
 ## Full World
 
-Onglet `#/full-world`. Moteur monde : `web/js/world/world.js` (`window.WorldLab`), moteur lore :
+Groupe **Monde complet** dans **Level design → 2D** (`#/level-design`). Moteur monde : `web/js/world/world.js` (`window.WorldLab`), moteur lore :
 `web/js/fullgame/fullgame.js` (`window.FullGameLab`), UI fusionnée : `web/js/fullgame/ui.js`.
 
 - Une seule grande carte avec toggle **World / Lore**. `World` affiche le monde brut sans quêtes ;
-  `Lore` affiche l’histoire, les routes et les marqueurs de quêtes. Les anciens liens `#/world` et
-  `#/full-game` redirigent vers cette vue fusionnée.
+  `Lore` affiche l’histoire, les routes et les marqueurs de quêtes. Les anciens liens `#/world`,
+  `#/full-game` et `#/full-world` ouvrent le mode 2D de Level design.
 - Paramètres monde : `weights` contient `plains`, `desert`, `forest`, `snow`, `swamp` en
   pourcentages, renormalisés à 100 % ; `noiseA`, `noiseB`, `noiseMix`, `regionScale`, `worldSize`,
   `poi`, `pathWidth`, `enclosure`, `water`, `dungeonCount`, `villageCount`, `dungeonMode`.
@@ -182,7 +182,7 @@ UI : `web/js/gameplay/ui.js`.
 
 ## 3D procédurale / kits modulaires
 
-Onglet `#/proc3d`. Quatre kits de 12 modules GLB tilables sur grille de 2 unités :
+Onglet **Procédural** de Level design (`#/level-design/procedural`). Quatre kits de 12 modules GLB tilables sur grille de 2 unités :
 `temple`, `chateau`, `grotte`, `foret`. Chaque thème a les mêmes familles
 (`floor`, `floor-ornate`, `wall`, `wall-corner`, `door`, `pillar`, `pillar-broken`,
 `roof-edge`, `roof-corner`, `roof-fill`, `stairs`, `altar`) avec préfixe `<theme>-`. La vue principale

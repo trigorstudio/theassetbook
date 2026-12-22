@@ -264,7 +264,6 @@
     grid.innerHTML = '';
     var scenarios = window.FullGameLab.scenarios;
     scenarios.forEach(function (scenario) { grid.appendChild(scenarioCard(scenario)); });
-    el('nav-fullgame-count').textContent = String(count());
     el('fullgame-count').textContent = scenarios.length + ' seeded scenarios · 1 custom generator · ' + window.FullGameLab.genres.length + ' genres';
     var art = document.createElement('article');
     art.className = 'card algo-card world-card fullgame-card';

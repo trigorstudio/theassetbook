@@ -1657,6 +1657,8 @@ body.view-leveldesign .modeswitch { display: none !important; }
 }
 
 .leveldesign-bar { align-items: center; }
+#leveldesign-world { margin-bottom: 26px; }
+#leveldesign-world-title { margin: 0; font-size: 15px; }
 .leveldesign-tools { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .leveldesign-mode { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .leveldesign-mode button {
@@ -1745,13 +1747,6 @@ body.view-noise .modeswitch { display: none !important; }
 .world-legend-row i { width: 8px; height: 8px; border-radius: 99px; background: var(--c); }
 .world-legend-row span { font-weight: 650; }
 .world-legend-row b { color: var(--dim); font: 500 11px/1.2 monospace; }
-body.view-world .resultbar,
-body.view-world #grid,
-body.view-world #empty,
-body.view-world .search,
-body.view-world .leveler,
-body.view-world #motion,
-body.view-world .modeswitch { display: none !important; }
 @media (max-width: 680px) {
   .world-grid { grid-template-columns: 1fr; }
   .world-controls { grid-template-columns: 1fr; }
@@ -1772,13 +1767,6 @@ body.view-world .modeswitch { display: none !important; }
 .fullgame-side { border-top: 1px solid rgba(255,255,255,.07); padding-top: 10px; margin-top: 10px; }
 .fullgame-side h4 { margin: 0 0 3px; font-size: 13px; }
 .fullgame-reward { margin: 0 0 8px; color: var(--dim); font-size: 11px; }
-body.view-fullgame .resultbar,
-body.view-fullgame #grid,
-body.view-fullgame #empty,
-body.view-fullgame .search,
-body.view-fullgame .leveler,
-body.view-fullgame #motion,
-body.view-fullgame .modeswitch { display: none !important; }
 
 
 .fullgame-playbtn.is-on { background: #f2cf73; color: #111; }
@@ -1808,13 +1796,6 @@ body.view-fullgame .modeswitch { display: none !important; }
   grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
 }
 .proc3d-drawer .drawer__preview canvas { background: #10141c; }
-body.view-proc3d .resultbar,
-body.view-proc3d #grid,
-body.view-proc3d #empty,
-body.view-proc3d .search,
-body.view-proc3d .leveler,
-body.view-proc3d #motion,
-body.view-proc3d .modeswitch { display: none !important; }
 
 /* Shaders 2D / 3D toggle */
 .shader-mode { display: inline-flex; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: #0d1016; }
