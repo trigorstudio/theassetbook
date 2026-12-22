@@ -66,7 +66,7 @@
     levels: Math.max(0, Math.min(12, Number(store('assetbook:levels') || 0) || 0)),
     levelSeed: Number(store('assetbook:levelseed') || 20261201) || 20261201,
     view: '2d',
-    procedural: false,
+    levelSubroute: '',
     tiers: (function () {
       try {
         var v = JSON.parse(store('assetbook:tiers') || 'null');
@@ -345,7 +345,7 @@
   }
 
   function viewHash(viewName) {
-    if (viewName === 'leveldesign') return state.procedural ? '#/level-design/procedural' : '#/level-design';
+    if (viewName === 'leveldesign') return '#/level-design' + (state.levelSubroute ? '/' + state.levelSubroute : '');
     if (viewName === 'gameplay') return '#/gameplay';
     if (viewName === 'particles') return '#/particles';
     if (viewName === 'transitions') return '#/transitions';
@@ -380,10 +380,10 @@
   function setView(name, opts) {
     opts = opts || {};
     var previousView = state.view;
-    var wasProcedural = state.procedural;
+    var previousLevelSubroute = state.levelSubroute;
     state.view = name === 'leveldesign' || name === 'dungeons' ? 'leveldesign' : name === 'gameplay' ? 'gameplay' : name === 'voxel' ? 'voxel' : name === '3d' ? '3d' : name === 'algo' ? 'algo' : name === 'noise' ? 'noise' : name === 'sounds' ? 'sounds' : name === 'shaders' ? 'shaders' : name === 'icons' ? 'icons' : name === 'mobs' ? 'mobs' : name === 'particles' ? 'particles' : name === 'transitions' ? 'transitions' : '2d';
-    state.procedural = state.view === 'leveldesign' && opts.levelMode === 'procedural';
-    if (previousView !== state.view || wasProcedural !== state.procedural) closeOverlayDrawers();
+    state.levelSubroute = state.view === 'leveldesign' ? levelSubroute(opts.levelMode) : '';
+    if (previousView !== state.view || previousLevelSubroute !== state.levelSubroute) closeOverlayDrawers();
     var transitions = state.view === 'transitions';
     var particles = state.view === 'particles';
     var leveldesign = state.view === 'leveldesign';
@@ -1143,9 +1143,13 @@
     openEffect(next.id);
   }
 
+  function levelSubroute(mode) {
+    return mode === 'full-world' || mode === 'procedural' ? mode : '';
+  }
+
   function levelModeFromHash(hash) {
     if (hash === '#/level-design/procedural' || hash === '#/proc3d' || hash === '#/3d-procedurale' || hash === '#/procedural-3d') return 'procedural';
-    if (hash === '#/world' || hash === '#/full-game' || hash === '#/full-world') return '2d';
+    if (hash === '#/level-design/full-world' || hash === '#/world' || hash === '#/full-game' || hash === '#/full-world') return 'full-world';
     return null;
   }
 
@@ -1324,7 +1328,7 @@
   $$('#ldmode [data-level-mode]').forEach(function (button) {
     button.addEventListener('click', function () {
       var mode = button.dataset.levelMode;
-      setView('leveldesign', { push: state.procedural !== (mode === 'procedural'), levelMode: mode });
+      setView('leveldesign', { push: state.levelSubroute !== levelSubroute(mode), levelMode: mode });
     });
   });
   var nav3dBtn = $('#nav-3d');

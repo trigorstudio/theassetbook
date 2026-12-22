@@ -114,12 +114,12 @@ Moteur : `web/js/biomes/biomes.js` (`window.BiomeLab`).
 
 ## Full World
 
-Groupe **Monde complet** dans **Level design → 2D** (`#/level-design`). Moteur monde : `web/js/world/world.js` (`window.WorldLab`), moteur lore :
+Onglet **Full World** dans **Level design** (`#/level-design/full-world`). Moteur monde : `web/js/world/world.js` (`window.WorldLab`), moteur lore :
 `web/js/fullgame/fullgame.js` (`window.FullGameLab`), UI fusionnée : `web/js/fullgame/ui.js`.
 
 - Une seule grande carte avec toggle **World / Lore**. `World` affiche le monde brut sans quêtes ;
   `Lore` affiche l’histoire, les routes et les marqueurs de quêtes. Les anciens liens `#/world`,
-  `#/full-game` et `#/full-world` ouvrent le mode 2D de Level design.
+  `#/full-game` et `#/full-world` ouvrent cet onglet.
 - Paramètres monde : `weights` contient `plains`, `desert`, `forest`, `snow`, `swamp` en
   pourcentages, renormalisés à 100 % ; `noiseA`, `noiseB`, `noiseMix`, `regionScale`, `worldSize`,
   `poi`, `pathWidth`, `enclosure`, `water`, `dungeonCount`, `villageCount`, `dungeonMode`.

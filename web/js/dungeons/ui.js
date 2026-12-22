@@ -731,31 +731,32 @@
   }
 
   function setActive(on, mode) {
-    var procedural = mode === 'procedural';
-    var world = false;
+    var procedural = on && mode === 'procedural';
+    var world = on && mode === 'full-world';
+    var tilemaps = on && !procedural && !world;
     if (on) {
-      if (!procedural) {
+      if (tilemaps) {
         mount();
         if (mode) setViewMode(mode);
         mode = viewMode;
       }
-      world = mode === '2d';
       document.body.classList.toggle('leveldesign-3d', mode === '3d');
       el('ldmode').querySelectorAll('button').forEach(function (btn) {
         var selected = btn.dataset.levelMode === mode;
         btn.classList.toggle('is-on', selected);
         btn.setAttribute('aria-pressed', String(selected));
       });
-      el('level-composer').hidden = !world;
-      el('leveldesign-world').hidden = !world;
-      el('dungeons-grid').hidden = procedural;
-      el('dungeons-count').hidden = procedural;
+      el('level-composer').hidden = mode !== '2d';
+      el('dungeons-grid').hidden = !tilemaps;
+      el('dungeons-count').hidden = !tilemaps;
+      el('fullgame-grid').hidden = !world;
+      el('fullgame-count').hidden = !world;
       el('proc3d-grid').hidden = !procedural;
       el('proc3d-count').hidden = !procedural;
     }
-    if (!on || procedural) close();
+    if (!tilemaps) close();
     if (window.FullGameLabUI) window.FullGameLabUI.setActive(world);
-    if (window.Proc3DUI) window.Proc3DUI.setActive(on && procedural);
+    if (window.Proc3DUI) window.Proc3DUI.setActive(procedural);
   }
 
   window.LevelDesignUI = {

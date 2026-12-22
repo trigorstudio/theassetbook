@@ -512,7 +512,7 @@ can also be instanced in three.js, Unity, Godot or Unreal.
 
 ## Full World
 
-The **Full World** group in **Level design → 2D** (`#/level-design`) contains three reproducible scenarios and a custom
+The **Full World** tab in **Level design** (`#/level-design/full-world`) contains three reproducible scenarios and a custom
 procedural generator. The custom generator has two display modes. **World** shows the raw multi-biome tilemap; **Lore** overlays a seeded story with a
 randomized multi-step main quest, shorter side quests, player start, endgame location and every
 quest-step position. **Generate** keeps the current seed, while **Generate + seed** rolls a new one.

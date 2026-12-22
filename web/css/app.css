@@ -1657,8 +1657,6 @@ body.view-leveldesign .modeswitch { display: none !important; }
 }
 
 .leveldesign-bar { align-items: center; }
-#leveldesign-world { margin-bottom: 26px; }
-#leveldesign-world-title { margin: 0; font-size: 15px; }
 .leveldesign-tools { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .leveldesign-mode { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .leveldesign-mode button {
@@ -1679,7 +1677,7 @@ body.view-leveldesign .modeswitch { display: none !important; }
 .composer-palette button.is-on { border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
 .composer-actions { display: flex; gap: 7px; flex-wrap: wrap; }
 @media (max-width: 640px) {
-  .leveldesign-tools { width: 100%; margin-left: 0; justify-content: space-between; }
+  .leveldesign-tools { width: 100%; margin-left: 0; justify-content: space-between; flex-wrap: wrap; }
   .leveldesign-bar { flex-wrap: wrap; }
 }
 
