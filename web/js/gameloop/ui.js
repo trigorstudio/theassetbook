@@ -35,6 +35,12 @@
     art.height = 180;
     art.setAttribute('aria-hidden', 'true');
     stage.append(art);
+    const exampleStage = node('div', 'card__stage gameloop-card__example');
+    const example = node('canvas');
+    example.width = 320;
+    example.height = 110;
+    example.setAttribute('aria-hidden', 'true');
+    exampleStage.append(example);
     const body = node('div', 'card__body');
     const content = node('div', 'card__text');
     const title = node('h3', 'card__name');
@@ -45,7 +51,7 @@
     tags.append(category, timescale);
     content.append(title, tags, summary);
     body.append(content);
-    card.append(stage, body);
+    card.append(stage, exampleStage, body);
     card.addEventListener('click', () => open(def, card));
     card.addEventListener('keydown', ev => {
       if (ev.key === 'Enter' || ev.key === ' ') {
@@ -62,7 +68,11 @@
       summary.textContent = localized.summary;
     }
     translate();
-    cards.set(card, { art, ctx: art.getContext('2d'), simulation: lab.create(def.id), translate });
+    cards.set(card, {
+      art, ctx: art.getContext('2d'),
+      exampleCtx: example.getContext('2d'),
+      def, simulation: lab.create(def.id), translate
+    });
     return card;
   }
 
@@ -70,6 +80,11 @@
     const entry = cards.get(card);
     entry.simulation.update(dt);
     entry.simulation.draw(entry.ctx, entry.art.width, entry.art.height);
+    drawExample(entry.exampleCtx, lab.localized(entry.def), entry.simulation.getState());
+  }
+
+  function drawExample(ctx, def, state) {
+    window.GameloopExample.draw(ctx, def, state, t('cycle', { n: state.cycles + 1 }));
   }
 
   function schedule() {
@@ -107,7 +122,7 @@
     const state = simulation.getState();
     const def = lab.localized(current);
     simulation.draw(ctx, canvas.width, canvas.height);
-    window.GameloopExample.draw(exampleCtx, def, state, t('cycle', { n: state.cycles + 1 }));
+    drawExample(exampleCtx, def, state);
     if (currentPhase !== state.index || refresh) {
       if (currentPhase !== -1) phaseRows[currentPhase].removeAttribute('aria-current');
       currentPhase = state.index;

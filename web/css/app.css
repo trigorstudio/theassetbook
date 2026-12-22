@@ -2014,6 +2014,7 @@ body.view-sounds .modeswitch { display: none !important; }
   display: block;
 }
 .gameloop-card .card__stage { aspect-ratio: 16 / 9; }
+.gameloop-card .gameloop-card__example { aspect-ratio: 32 / 11; }
 .gameloop-card .card__stage canvas { object-fit: contain; }
 .gameloop-card .card__text { min-width: 0; }
 .gameloop-card .gameloop-summary { color: var(--dim); font-size: 12px; margin: 3px 0 0; }
