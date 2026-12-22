@@ -98,6 +98,7 @@
   var dEl = $('#drawer');
   var scrim = $('#scrim');
   var railEl = $('.rail');
+  var helpPopover = $('#rail-help');
   var navToggle = $('#nav-toggle');
   var navBackdrop = $('#nav-backdrop');
   var navActiveDot = $('#nav-active-dot');
@@ -116,7 +117,6 @@
     $$('[data-i18n-title]').forEach(function (el) { el.title = t(el.dataset.i18nTitle); });
     langEl.value = LANG;
 
-    $('#rail-note').textContent = t('rail.note', { n: EFFECTS.length, c: CATS.length });
     $('#foot-stats').textContent = t('foot', { n: EFFECTS.length, c: CATS.length });
     $('#v-colors').textContent = t('ctl.default');
     $('#v-spread').textContent = t('drawer.px', { n: Number($('#d-spread').value) });
@@ -136,8 +136,6 @@
     if (state.view === 'voxel') {
       $('#view-title').textContent = t('voxel.title');
       $('#view-sub').textContent = t('voxel.subtitle');
-      var vn = (window.VOXEL_MANIFEST && VOXEL_MANIFEST.blocks) ? VOXEL_MANIFEST.blocks.length : 0;
-      $('#rail-note').textContent = vn + ' blocks · 16×16';
     }
     if (state.view === 'gameplay') {
       updateGameText();
@@ -343,7 +341,6 @@
   function updateLevelDesignHeader() {
     $('#view-title').textContent = t('nav.leveldesign');
     $('#view-sub').textContent = t('leveldesign.subtitle');
-    $('#rail-note').textContent = t('leveldesign.count', { n: window.LevelDesignUI ? LevelDesignUI.count() : 0 });
   }
 
   function gameCount(mode) {
@@ -356,7 +353,6 @@
     var count = t(mode + '.count', { n: gameCount(mode) });
     $('#view-title').textContent = t(mode + '.title');
     $('#view-sub').textContent = t(mode + '.subtitle');
-    $('#rail-note').textContent = count;
     $('#gameplay-count').textContent = count;
     $('#gameplay-hint').textContent = t(mode + '.hint');
   }
@@ -533,7 +529,6 @@
     } else if (particles) {
       $('#view-title').textContent = 'Particles';
       $('#view-sub').textContent = 'One JSON-driven Canvas particle engine — weather, magic, combat and ambient presets with editable sprites, colors, curves and motion.';
-      $('#rail-note').textContent = (window.ParticlesLabUI ? ParticlesLabUI.count() : 0) + ' presets · 1 engine · Canvas 2D';
       players.forEach(function (p) { p.pause(); });
       if (window.VoxelLab) window.VoxelLab.setActive(false);
       if (window.PropsLab) window.PropsLab.setActive(false);
@@ -544,7 +539,6 @@
     } else if (transitions) {
       $('#view-title').textContent = 'Transitions';
       $('#view-sub').textContent = 'Canvas 2D screen transitions — black swooshes, pixel patterns, shape mosaics and creative scene effects.';
-      $('#rail-note').textContent = (window.TransitionsLabUI ? TransitionsLabUI.count() : 0) + ' transitions · Canvas 2D';
       players.forEach(function (p) { p.pause(); });
       if (window.VoxelLab) window.VoxelLab.setActive(false);
       if (window.PropsLab) window.PropsLab.setActive(false);
@@ -555,8 +549,6 @@
     } else if (voxel) {
       $('#view-title').textContent = t('voxel.title');
       $('#view-sub').textContent = t('voxel.subtitle');
-      var voxCount = (window.VOXEL_MANIFEST && VOXEL_MANIFEST.blocks) ? VOXEL_MANIFEST.blocks.length : 0;
-      $('#rail-note').textContent = voxCount + ' blocks · 16×16';
       players.forEach(function (p) { p.pause(); });
       if (window.PropsLab) window.PropsLab.setActive(false);
       if (window.AlgoLab) window.AlgoLab.setActive(false);
@@ -572,7 +564,6 @@
     } else if (algo) {
       $('#view-title').textContent = 'Algorithms';
       $('#view-sub').textContent = 'Generative building blocks for games — noise, mazes, dungeon graphs and wave function collapse, drawn with the voxel tiles.';
-      $('#rail-note').textContent = '6 algorithms · live params';
       players.forEach(function (p) { p.pause(); });
       if (window.VoxelLab) window.VoxelLab.setActive(false);
       if (window.PropsLab) window.PropsLab.setActive(false);
@@ -581,7 +572,6 @@
     } else if (noise) {
       $('#view-title').textContent = 'Noise';
       $('#view-sub').textContent = 'Seeded game-development noise fields — Perlin, Simplex, fBm, ridged, Voronoi, domain warp and more.';
-      $('#rail-note').textContent = (window.NoiseLabUI ? NoiseLabUI.count() : 0) + ' noise fields · seeded · JSON';
       players.forEach(function (p) { p.pause(); });
       if (window.VoxelLab) window.VoxelLab.setActive(false);
       if (window.PropsLab) window.PropsLab.setActive(false);
@@ -592,7 +582,6 @@
     } else if (sounds) {
       $('#view-title').textContent = 'Sounds';
       $('#view-sub').textContent = 'Procedural WebAudio — environment loops, 2D effect attack layers and game interface cues.';
-      $('#rail-note').textContent = window.SoundsLabUI ? SoundsLabUI.summary() : '';
       players.forEach(function (p) { p.pause(); });
       if (window.VoxelLab) window.VoxelLab.setActive(false);
       if (window.PropsLab) window.PropsLab.setActive(false);
@@ -603,7 +592,6 @@
     } else if (shaders) {
       $('#view-title').textContent = 'Shaders';
       $('#view-sub').textContent = 'Shader studies — 3D three.js scenes, plus 2D UI-effect grades (UIEffect-style) on the cave troll sprite.';
-      $('#rail-note').textContent = (window.ShaderLab ? ShaderLab.count() : 0) + ' shaders · ' + (window.ShaderLab && ShaderLab.mode() === '2d' ? '2D / 3D toggle' : 'three.js');
       players.forEach(function (p) { p.pause(); });
       if (window.VoxelLab) window.VoxelLab.setActive(false);
       if (window.PropsLab) window.PropsLab.setActive(false);
@@ -612,7 +600,6 @@
     } else if (icons) {
       $('#view-title').textContent = 'Icons';
       $('#view-sub').textContent = 'Skill, item and effect icons — 512×512 PNG.';
-      $('#rail-note').textContent = (window.IconsLab ? IconsLab.count() : 0) + ' icons · 512×512 PNG';
       players.forEach(function (p) { p.pause(); });
       if (window.VoxelLab) window.VoxelLab.setActive(false);
       if (window.PropsLab) window.PropsLab.setActive(false);
@@ -657,7 +644,6 @@
     $('#view-sub').textContent = t('basicAssets.' + mode + '.subtitle');
     var summary = t('basicAssets.' + mode + '.count', { n: count });
     $('#basic-assets-count').textContent = summary;
-    $('#rail-note').textContent = summary;
   }
 
   function renderBasicAssets() {
@@ -1564,6 +1550,7 @@
       return;
     }
     if (ev.key === 'Escape') {
+      if (helpPopover.hidePopover && helpPopover.matches(':popover-open')) return;
       if (railEl && railEl.classList.contains('is-nav-open')) {
         setMobileNavOpen(false);
         if (navToggle) navToggle.focus();
