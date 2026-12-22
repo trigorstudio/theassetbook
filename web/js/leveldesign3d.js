@@ -57,7 +57,11 @@ import * as THREE from '../vendor/three.module.js';
     var h = 0.72 + hash01(map.seed + 101, x, y) * 0.18;
     if (type === 'water') { id = tiles.water; h = 0.28; }
     else if (type === 'ice') { id = tiles.ice; h = 0.34; }
-    else if (type === 'path') { id = map.bridges && map.bridges[x + ',' + y] ? tiles.bridge : (r < 0.18 ? tiles.dirt : tiles.path); h = 0.58; }
+    else if (type === 'path') {
+      var bridge = map.bridges && map.bridges[x + ',' + y];
+      id = bridge ? tiles.bridge : (r < 0.18 ? tiles.dirt : tiles.path);
+      h = bridge && map.example ? 0.85 : 0.58;
+    }
     else if (type === 'dirt') id = tiles.dirt;
     else if (type === 'vegetation') { id = tiles.vegetation; h = 2.15 + r * 0.65; }
     else if (type === 'stone') { id = tiles.stone; h = 1.55 + r * 0.65; }
@@ -81,7 +85,9 @@ import * as THREE from '../vendor/three.module.js';
         return xx >= 0 && yy >= 0 && xx < map.cols && yy < map.rows && map.tiles[yy][xx] === 7;
       }
       function walkAt(xx, yy) {
-        return xx >= 0 && yy >= 0 && xx < map.cols && yy < map.rows && map.tiles[yy][xx] >= 1 && map.tiles[yy][xx] <= 6;
+        if (xx < 0 || yy < 0 || xx >= map.cols || yy >= map.rows) return false;
+        var next = map.tiles[yy][xx];
+        return next > 0 && next !== 7;
       }
       var wallEW = wallAt(x - 1, y) || wallAt(x + 1, y);
       var wallNS = wallAt(x, y - 1) || wallAt(x, y + 1);
@@ -100,6 +106,8 @@ import * as THREE from '../vendor/three.module.js';
         x0: box.x0, x1: box.x1, z0: box.z0, z1: box.z1
       };
     }
+    if (code === 9) return { top: 'terracotta', side: 'terracotta', height: 2.45, type: 'locked gate' };
+    if (code === 10) return { top: 'prismarine', side: 'prismarine', height: 0.86, type: 'shortcut' };
     if (code === 3) return { top: tiles.door, side: tiles.door, height: 1.05, type: 'door' };
     if (code === 2) return { top: r < 0.14 ? tiles.floorAlt : tiles.corridor, side: tiles.corridor, height: 0.86, type: 'corridor' };
     var top = r < 0.2 ? tiles.floorAlt : tiles.floor;
@@ -218,6 +226,8 @@ import * as THREE from '../vendor/three.module.js';
     if (type === 'entrance') return 0x35e881;
     if (type === 'boss') return 0xe84242;
     if (type === 'treasure') return 0xffc84d;
+    if (type === 'key') return 0xffca61;
+    if (type === 'locked gate') return 0xfc7394;
     if (type === 'oasis') return 0x45cfff;
     if (type === 'grove') return 0x50d568;
     if (type === 'ruin') return 0xbec8d9;
@@ -232,8 +242,13 @@ import * as THREE from '../vendor/three.module.js';
       markers = map.pois.map(function (p) { return { x: p.x, y: p.y, type: p.type }; });
     } else {
       map.rooms.forEach(function (r) {
-        if (r.type !== 'entrance' && r.type !== 'boss' && r.type !== 'treasure') return;
+        if (!['entrance', 'boss', 'treasure', 'key'].includes(r.type)) return;
         markers.push({ x: r.x + r.w / 2, y: r.y + r.h / 2, type: r.type });
+      });
+      Object.keys(map.features || {}).forEach(function (key) {
+        if (map.features[key] !== 9) return;
+        var pos = key.split(',').map(Number);
+        markers.push({ x: pos[1], y: pos[0], type: 'locked gate' });
       });
     }
     markers.forEach(function (m) {

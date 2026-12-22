@@ -29,12 +29,20 @@
       return Object.assign({ kind: 'dungeon' }, theme);
     });
   }
-  function allEntries() { return entries('dungeon').concat(entries('biome')); }
+  function examples() {
+    return [['dungeon', window.DungeonLab], ['biome', window.BiomeLab]].flatMap(function (pair) {
+      return pair[1] ? pair[1].examples.map(function (entry) {
+        return Object.assign({ kind: pair[0], example: true }, entry);
+      }) : [];
+    });
+  }
+  function allEntries() { return examples().concat(entries('dungeon'), entries('biome')); }
   function seedFor(entry) {
     if (seeds[entry.id] === undefined) seeds[entry.id] = entry.seed;
     return seeds[entry.id];
   }
   function paramsFor(entry) {
+    if (entry.example) return entry.params;
     if (!params[entry.id]) {
       if (entry.kind === 'biome' || entry.kind === 'composer') {
         params[entry.id] = {
@@ -290,10 +298,10 @@
     art.tabIndex = 0;
     art.setAttribute('role', 'button');
     art.setAttribute('aria-label', 'Open ' + entry.name);
-    var badge = entry.kind === 'biome' ? 'BIOME' : 'DONJON 2D';
+    var badge = entry.example ? 'EXAMPLE' : entry.kind === 'biome' ? 'BIOME' : 'DONJON 2D';
     art.innerHTML =
       '<div class="card__stage"><canvas width="320" height="180" aria-hidden="true"></canvas>' +
-        '<div class="card__badges"><span class="badge badge--cat" style="--c:' + entry.color + '"><i class="dot" style="--c:' + entry.color + '"></i>' + badge + '</span><span class="badge badge--dur">tilemap</span></div>' +
+        '<div class="card__badges"><span class="badge badge--cat" style="--c:' + entry.color + '"><i class="dot" style="--c:' + entry.color + '"></i>' + badge + '</span><span class="badge badge--dur">' + (entry.example ? 'seed ' + entry.seed : 'tilemap') + '</span></div>' +
       '</div>' +
       '<div class="card__body"><div class="card__text"><h3 class="card__name">' + esc(entry.name) + '</h3><p class="card__id">' + esc(entry.id) + '</p>' +
       '<p class="card__tags">' + entry.tags.map(function (tag) { return '<span>' + esc(tag) + '</span>'; }).join('') + '</p></div></div>';
@@ -326,12 +334,14 @@
     Object.keys(cards).forEach(function (id) { delete cards[id]; });
     var dungeons = entries('dungeon');
     var biomes = entries('biome');
+    var seeded = examples();
+    addGroup(grid, 'Seeded Examples', 'Reference layouts · fixed seeds · importable tilemaps', seeded, '#ffca61');
     addGroup(grid, 'Donjon 2D', 'Square tile sprites · entrance, boss and treasure guaranteed', dungeons, '#c99bff');
     addGroup(grid, 'Biomes', 'Full-map Perlin terrain · Voronoi zones · points of interest connected by paths', biomes, '#8dd97a');
     var count = el('dungeons-count');
-    if (count) count.textContent = dungeons.length + ' dungeon themes · ' + biomes.length + ' biome maps · seeded tilemaps';
+    if (count) count.textContent = seeded.length + ' seeded examples · ' + dungeons.length + ' dungeon themes · ' + biomes.length + ' biome maps';
     var rail = el('nav-dungeons-count');
-    if (rail) rail.textContent = String(dungeons.length + biomes.length);
+    if (rail) rail.textContent = String(allEntries().length);
   }
 
   function slider(label, key, min, max, step) {
@@ -343,6 +353,14 @@
   function buildParams() {
     var host = el('dg-params');
     if (!host || !active) return;
+    if (active.example) {
+      var p = paramsFor(active);
+      host.innerHTML = '<p class="mono dim">' + p.width + '×' + p.height + ' tiles · ' +
+        (active.kind === 'biome' ? p.riverWidth + '-tile river · ' + p.bridgeWidth + '-tile bridge' :
+          p.rooms + ' rooms · corridor width ' + p.corridorWidth + ' · room-size variation up to ' + p.roomSizeJitter + ' tiles') +
+        '</p>';
+      return;
+    }
     var body;
     if (active.kind === 'composer') {
       body = slider('Points of interest', 'poi', 4, 12, 1) +
@@ -401,6 +419,13 @@
   }
   function snippet() {
     if (!active) return '';
+    if (active.example) {
+      var biome = active.kind === 'biome';
+      return 'const map = ' + (biome ? 'BiomeLab' : 'DungeonLab') + '.generate(' +
+        JSON.stringify(active.id) + ', ' + active.seed + ');\n\n' +
+        '// Or load the exported JSON and index tiles by ' + (biome ? 'y * width + x' : '[y][x]') + '.\n' +
+        '// Use map.legend to map tile IDs to your own tileset.';
+    }
     var p = paramsFor(active);
     if (active.kind === 'composer') {
       return '// Composed biome — painted regions + seeded generation\n' +
@@ -445,16 +470,25 @@
   function updateLegend() {
     var host = el('dg-legend');
     if (!host || !active) return;
-    if (active.kind === 'biome' || active.kind === 'composer') {
+    if (active.example && active.kind === 'biome') {
+      host.innerHTML = '<span>● Woodland camp</span><span>● Desert oasis</span>' +
+        '<span><b style="color:#71c9fb">≈</b> River</span><span><b style="color:#cf9b5e">═</b> Bridge</span>';
+    } else if (active.kind === 'biome' || active.kind === 'composer') {
       host.innerHTML =
         '<span><b class="legend-icon legend-icon--entrance">●</b> point of interest</span>' +
         '<span><b class="legend-icon legend-icon--treasure">═</b> connecting path</span>' +
         '<span><b class="legend-icon legend-icon--boss">◧</b> Voronoi zone</span>';
     } else {
+      var keyLock = active.id === 'key-lock-dungeon';
+      var codes = active.example ? (keyLock ? [8, 9] : [10]) : [];
       host.innerHTML =
         '<span><b class="legend-icon legend-icon--entrance">↑</b> entrance door</span>' +
         '<span><b class="legend-icon legend-icon--boss">☠</b> boss room</span>' +
-        '<span><b class="legend-icon legend-icon--treasure">▣</b> treasure room</span>';
+        (keyLock ? '' : '<span><b class="legend-icon legend-icon--treasure">▣</b> treasure room</span>') +
+        codes.map(function (code) {
+          var feature = window.DungeonLab.features[code];
+          return '<span><b style="color:' + feature.color + '">' + feature.symbol + '</b> ' + feature.name + '</span>';
+        }).join('');
     }
   }
 
@@ -532,7 +566,7 @@
     if (!drawer) return;
     active = entry;
     var kind = el('dg-kind');
-    if (kind) kind.textContent = entry.kind === 'composer' ? 'COMPOSER · LEVEL DESIGN' : entry.kind === 'biome' ? 'BIOME · LEVEL DESIGN' : 'DONJON 2D · LEVEL DESIGN';
+    if (kind) kind.textContent = entry.example ? 'SEEDED EXAMPLE · LEVEL DESIGN' : entry.kind === 'composer' ? 'COMPOSER · LEVEL DESIGN' : entry.kind === 'biome' ? 'BIOME · LEVEL DESIGN' : 'DONJON 2D · LEVEL DESIGN';
     el('dg-name').textContent = entry.name;
     el('dg-id').textContent = entry.id;
     el('dg-desc').textContent = entry.description;
@@ -544,7 +578,8 @@
     var composerPanel = el('dg-composer');
     if (composerPanel) composerPanel.hidden = entry.kind !== 'composer';
     var composerQuick = el('dg-composer-quick');
-    if (composerQuick) composerQuick.hidden = false;
+    if (composerQuick) composerQuick.hidden = !!entry.example;
+    el('dg-seed-input').readOnly = !!entry.example;
     var quickGenerate = el('dg-quick-generate');
     if (quickGenerate) quickGenerate.hidden = entry.kind !== 'composer';
     if (canvas) canvas.style.touchAction = entry.kind === 'composer' ? 'none' : '';
@@ -577,7 +612,7 @@
   }
 
   function reroll() {
-    if (!active) return;
+    if (!active || active.example) return;
     seeds[active.id] = Math.floor(Math.random() * 1000000);
     if (active.kind === 'composer') {
       if (composer && composer.generated) composerGenerate();
@@ -681,7 +716,7 @@
     });
     var seedInput = el('dg-seed-input');
     if (seedInput) seedInput.addEventListener('change', function () {
-      if (!active) return;
+      if (!active || active.example) return;
       seeds[active.id] = Number(seedInput.value) || active.seed;
       if (active.kind === 'composer') {
         if (composer && composer.generated) composerGenerate();

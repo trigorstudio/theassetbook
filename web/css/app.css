@@ -1643,7 +1643,8 @@ body.view-world .modeswitch { display: none !important; }
 
 
 /* Full Game */
-.fullgame-grid { grid-template-columns: minmax(320px, 760px); }
+.fullgame-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr)); gap: 14px; }
+.fullgame-seeds { flex-wrap: wrap; }
 .fullgame-story { display: grid; gap: 14px; margin: 14px 0; }
 .fullgame-story-block { border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 12px; background: rgba(255,255,255,.025); }
 .fullgame-story-block h3 { margin: 0 0 10px; font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); }

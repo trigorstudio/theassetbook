@@ -58,6 +58,27 @@
     }
   ];
 
+  var EXAMPLES = [
+    {
+      id: 'key-lock-dungeon', name: 'Key & Lock Dungeon', color: '#ffca61', seed: 4817,
+      description: 'Take the northern branch to pick up the key, then return to the hub and unlock the only passage to the boss.',
+      tags: ['key room', 'locked gate'], theme: 'crypt-dungeon',
+      params: { width: 52, height: 30, rooms: 4, corridorWidth: 1, roomSizeJitter: 2 }
+    },
+    {
+      id: 'branching-shortcut-dungeon', name: 'Branching & Shortcut Dungeon', color: '#63dfeb', seed: 4921,
+      description: 'Branch from the central hub toward the treasure or the boss. The highlighted east passage loops from the boss back to the treasure wing and hub.',
+      tags: ['branching paths', 'shortcut loop'], theme: 'forest-dungeon',
+      params: { width: 52, height: 30, rooms: 5, corridorWidth: 1, roomSizeJitter: 2 }
+    }
+  ];
+
+  var FEATURES = {
+    8: { name: 'key', color: '#ffca61', symbol: 'K' },
+    9: { name: 'locked gate', color: '#fc7394', symbol: 'L' },
+    10: { name: 'shortcut', color: '#63dfeb', symbol: '═' }
+  };
+
   function theme(id) {
     for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) return THEMES[i];
     return THEMES[0];
@@ -92,6 +113,8 @@
           row.push(wall ? 7 : 0);
           continue;
         }
+        var feature = map.features && map.features[tileKey(x, y)];
+        if (feature) { row.push(feature); continue; }
         if (map.doors[tileKey(x, y)]) { row.push(3); continue; }
         var type = map.type[y * map.cols + x] || 'normal';
         row.push(type === 'corridor' ? 2 : type === 'entrance' ? 4 : type === 'boss' ? 5 : type === 'treasure' ? 6 : 1);
@@ -101,7 +124,68 @@
     return out;
   }
 
+  function generateExample(example, seed) {
+    var p = example.params;
+    var locked = example.id === 'key-lock-dungeon';
+    var map = {
+      example: example.id, theme: example.theme, seed: seed == null ? example.seed : seed,
+      params: Object.assign({}, p), cols: p.width, rows: p.height,
+      grid: Array.from({ length: p.height }, function () { return new Array(p.width).fill(0); }),
+      type: [], rooms: [], doors: {}, features: {},
+      legend: { 0: 'void', 1: 'floor', 2: 'corridor', 3: 'door', 4: 'entrance', 5: 'boss', 6: 'treasure', 7: 'wall' }
+    };
+    function carve(x, y, type) {
+      map.grid[y][x] = 1;
+      map.type[y * p.width + x] = type;
+    }
+    function passage(x, y, endX, endY, feature) {
+      while (true) {
+        carve(x, y, 'corridor');
+        if (feature) map.features[tileKey(x, y)] = feature;
+        if (x === endX && y === endY) break;
+        if (x !== endX) x += Math.sign(endX - x);
+        else y += Math.sign(endY - y);
+      }
+    }
+    function room(cx, cy, type) {
+      var id = map.rooms.length;
+      var w = 7 + 2 * Math.floor(hash01(map.seed, id, 0) * p.roomSizeJitter);
+      var h = 5 + 2 * Math.floor(hash01(map.seed, id, 1) * p.roomSizeJitter);
+      var x = cx - (w >> 1), y = cy - (h >> 1);
+      map.rooms.push({ id: id, type: type, x: x, y: y, w: w, h: h });
+      for (var yy = y; yy < y + h; yy++) {
+        for (var xx = x; xx < x + w; xx++) {
+          carve(xx, yy, type);
+          delete map.features[tileKey(xx, yy)];
+        }
+      }
+    }
+    passage(7, 21, 43, 21);
+    passage(24, 21, 24, 8);
+    if (!locked) {
+      passage(24, 8, 43, 8);
+      passage(43, 8, 43, 21, 10);
+    }
+    room(7, 21, 'entrance');
+    room(24, 21, 'normal');
+    room(43, 21, 'boss');
+    room(24, 8, locked ? 'key' : 'normal');
+    if (locked) {
+      map.features[tileKey(24, 8)] = 8;
+      map.features[tileKey(35, 21)] = 9;
+      map.legend[8] = FEATURES[8].name;
+      map.legend[9] = FEATURES[9].name;
+    } else {
+      room(43, 8, 'treasure');
+      map.legend[10] = FEATURES[10].name;
+    }
+    map.tiles = encodeTiles(map);
+    return map;
+  }
+
   function generate(themeId, seed, params) {
+    var example = EXAMPLES.find(function (entry) { return entry.id === themeId; });
+    if (example) return generateExample(example, seed);
     var base = global.ALGO && global.ALGO.dungeonGenerate;
     if (!base) throw new Error('ALGO.dungeonGenerate is not loaded');
     var t = theme(themeId);
@@ -259,7 +343,8 @@
     var tints = {
       entrance: 'rgba(55,220,130,0.14)',
       boss: 'rgba(230,70,70,0.15)',
-      treasure: 'rgba(255,205,80,0.14)'
+      treasure: 'rgba(255,205,80,0.14)',
+      key: 'rgba(255,202,97,0.18)'
     };
 
     ctx.save();
@@ -286,6 +371,18 @@
             ctx.fillStyle = 'rgba(255,230,150,.18)';
             ctx.fillRect(px, py, S, S);
           }
+          var feature = FEATURES[map.tiles[y][x]];
+          if (feature) {
+            ctx.fillStyle = feature.color;
+            ctx.fillRect(px, py, S, S);
+            if (feature.symbol !== '═') {
+              ctx.fillStyle = '#101219';
+              ctx.font = 'bold ' + Math.max(6, S - 2) + 'px monospace';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(feature.symbol, px + S / 2, py + S / 2);
+            }
+          }
         } else if (nearFloor(map, x, y)) {
           ctx.drawImage(wall, px, py, S, S);
           ctx.fillStyle = 'rgba(0,0,0,.35)';
@@ -301,7 +398,7 @@
   }
 
   function serialize(map) {
-    return {
+    var data = {
       version: '1.0',
       theme: map.theme,
       seed: map.seed,
@@ -318,6 +415,8 @@
         return { x: Number(parts[1]), y: Number(parts[0]) };
       })
     };
+    if (map.example) data.example = map.example;
+    return data;
   }
 
   function render(ctx, W, H, themeId, seed, params) {
@@ -328,6 +427,8 @@
 
   global.DungeonLab = {
     themes: THEMES,
+    examples: EXAMPLES,
+    features: FEATURES,
     theme: theme,
     generate: generate,
     render: render,
