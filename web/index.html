@@ -68,7 +68,7 @@
         <span class="nav__name"><i class="dot" style="--c:#c99bff"></i><span data-i18n="nav.leveldesign">Level design</span></span>
         <span class="nav__count" id="nav-dungeons-count">0</span>
       </button>
-      <button class="nav__item" type="button" id="nav-gameplay">
+      <button class="nav__item" type="button" id="nav-gameplay" hidden>
         <span class="nav__name"><i class="dot" style="--c:#7dd6ff"></i><span data-i18n="nav.game">Game</span></span>
         <span class="nav__count" id="nav-gameplay-count">0</span>
       </button>
@@ -196,23 +196,23 @@
     <section class="props" id="dungeons-view" hidden>
       <div class="props__bar leveldesign-bar">
         <div>
-          <p class="mono dim" id="dungeons-count">—</p>
+          <p class="mono dim" id="dungeons-count" hidden>—</p>
           <p class="mono dim" id="fullgame-count" hidden>—</p>
-          <p class="mono dim" id="proc3d-count" hidden>—</p>
+          <p class="mono dim" id="proc3d-count">—</p>
         </div>
         <div class="leveldesign-tools">
           <div class="leveldesign-mode" id="ldmode" role="group" aria-label="Level design modes">
-            <button type="button" data-level-mode="2d" class="is-on" aria-pressed="true" aria-controls="dungeons-grid">2D</button>
+            <button type="button" data-level-mode="procedural" class="is-on" aria-pressed="true" aria-controls="proc3d-grid" data-i18n="leveldesign.procedural">Procedural</button>
+            <button type="button" data-level-mode="2d" aria-pressed="false" aria-controls="dungeons-grid">2D</button>
             <button type="button" data-level-mode="3d" aria-pressed="false" aria-controls="dungeons-grid">3D</button>
             <button type="button" data-level-mode="full-world" aria-pressed="false" aria-controls="fullgame-grid">Full World</button>
-            <button type="button" data-level-mode="procedural" aria-pressed="false" aria-controls="proc3d-grid" data-i18n="leveldesign.procedural">Procedural</button>
           </div>
-          <button class="toolbtn" id="level-composer" type="button" title="Paint biome regions, then generate a seeded map">Composer</button>
+          <button class="toolbtn" id="level-composer" type="button" title="Paint biome regions, then generate a seeded map" hidden>Composer</button>
         </div>
       </div>
-      <div class="dungeons-themes" id="dungeons-grid"></div>
+      <div class="dungeons-themes" id="dungeons-grid" hidden></div>
       <div class="world-grid fullgame-grid" id="fullgame-grid" hidden></div>
-      <div class="proc3d-grid" id="proc3d-grid" hidden></div>
+      <div class="proc3d-grid" id="proc3d-grid"></div>
     </section>
 
     <section class="props" id="gameplay-view" hidden>
