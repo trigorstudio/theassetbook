@@ -9,6 +9,7 @@
   var EFFECTS = MANIFEST.effects || [];
   var CATS = MANIFEST.categories || [];
   var I18N = window.AssetBookI18n;
+  var gameSectionEnabled = false;
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
@@ -395,9 +396,13 @@
     var previousLevelSubroute = state.levelSubroute;
     var previousGameMode = state.gameMode;
     if (name === 'game' || name === 'gameloop' || name === 'gameplay') {
-      state.gameMode = name === 'gameloop' ? 'gameloop' : 'gameplay';
-      if (name === 'game') opts.hash = '#/game';
-      name = 'gameplay';
+      if (gameSectionEnabled) {
+        state.gameMode = name === 'gameloop' ? 'gameloop' : 'gameplay';
+        if (name === 'game') opts.hash = '#/game';
+        name = 'gameplay';
+      } else {
+        name = '2d';
+      }
     }
     state.view = name === 'leveldesign' || name === 'dungeons' ? 'leveldesign' : name === 'gameplay' ? 'gameplay' : name === 'voxel' ? 'voxel' : name === 'basic-assets' ? 'basic-assets' : name === 'algo' ? 'algo' : name === 'noise' ? 'noise' : name === 'sounds' ? 'sounds' : name === 'shaders' ? 'shaders' : name === 'icons' ? 'icons' : name === 'particles' ? 'particles' : name === 'transitions' ? 'transitions' : '2d';
     state.levelSubroute = state.view === 'leveldesign' ? levelSubroute(opts.levelMode) : '';
@@ -619,7 +624,7 @@
     }
     if (window.TransitionsLabUI) window.TransitionsLabUI.setActive(transitions);
     if (window.ParticlesLabUI) window.ParticlesLabUI.setActive(particles);
-    if (window.LevelDesignUI) window.LevelDesignUI.setActive(leveldesign, opts.levelMode);
+    if (window.LevelDesignUI) window.LevelDesignUI.setActive(leveldesign, state.levelSubroute || 'procedural');
     if (window.NoiseLabUI) window.NoiseLabUI.setActive(noise);
     if (window.SoundsLabUI) window.SoundsLabUI.setActive(sounds);
     if (window.GameplayLabUI) window.GameplayLabUI.setActive(gameplay && !gameloop);
@@ -1174,10 +1179,12 @@
   }
 
   function levelSubroute(mode) {
-    return mode === 'full-world' || mode === 'procedural' ? mode : '';
+    return mode === '2d' || mode === '3d' || mode === 'full-world' ? mode : '';
   }
 
   function levelModeFromHash(hash) {
+    if (hash === '#/level-design/2d') return '2d';
+    if (hash === '#/level-design/3d') return '3d';
     if (hash === '#/level-design/procedural' || hash === '#/proc3d' || hash === '#/3d-procedurale' || hash === '#/procedural-3d') return 'procedural';
     if (hash === '#/level-design/full-world' || hash === '#/world' || hash === '#/full-game' || hash === '#/full-world') return 'full-world';
     return null;
@@ -1243,8 +1250,11 @@
     }
     var viewName = viewNameFromHash(location.hash || '#/');
     if (viewName === 'game' || viewName === 'gameplay' || viewName === 'gameloop') {
-      var gameMode = viewName === 'gameloop' ? 'gameloop' : 'gameplay';
-      if (state.view !== 'gameplay' || state.gameMode !== gameMode) setView(viewName, { keepHash: true });
+      if (!gameSectionEnabled) setView('2d');
+      else {
+        var gameMode = viewName === 'gameloop' ? 'gameloop' : 'gameplay';
+        if (state.view !== 'gameplay' || state.gameMode !== gameMode) setView(viewName, { keepHash: true });
+      }
     } else if (viewName && (state.view !== viewName || (viewName === 'leveldesign' && location.hash !== viewHash(viewName)))) {
       setView(viewName, { levelMode: levelModeFromHash(location.hash) });
     }
@@ -1613,6 +1623,7 @@
     var acount = $('#nav-algo-count');
     if (acount && window.ALGO) acount.textContent = String(ALGO.types.length);
     var gpcount = $('#nav-gameplay-count');
+    if (navGameplayBtn) navGameplayBtn.hidden = !gameSectionEnabled;
     if (gpcount) gpcount.textContent = String(gameCount('gameplay') + gameCount('gameloop'));
     var ncount = $('#nav-noise-count');
     if (ncount && window.NoiseLabUI) ncount.textContent = String(NoiseLabUI.count());
